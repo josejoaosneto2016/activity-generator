@@ -1,0 +1,72 @@
+const http = require('node:http');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+
+const origin = 'http://127.0.0.1:3000';
+const assets = new Map([
+  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/css/styles.css', ['css/styles.css', 'text/css; charset=utf-8']],
+  ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
+  ['/logo-activity-generator.png', ['logo-activity-generator.png', 'image/png']],
+  ['/logo-activity-generator-plus.png', ['logo-activity-generator-plus.png', 'image/png']]
+]);
+const handlers = new Map([
+  ['/api/generate', require('../api/generate')],
+  ['/api/restricted-login', require('../api/restricted-login')]
+]);
+
+const server = http.createServer(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status = (code) => {
+    res.statusCode = code;
+    return res;
+  };
+  res.json = (body) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify(body));
+  };
+
+  if (req.headers.host !== '127.0.0.1:3000' || (req.headers.origin && req.headers.origin !== origin)) {
+    return res.status(403).json({ error: 'Use o endereço local do clone.' });
+  }
+
+  try {
+    const pathname = new URL(req.url, origin).pathname;
+    const handler = handlers.get(pathname);
+    if (handler) {
+      if (req.method === 'POST') {
+        if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+          return res.status(415).json({ error: 'Envie os dados em JSON.' });
+        }
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size <= 16384) chunks.push(chunk);
+        }
+        if (size > 16384) return res.status(413).json({ error: 'Requisição muito grande.' });
+        try {
+          req.body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        } catch {
+          return res.status(400).json({ error: 'JSON inválido.' });
+        }
+      }
+      return await handler(req, res);
+    }
+
+    const asset = assets.get(pathname);
+    if (!asset || !['GET', 'HEAD'].includes(req.method)) {
+      return res.status(404).json({ error: 'Página não encontrada.' });
+    }
+    const [filename, contentType] = asset;
+    const content = await readFile(path.join(__dirname, '..', filename));
+    res.setHeader('Content-Type', contentType);
+    res.end(req.method === 'HEAD' ? undefined : content);
+  } catch (error) {
+    console.error('Erro no servidor local:', error.code || error.name);
+    if (!res.headersSent) res.status(500).json({ error: 'Erro no servidor local.' });
+  }
+});
+
+server.listen(3000, '127.0.0.1', () => console.log(`Activity Generator: ${origin}/`));

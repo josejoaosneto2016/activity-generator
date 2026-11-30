@@ -8,17 +8,17 @@ Aplicação web que cria atividades escolares com questões geradas por IA. O si
 Navegador (HTML/CSS/JS) → /api/generate (Vercel) → OpenRouter → modelo de IA
 ```
 
-Na primeira abertura, o site pede nome, e-mail e uma senha de pelo menos 8 caracteres. Por enquanto, nome e e-mail são guardados no `localStorage` do navegador para não repetir a tela nesse navegador. A senha é validada no formulário, mas não é salva nem autenticada. Isso é apenas um perfil local, não uma conta segura; para oferecer login real entre dispositivos, conecte um serviço de autenticação como Supabase Auth.
+Na primeira abertura, o site pede nome, e-mail e uma senha de pelo menos 8 caracteres. O perfil local armazena um hash da senha e lembra o acesso no mesmo navegador após a primeira entrada. Apagar os dados locais também apaga o acesso lembrado. A Área Restrita tem um login separado, verificado no servidor.
 
 O Supabase ainda não é necessário para gerar atividades. O perfil e as últimas cinco atividades ficam no armazenamento local do navegador; não sincronizam entre dispositivos e podem ser apagados ao limpar os dados do navegador. Para contas reais e dados compartilhados entre dispositivos, conecte autenticação e armazenamento no servidor com regras de acesso.
 
 ## Rodar no seu computador
 
-1. Instale uma versão LTS do Node.js.
-2. Abra um terminal nesta pasta e rode `npm install`.
-3. Copie `.env.example` para `.env.local`.
+1. Use Node.js 22.9 ou superior.
+2. Abra um terminal nesta pasta.
+3. Se `.env.local` ainda não existir, copie `.env.example` para `.env.local`.
 4. Peça a um adulto responsável para colocar a chave do OpenRouter em `OPENROUTER_API_KEY` dentro de `.env.local`. Não envie essa chave para ninguém e não a coloque em `js/app.js`.
-5. Rode `npm run dev` e abra o endereço local mostrado no terminal, normalmente `http://localhost:3000`.
+5. Rode `npm run dev` e abra `http://127.0.0.1:3000/`. Mantenha o servidor rodando enquanto usa a Área Restrita.
 
 Sem a chave, a página abre, mas a geração com IA não funciona. Não publique `.env.local` nem tire a regra de `.env.*` do `.gitignore`.
 

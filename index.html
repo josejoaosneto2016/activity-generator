@@ -6,28 +6,89 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Crie atividades escolares personalizadas com inteligência artificial.">
   <title>Activity Generator</title>
-  <link rel="icon" href="/logo-activity-generator.png">
-  <link rel="stylesheet" href="/css/styles.css">
-  <script src="/js/app.js" defer></script>
+  <link rel="icon" href="./logo-activity-generator.png">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="./js/app.js" defer></script>
 </head>
 <body>
   <section class="signup-screen" id="signup-screen" aria-labelledby="signup-title">
-    <form class="signup-card" id="signup-form">
-      <img src="/logo-activity-generator.png" alt="Activity Generator" onerror="this.hidden=true">
-      <div class="eyebrow">Seu espaço de aprendizagem</div>
+    <div class="signup-card">
+    <div class="signup-intro">
+      <h2>Suas ideias viram atividades.</h2>
+      <p>Escolha um tema, adapte ao ano escolar e prepare uma atividade para copiar ou imprimir.</p>
+      <div class="signup-sample">
+        <span class="signup-sample-label">Exemplo de atividade</span>
+        <strong>Frações no dia a dia</strong>
+        <span>Matemática · 5º ano</span>
+        <p>Uma pizza foi cortada em 8 fatias iguais. Que fração da pizza corresponde a 3 fatias?</p>
+      </div>
+    </div>
+    <form class="signup-form" id="signup-form">
+      <img src="./logo-activity-generator.png" alt="Activity Generator" onerror="this.hidden=true">
       <h1 id="signup-title">Vamos começar?</h1>
-      <p>Crie seu perfil para acessar o gerador de atividades neste navegador.</p>
-      <div class="field"><label for="signup-name">Crie um nome para seu Usuário</label><input id="signup-name" name="name" autocomplete="nickname" required maxlength="60" placeholder="Como quer ser chamado?"></div>
+      <p id="signup-description">Crie seu perfil para preparar sua primeira atividade.</p>
+      <div class="field" id="signup-name-field"><label for="signup-name">Nome</label><input id="signup-name" name="name" autocomplete="nickname" required maxlength="60" placeholder="Como quer ser chamado?"></div>
       <div class="field"><label for="signup-email">E-mail</label><input id="signup-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></div>
-      <div class="field"><label for="signup-password">Senha</label><input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Pelo menos 8 caracteres"></div>
-      <button class="primary full" type="submit">Continuar</button>
-      <small>Seu nome e e-mail ficam salvos neste navegador. A senha não é armazenada. Este perfil não é uma conta com autenticação.</small>
+      <div class="field">
+        <label for="signup-password">Senha</label>
+        <div class="password-field">
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Pelo menos 8 caracteres">
+          <button id="signup-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="signup-password">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.5"/>
+              <path class="password-slash" d="m3 3 18 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p id="signup-error" role="alert" hidden></p>
+      <button class="primary full" id="signup-submit" type="submit">Criar perfil</button>
+      <small>Seu acesso será lembrado neste navegador. O perfil e as atividades ficam neste dispositivo.</small>
     </form>
+    </div>
   </section>
-  <div class="app">
+  <section class="plans-screen" id="plans-screen" aria-labelledby="plans-title" hidden>
+    <div class="plans-content">
+      <h1 id="plans-title" tabindex="-1">Escolha seu plano</h1>
+      <p class="plans-intro">Compare as assinaturas mensais e escolha quantas atividades você quer criar.</p>
+      <div class="plans-grid">
+        <article class="plan-card">
+          <div class="plan-brand"><img src="./logo-activity-generator.png" alt=""></div>
+          <h2>Activity Generator</h2>
+          <p>Atividades normais e de opções com poucos cliques!</p>
+          <p class="plan-price"><strong>R$ 25,00</strong> <span>/ mês</span></p>
+          <div class="plan-limit">
+            <span>Limite mensal</span>
+            <strong>Até 25 atividades</strong>
+          </div>
+          <a class="primary plan-whatsapp" data-plan="standard" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Assine via WhatsApp</a>
+        </article>
+        <article class="plan-card plan-plus">
+          <div class="plan-brand"><img src="./logo-activity-generator-plus.png" alt=""></div>
+          <h2>Activity Generator+</h2>
+          <p>Atividade mais rápidas, com mais opções extraordinárias!</p>
+          <p class="plan-price"><strong>R$ 50,00</strong> <span>/ mês</span></p>
+          <div class="plan-limit">
+            <span>Limite mensal</span>
+            <strong>Até 50 atividades</strong>
+          </div>
+          <a class="primary plan-whatsapp" data-plan="plus" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Assine via WhatsApp</a>
+        </article>
+      </div>
+      <div class="plans-footer">
+        <p class="plans-note">Prévia local · Sem cobrança</p>
+        <button class="restricted-trigger" id="restricted-open" type="button" aria-haspopup="dialog">
+          <span class="restricted-trigger-icon" aria-hidden="true">🔒</span>
+          Área Restrita
+        </button>
+      </div>
+    </div>
+  </section>
+  <div class="app" id="activity-app" inert>
     <header>
       <div class="brand">
-        <img src="/logo-activity-generator.png" alt="Logo Activity Generator" onerror="this.hidden=true">
+        <img id="workspace-logo" src="./logo-activity-generator.png" alt="Activity Generator" onerror="this.hidden=true">
         <div class="brand-copy">Crie. Aprenda. Compartilhe.</div>
       </div>
       <div class="pill"><span class="dot"></span> <span id="welcome-user">Seu espaço de aprendizagem</span></div>
@@ -40,12 +101,32 @@
         <p>Crie atividades escolares personalizadas para diferentes idades e matérias. Gere questões, copie para o Word ou imprima.</p>
         <button class="primary" id="ir-para-criador" type="button">＋ Criar atividade</button>
       </div>
-      <div class="hero-art" aria-hidden="true"><div class="paper"><div class="paper-top"></div><div class="paper-line"></div><div class="paper-line short"></div><div class="paper-check"><div class="check"></div><span></span></div><div class="paper-check"><div class="check"></div><span></span></div><div class="paper-check"><div class="check"></div><span></span></div><div class="paper-line"></div><div class="paper-line short"></div></div></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="activity-sample">
+          <div class="activity-sample-subject">Matemática · 5º ano</div>
+          <div class="activity-sample-title">Frações no dia a dia</div>
+          <p>Uma pizza tem 8 fatias. Que fração corresponde a 3 fatias?</p>
+          <ul>
+            <li>3/8</li>
+            <li>5/8</li>
+            <li>8/3</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <div class="section-head" id="criador"><div><h2>Vamos criar sua atividade?</h2><p>Preencha os campos abaixo e clique em gerar.</p></div></div>
+    <div class="section-head" id="criador">
+      <div>
+        <h2>Vamos criar sua atividade?</h2>
+        <p>Preencha os campos abaixo e clique em gerar.</p>
+        <div class="usage-summary">
+          <p id="monthly-usage" aria-live="polite"></p>
+          <meter id="monthly-usage-meter" min="0" max="50" value="0" aria-label="Uso do limite mensal de atividades" hidden></meter>
+        </div>
+      </div>
+    </div>
     <main class="workspace">
-      <section class="panel" aria-labelledby="personalize-titulo">
+      <section class="panel customize-panel" aria-labelledby="personalize-titulo">
         <h3 id="personalize-titulo">Personalize</h3><p class="sub">Conte como deve ser sua atividade.</p>
         <form id="formulario">
           <div class="field"><label for="materia">Matéria</label><select id="materia" name="materia"><option>Português</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Artes</option><option>Educação Física</option><option>Conhecimentos gerais</option><option>Outra matéria</option></select></div>
@@ -55,7 +136,14 @@
             <div class="field"><label for="nivel">Dificuldade</label><select id="nivel" name="nivel"><option>Fácil</option><option selected>Médio</option><option>Difícil</option></select></div>
           </div>
           <div class="field"><label for="quantidade">Quantidade de questões</label><select id="quantidade" name="quantidade"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
-          <div class="field"><label for="assunto">Assunto da atividade</label><textarea id="assunto" name="assunto" maxlength="2000" required placeholder="Ex.: Frações, interpretação de texto, localização do Brasil..."></textarea></div>
+          <div class="field topic-field">
+            <label for="assunto">Assunto da atividade</label>
+            <textarea id="assunto" name="assunto" maxlength="2000" required aria-describedby="topic-hint topic-count" placeholder="Ex.: Frações, interpretação de texto, localização do Brasil..."></textarea>
+            <div class="topic-details">
+              <p id="topic-hint">Você pode incluir os tópicos que quer praticar. Ex.: comparar frações com o mesmo denominador.</p>
+              <span id="topic-count">0 / 2.000</span>
+            </div>
+          </div>
           <div class="field"><label for="tipo">Tipo de questões</label><select id="tipo" name="tipo"><option value="mistas">Variadas (marcar e responder)</option><option value="marcar">Somente múltipla escolha</option><option value="abertas">Somente para responder</option></select></div>
           <div class="field"><label for="gabarito">Gabarito</label><select id="gabarito" name="gabarito"><option value="sim">Incluir gabarito ao final</option><option value="nao">Não incluir gabarito</option></select></div>
           <button class="primary full" id="gerar" type="submit">✨ Gerar atividade</button>
@@ -71,6 +159,33 @@
     <section class="history"><div class="section-head"><div><h2>Suas últimas atividades</h2><p>Atividades criadas neste navegador. Selecione uma para abrir novamente.</p></div><button class="secondary" id="limpar" type="button">Limpar lista</button></div><div class="history-list" id="historico"><span class="history-empty">Suas atividades recentes aparecerão aqui.</span></div></section>
     <footer>Activity Generator · Feito para transformar assuntos em aprendizado ❤️</footer>
   </div>
+  <dialog id="restricted-dialog" class="restricted-dialog" aria-labelledby="restricted-title">
+    <h2 id="restricted-title">Área Restrita</h2>
+    <form id="restricted-form" method="post" action="/api/restricted-login">
+      <p>Confirme suas credenciais para continuar.</p>
+      <div class="field">
+        <label for="restricted-email">E-mail</label>
+        <input id="restricted-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+      </div>
+      <div class="field">
+        <label for="restricted-password">Senha</label>
+        <div class="password-field">
+          <input id="restricted-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+          <button id="restricted-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="restricted-password">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.5"/>
+              <path class="password-slash" d="m3 3 18 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p id="restricted-error" role="alert" hidden></p>
+      <button class="primary" id="restricted-submit" type="submit">Entrar</button>
+    </form>
+    <p id="restricted-success" tabindex="-1" hidden>Acesso de administrador autorizado. Volte aos planos e escolha “Assine via WhatsApp” para abrir o gerador.</p>
+    <form method="dialog"><button class="secondary" type="submit">Voltar aos planos</button></form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

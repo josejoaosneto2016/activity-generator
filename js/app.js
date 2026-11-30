@@ -10,15 +10,40 @@ const activityLabels = {
 function labelsFor(settings) { return activityLabels[settings.idioma] || activityLabels.pt; }
 
 const profileKey = 'activity-generator-profile';
+let activeProfile = null;
+let profileAccessVersion = 0;
+const planLimits = { standard: 25, plus: 50 };
+let activePlan = null;
+let administratorAuthorized = false;
 function loadProfile() {
   try { return JSON.parse(localStorage.getItem(profileKey) || 'null'); }
   catch { return null; }
 }
 function showProfile(profile) {
-  $('signup-screen').hidden = Boolean(profile?.name && profile?.email);
+  activeProfile = profile;
+  activePlan = null;
+  applyWorkspaceTheme(null);
+  administratorAuthorized = false;
+  $('signup-screen').hidden = Boolean(profile);
+  $('plans-screen').hidden = !profile;
+  $('activity-app').inert = true;
   if (profile?.name) $('welcome-user').textContent = `Olá, ${profile.name}`;
   recentActivities = profile?.email ? loadRecentActivities(profile.email) : [];
   renderHistory();
+}
+
+function applyWorkspaceTheme(plan) {
+  const isPlus = plan === 'plus';
+  document.body.classList.toggle('workspace-plus', isPlus);
+  const logo = $('workspace-logo');
+  logo.src = isPlus ? './logo-activity-generator-plus.png' : './logo-activity-generator.png';
+  logo.alt = isPlus ? 'Activity Generator+' : 'Activity Generator';
+  updateTopicCount();
+}
+
+function updateTopicCount() {
+  const topic = $('assunto');
+  $('topic-count').textContent = `${topic.value.length.toLocaleString('pt-BR')} / ${topic.maxLength.toLocaleString('pt-BR')}`;
 }
 
 function historyKey(email) {
@@ -33,30 +58,217 @@ function loadRecentActivities(email) {
 }
 
 function saveRecentActivities() {
-  const profile = loadProfile();
+  const profile = activeProfile;
   if (!profile?.email) return;
   try { localStorage.setItem(historyKey(profile.email), JSON.stringify(recentActivities.slice(0, 5))); }
   catch { showToast('Atividade criada, mas não foi possível salvar a lista neste navegador.'); }
 }
-showProfile(loadProfile());
-$('signup-form').addEventListener('submit', (event) => {
+function prepareProfileAccess() {
+  const saved = loadProfile();
+  const hasProfile = Boolean(saved?.name && saved?.email);
+  const hasPassword = Boolean(saved?.passwordHash && saved?.passwordSalt);
+  $('signup-name-field').hidden = hasProfile;
+  $('signup-name').required = !hasProfile;
+  $('signup-email').value = saved?.email || '';
+  $('signup-password').autocomplete = hasPassword ? 'current-password' : 'new-password';
+  $('signup-title').textContent = hasProfile ? 'Acesse seu perfil' : 'Vamos começar?';
+  $('signup-description').textContent = hasPassword
+    ? 'Digite seu e-mail e senha para continuar.'
+    : hasProfile
+      ? 'Confirme seu e-mail e defina uma senha para seu perfil.'
+      : 'Crie seu perfil para preparar sua primeira atividade.';
+  $('signup-submit').textContent = hasProfile ? 'Entrar' : 'Criar perfil';
+}
+
+async function derivePasswordHash(password, salt) {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+  );
+  const hash = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, key, 256
+  );
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function setPasswordVisibility(input, button, visible) {
+  input.type = visible ? 'text' : 'password';
+  button.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
+}
+
+function lockProfile() {
+  profileAccessVersion += 1;
+  if (restrictedDialog.open) restrictedDialog.close();
+  const password = $('signup-password');
+  password.value = '';
+  setPasswordVisibility(password, $('signup-password-toggle'), false);
+  $('signup-error').hidden = true;
+  showProfile(null);
+  prepareProfileAccess();
+}
+
+const restrictedDialog = $('restricted-dialog');
+const restrictedForm = $('restricted-form');
+
+function restoreProfileAccess() {
+  lockProfile();
+  const profile = loadProfile();
+  if (profile?.rememberAccess === true && profile.name && profile.email && profile.passwordHash && profile.passwordSalt) {
+    showProfile(profile);
+  }
+}
+
+restoreProfileAccess();
+
+$('restricted-open').addEventListener('click', () => {
+  restrictedForm.reset();
+  setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
+  restrictedForm.hidden = false;
+  $('restricted-error').hidden = true;
+  $('restricted-success').hidden = true;
+  restrictedDialog.showModal();
+});
+
+let restrictedRequest;
+restrictedDialog.addEventListener('close', () => {
+  restrictedRequest?.abort();
+  restrictedForm.reset();
+  setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
+});
+
+restrictedForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const submit = $('restricted-submit');
+  const error = $('restricted-error');
+  error.hidden = true;
+  if (location.protocol === 'file:') {
+    error.textContent = 'Abra o clone pelo servidor local para acessar a Área Restrita.';
+    error.hidden = false;
+    return;
+  }
+
+  const request = new AbortController();
+  restrictedRequest = request;
+  submit.disabled = true;
+  try {
+    const response = await fetch(restrictedForm.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: $('restricted-email').value,
+        password: $('restricted-password').value
+      }),
+      signal: request.signal
+    });
+    const result = await response.json();
+    if (request.signal.aborted || !restrictedDialog.open || !activeProfile) return;
+    if (!response.ok || result.authorized !== true) {
+      throw new Error(result.error || 'Não foi possível verificar o acesso.');
+    }
+    administratorAuthorized = true;
+    restrictedForm.reset();
+    restrictedForm.hidden = true;
+    $('restricted-success').hidden = false;
+    $('restricted-success').focus();
+  } catch (failure) {
+    if (request.signal.aborted) return;
+    error.textContent = failure instanceof SyntaxError
+      ? 'O servidor da Área Restrita está indisponível.'
+      : failure.message;
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+document.querySelectorAll('.plan-whatsapp[data-plan]').forEach((link) => link.addEventListener('click', (event) => {
+  if (!activeProfile || !administratorAuthorized) return;
+  event.preventDefault();
+  activePlan = link.dataset.plan;
+  applyWorkspaceTheme(activePlan);
+  updateMonthlyUsage();
+  $('plans-screen').hidden = true;
+  $('activity-app').inert = false;
+  $('welcome-user').setAttribute('tabindex', '-1');
+  $('welcome-user').focus();
+}));
+
+function monthlyUsageKey() {
+  const now = new Date();
+  const month = `${now.getFullYear()}-${now.getMonth() + 1}`;
+  return `activity-generator-usage:${activeProfile.email.trim().toLowerCase()}:${month}`;
+}
+
+function readMonthlyUsage(key) {
+  return Number(localStorage.getItem(key)) || 0;
+}
+
+function updateMonthlyUsage() {
+  const used = readMonthlyUsage(monthlyUsageKey());
+  const limit = planLimits[activePlan];
+  $('monthly-usage').textContent = `${used} de ${limit} atividades usadas neste mês.`;
+  const meter = $('monthly-usage-meter');
+  meter.max = limit;
+  meter.value = Math.min(used, limit);
+  meter.hidden = false;
+}
+window.addEventListener('pagehide', lockProfile);
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) restoreProfileAccess();
+});
+document.querySelectorAll('.password-toggle').forEach((button) => {
+  const password = $(button.getAttribute('aria-controls'));
+  button.addEventListener('click', () => {
+    setPasswordVisibility(password, button, password.type === 'password');
+  });
+});
+
+$('signup-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const profile = {
-    name: $('signup-name').value.trim(),
-    email: $('signup-email').value.trim()
-  };
-  if (!profile.name || !profile.email) return;
+  const submit = $('signup-submit');
+  const error = $('signup-error');
+  if (submit.disabled) return;
+  const saved = loadProfile();
+  const email = $('signup-email').value.trim();
+  const name = saved?.name || $('signup-name').value.trim();
+  const password = $('signup-password').value;
+  error.hidden = true;
+  if (!name || !email || password.length < 8) return;
+  if (saved?.email && historyKey(email) !== historyKey(saved.email)) {
+    error.textContent = 'Confira o e-mail do seu perfil.';
+    error.hidden = false;
+    return;
+  }
+  submit.disabled = true;
+  const accessVersion = profileAccessVersion;
   try {
+    const hasPassword = Boolean(saved?.passwordHash && saved?.passwordSalt);
+    const salt = hasPassword ? Uint8Array.from(saved.passwordSalt) : crypto.getRandomValues(new Uint8Array(16));
+    const passwordHash = await derivePasswordHash(password, salt);
+    if (accessVersion !== profileAccessVersion) return;
+    if (hasPassword && passwordHash !== saved.passwordHash) {
+      error.textContent = 'Senha incorreta. Tente novamente.';
+      error.hidden = false;
+      return;
+    }
+    if (JSON.stringify(loadProfile()) !== JSON.stringify(saved)) {
+      prepareProfileAccess();
+      error.textContent = 'O perfil mudou em outra aba. Confira os dados e tente novamente.';
+      error.hidden = false;
+      return;
+    }
+    const profile = { name, email: saved?.email || email, passwordHash, passwordSalt: Array.from(salt), rememberAccess: true };
     localStorage.setItem(profileKey, JSON.stringify(profile));
+    $('signup-password').value = '';
     showProfile(profile);
+    $('plans-title').focus();
   } catch {
-    const error = document.createElement('p');
-    error.setAttribute('role', 'alert');
-    error.textContent = 'Não foi possível salvar seu perfil neste navegador. Verifique as configurações de armazenamento e tente novamente.';
-    form.querySelector('[role="alert"]')?.remove();
-    form.append(error);
+    if (accessVersion !== profileAccessVersion) return;
+    error.textContent = 'Não foi possível verificar o perfil. Confira as permissões do navegador e tente novamente.';
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
   }
 });
 
@@ -148,9 +360,11 @@ function renderHistory() {
 
 async function generateActivity(event) {
   event.preventDefault();
+  if (!activeProfile || !activePlan) return;
   const form = $('formulario');
   if (!form.reportValidity()) return;
   const button = $('gerar');
+  if (button.disabled) return;
   const settings = {
     materia: $('materia').value,
     idioma: $('idioma').value,
@@ -166,6 +380,10 @@ async function generateActivity(event) {
   button.disabled = true;
   button.textContent = '⏳ Criando questões…';
   try {
+    const usageKey = monthlyUsageKey();
+    if (readMonthlyUsage(usageKey) >= planLimits[activePlan]) {
+      throw new Error('Você atingiu o limite de atividades deste mês para este plano.');
+    }
     const response = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -173,6 +391,9 @@ async function generateActivity(event) {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'Não foi possível gerar a atividade.');
+    localStorage.setItem(usageKey, String(readMonthlyUsage(usageKey) + 1));
+    if (!activeProfile || !activePlan) return;
+    updateMonthlyUsage();
     renderActivity(payload.atividade, settings);
     currentActivityText = buildActivityText(payload.atividade, settings.gabarito === 'sim', settings);
     recentActivities.unshift({ activity: payload.atividade, settings, createdAt: new Date().toISOString() });
@@ -189,6 +410,7 @@ async function generateActivity(event) {
 }
 
 $('formulario').addEventListener('submit', generateActivity);
+$('assunto').addEventListener('input', updateTopicCount);
 $('ir-para-criador').addEventListener('click', () => {
   $('materia').focus();
   $('criador').scrollIntoView({ behavior: 'smooth' });

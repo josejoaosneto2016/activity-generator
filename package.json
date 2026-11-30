@@ -4,7 +4,8 @@
   "private": true,
   "description": "Gerador de atividades escolares com uma API segura de IA.",
   "scripts": {
-    "dev": "vercel dev"
+    "dev": "node --env-file-if-exists=.env.local scripts/local-server.js",
+    "dev:vercel": "vercel dev"
   },
   "devDependencies": {
     "vercel": "^41.7.8"
