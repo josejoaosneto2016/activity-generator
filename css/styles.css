@@ -75,7 +75,6 @@
 .plan-price dt { font-weight: 650; }
 .plan-price dd { margin: 0; white-space: nowrap; }
 .plan-price strong { color: var(--plan-accent); font-size: clamp(1.35rem, 2.8vw, 1.85rem); letter-spacing: -.04em; }
-.plan-limits { display: grid; gap: 8px; margin-top: auto; }
 .plan-card .plan-limit {
   display: flex;
   flex-wrap: wrap;
