@@ -2,17 +2,23 @@ const http = require('node:http');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
-const origin = 'http://127.0.0.1:3000';
+const port = Number(process.env.ACTIVITY_GENERATOR_PORT || 3000);
+const host = `127.0.0.1:${port}`;
+const origin = `http://${host}`;
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/css/styles.css', ['css/styles.css', 'text/css; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
+  ['/js/activity-options.js', ['js/activity-options.js', 'text/javascript; charset=utf-8']],
   ['/logo-activity-generator.png', ['logo-activity-generator.png', 'image/png']],
+  ['/logo-activity-generator-transparent.png', ['logo-activity-generator-transparent.png', 'image/png']],
+  ['/logo-activity-generator-plus-transparent.png', ['logo-activity-generator-plus-transparent.png', 'image/png']],
   ['/logo-activity-generator-plus.png', ['logo-activity-generator-plus.png', 'image/png']]
 ]);
 const handlers = new Map([
   ['/api/generate', require('../api/generate')],
+  ['/api/subscribers', require('../api/subscribers')],
   ['/api/restricted-login', require('../api/restricted-login')]
 ]);
 
@@ -27,7 +33,7 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(body));
   };
 
-  if (req.headers.host !== '127.0.0.1:3000' || (req.headers.origin && req.headers.origin !== origin)) {
+  if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin)) {
     return res.status(403).json({ error: 'Use o endereço local do clone.' });
   }
 
@@ -69,4 +75,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(3000, '127.0.0.1', () => console.log(`Activity Generator: ${origin}/`));
+server.listen(port, '127.0.0.1', () => console.log(`Activity Generator: ${origin}/`));

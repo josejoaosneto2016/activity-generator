@@ -1,4 +1,25 @@
 const $ = (id) => document.getElementById(id);
+const landingTheme = $('landing-theme-toggle');
+const landingThemeKey = 'activity-generator-landing-theme';
+
+function setLandingTheme(dark) {
+  $('landing-screen').classList.toggle('landing-dark', dark);
+  landingTheme.setAttribute('aria-pressed', String(dark));
+  landingTheme.title = dark ? 'Ativar tema claro' : 'Ativar tema escuro';
+}
+
+try {
+  setLandingTheme(localStorage.getItem(landingThemeKey) === 'dark');
+} catch {
+  setLandingTheme(false);
+}
+landingTheme.addEventListener('click', () => {
+  const dark = landingTheme.getAttribute('aria-pressed') !== 'true';
+  setLandingTheme(dark);
+  try { localStorage.setItem(landingThemeKey, dark ? 'dark' : 'light'); }
+  catch { /* The theme still applies until the page is closed. */ }
+});
+
 let recentActivities = [];
 let currentActivityText = '';
 
@@ -14,7 +35,6 @@ let activeProfile = null;
 let profileAccessVersion = 0;
 const planLimits = { standard: 25, plus: 50 };
 let activePlan = null;
-let administratorAuthorized = false;
 function loadProfile() {
   try { return JSON.parse(localStorage.getItem(profileKey) || 'null'); }
   catch { return null; }
@@ -23,12 +43,15 @@ function showProfile(profile) {
   activeProfile = profile;
   activePlan = null;
   applyWorkspaceTheme(null);
-  administratorAuthorized = false;
-  $('signup-screen').hidden = Boolean(profile);
-  $('plans-screen').hidden = !profile;
+  $('activity-app').hidden = true;
   $('activity-app').inert = true;
   if (profile?.name) $('welcome-user').textContent = `Olá, ${profile.name}`;
-  recentActivities = profile?.email ? loadRecentActivities(profile.email) : [];
+  const storageKey = profile?.storageKey || profile?.email;
+  recentActivities = storageKey ? loadRecentActivities(storageKey) : [];
+  currentActivityText = '';
+  $('saida').replaceChildren();
+  $('saida').hidden = true;
+  $('saida').parentElement.hidden = true;
   renderHistory();
 }
 
@@ -36,8 +59,43 @@ function applyWorkspaceTheme(plan) {
   const isPlus = plan === 'plus';
   document.body.classList.toggle('workspace-plus', isPlus);
   const logo = $('workspace-logo');
-  logo.src = isPlus ? './logo-activity-generator-plus.png' : './logo-activity-generator.png';
+  logo.src = isPlus ? './logo-activity-generator-plus-transparent.png' : './logo-activity-generator.png';
   logo.alt = isPlus ? 'Activity Generator+' : 'Activity Generator';
+  $('quantidade').hidden = $('quantidade').disabled = isPlus;
+  $('quantidade-plus').hidden = $('quantidade-plus').disabled = !isPlus;
+  $('quantidade-hint').hidden = !isPlus;
+  $('quantidade-label').htmlFor = isPlus ? 'quantidade-plus' : 'quantidade';
+  const tier = isPlus ? 'plus' : 'standard';
+  const options = globalThis.activityOptions;
+  const language = $('idioma');
+  if (options && language.dataset.plan !== tier) {
+    const previousLanguage = language.value;
+    const languages = options.languages[tier];
+    language.replaceChildren(...Object.entries(languages).map(([code, name]) => new Option(name, code)));
+    language.value = Object.hasOwn(languages, previousLanguage) ? previousLanguage : 'pt';
+    language.dataset.plan = tier;
+
+    const subject = $('materia');
+    const previousSubject = subject.value;
+    const subjects = options.subjects[tier];
+    subject.replaceChildren(...subjects.map((name) => new Option(name)));
+    subject.value = subjects.includes(previousSubject) ? previousSubject : subjects[0];
+
+    const grade = $('ano');
+    const previousGrade = grade.value;
+    const grades = options.grades[tier];
+    grade.replaceChildren(...grades.map((name) => new Option(name)));
+    grade.value = grades.includes(previousGrade) ? previousGrade : (
+      isPlus ? '5º ano do Ensino Fundamental' : '5º Ano'
+    );
+
+    const type = $('tipo');
+    const previousType = type.value;
+    const types = Object.entries(options.questionTypes);
+    const choices = isPlus ? types.concat(types.map(([id, label]) => [id + '-imagem', label + ' com imagens'])) : types;
+    type.replaceChildren(...choices.map(([id, label]) => new Option(label, id)));
+    type.value = choices.some(([id]) => id === previousType) ? previousType : 'mistas';
+  }
   updateTopicCount();
 }
 
@@ -59,8 +117,9 @@ function loadRecentActivities(email) {
 
 function saveRecentActivities() {
   const profile = activeProfile;
-  if (!profile?.email) return;
-  try { localStorage.setItem(historyKey(profile.email), JSON.stringify(recentActivities.slice(0, 5))); }
+  const storageKey = profile?.storageKey || profile?.email;
+  if (!storageKey) return;
+  try { localStorage.setItem(historyKey(storageKey), JSON.stringify(recentActivities.slice(0, 5))); }
   catch { showToast('Atividade criada, mas não foi possível salvar a lista neste navegador.'); }
 }
 function prepareProfileAccess() {
@@ -108,25 +167,94 @@ function lockProfile() {
 
 const restrictedDialog = $('restricted-dialog');
 const restrictedForm = $('restricted-form');
+let subscriberDatabase = false;
 
-function restoreProfileAccess() {
-  lockProfile();
+function openProfileAccess() {
+  profileAccessVersion += 1;
+  $('landing-screen').hidden = true;
   const profile = loadProfile();
   if (profile?.rememberAccess === true && profile.name && profile.email && profile.passwordHash && profile.passwordSalt) {
     showProfile(profile);
+    openPlans();
+    void restorePlan(profile);
+    return;
   }
+  $('signup-screen').hidden = false;
+  $('signup-title').focus();
 }
 
-restoreProfileAccess();
+function openPlans() {
+  profileAccessVersion += 1;
+  $('landing-screen').hidden = false;
+  $('signup-screen').hidden = true;
+  $('plans-title').focus({ preventScroll: true });
+  $('plans-title').scrollIntoView({ block: 'start' });
+}
+
+function openLanding() {
+  lockProfile();
+  $('signup-screen').hidden = true;
+  $('landing-screen').hidden = false;
+  window.scrollTo(0, 0);
+  $('landing-title').focus();
+}
+
+lockProfile();
+restoreRememberedPlan();
+$('landing-plans').addEventListener('click', () => {
+  openPlans();
+  void restorePlan(null);
+});
+$('landing-quiz').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const answer = new FormData(event.currentTarget).get('fraction');
+  $('landing-quiz-feedback').textContent = answer === '3/8'
+    ? 'Correto! São 3 fatias de um total de 8.'
+    : 'Tente de novo. Pense em quantas fatias foram escolhidas e quantas há ao todo.';
+});
+$('landing-quiz').addEventListener('change', () => {
+  $('landing-quiz-feedback').textContent = '';
+});
+document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
 
 $('restricted-open').addEventListener('click', () => {
-  restrictedForm.reset();
-  setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
-  restrictedForm.hidden = false;
-  $('restricted-error').hidden = true;
-  $('restricted-success').hidden = true;
-  restrictedDialog.showModal();
+  if (subscriberDatabase) {
+    $('restricted-title').textContent = 'Área Restrita';
+    restrictedForm.hidden = true;
+    $('subscriber-management').hidden = false;
+    restrictedDialog.showModal();
+    return;
+  }
+  if (!activeProfile) {
+    openProfileAccess();
+    if (!activeProfile) return;
+  }
+  openRestrictedDialog(true);
 });
+$('owner-open').addEventListener('click', () => openRestrictedDialog(false));
+
+function setOwnerAccess(allowed) {
+  $('restricted-open').disabled = !allowed;
+  $('owner-open').hidden = allowed;
+}
+
+function openRestrictedDialog(activate) {
+  restrictedForm.reset();
+  restrictedForm.hidden = false;
+  $('subscriber-management').hidden = true;
+  setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
+  $('owner-fields').hidden = activate;
+  $('owner-fields').disabled = activate;
+  $('activation-fields').hidden = !activate;
+  $('activation-fields').disabled = !activate;
+  $('restricted-title').textContent = activate ? 'Área Restrita' : 'Entrar como proprietário';
+  $('restricted-description').textContent = activate
+    ? 'Após confirmar a assinatura, ative o plano para o perfil deste navegador.'
+    : 'Entre com as credenciais do proprietário para liberar a Área Restrita.';
+  $('restricted-submit').textContent = activate ? 'Ativar plano' : 'Entrar';
+  $('restricted-error').hidden = true;
+  restrictedDialog.showModal();
+}
 
 let restrictedRequest;
 restrictedDialog.addEventListener('close', () => {
@@ -148,27 +276,35 @@ restrictedForm.addEventListener('submit', async (event) => {
 
   const request = new AbortController();
   restrictedRequest = request;
+  const activate = !$('activation-fields').disabled;
+  const body = Object.fromEntries(new FormData(restrictedForm));
+  if (activate) body.profileEmail = activeProfile.email;
   submit.disabled = true;
   try {
     const response = await fetch(restrictedForm.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: $('restricted-email').value,
-        password: $('restricted-password').value
-      }),
+      body: JSON.stringify(body),
       signal: request.signal
     });
     const result = await response.json();
-    if (request.signal.aborted || !restrictedDialog.open || !activeProfile) return;
+    if (request.signal.aborted || !restrictedDialog.open) return;
     if (!response.ok || result.authorized !== true) {
+      if (activate && response.status === 403) setOwnerAccess(false);
       throw new Error(result.error || 'Não foi possível verificar o acesso.');
     }
-    administratorAuthorized = true;
-    restrictedForm.reset();
-    restrictedForm.hidden = true;
-    $('restricted-success').hidden = false;
-    $('restricted-success').focus();
+    setOwnerAccess(result.owner === true);
+    if (result.subscriberDatabase === true) subscriberDatabase = true;
+    if (!activate) {
+      restrictedDialog.close();
+      $('restricted-open').focus();
+      return;
+    }
+    if (!openVerifiedPlan(activeProfile, result.access)) {
+      throw new Error('Não foi possível ativar o plano.');
+    }
+    restrictedDialog.close();
+    $('welcome-user').focus();
   } catch (failure) {
     if (request.signal.aborted) return;
     error.textContent = failure instanceof SyntaxError
@@ -180,22 +316,142 @@ restrictedForm.addEventListener('submit', async (event) => {
   }
 });
 
-document.querySelectorAll('.plan-whatsapp[data-plan]').forEach((link) => link.addEventListener('click', (event) => {
-  if (!activeProfile || !administratorAuthorized) return;
-  event.preventDefault();
-  activePlan = link.dataset.plan;
+function openVerifiedPlan(profile, access) {
+  if (!access || access.email !== profile.email.trim().toLowerCase() ||
+      !Object.hasOwn(planLimits, access.plan) || !(access.expiresAt > Date.now())) return false;
+  openWorkspace(profile, access.plan);
+  return true;
+}
+
+function openWorkspace(profile, plan) {
+  showProfile(profile);
+  activePlan = plan;
   applyWorkspaceTheme(activePlan);
   updateMonthlyUsage();
-  $('plans-screen').hidden = true;
+  $('landing-screen').hidden = true;
+  $('signup-screen').hidden = true;
+  $('activity-app').hidden = false;
   $('activity-app').inert = false;
+  $('subscriber-signout').hidden = !profile.storageKey;
+  window.scrollTo(0, 0);
   $('welcome-user').setAttribute('tabindex', '-1');
-  $('welcome-user').focus();
-}));
+}
+
+const subscriberDialog = $('subscriber-dialog');
+const subscriberForm = $('subscriber-form');
+const subscriberError = $('subscriber-error');
+let subscriberRequest;
+
+$('subscriber-open').addEventListener('click', () => {
+  profileAccessVersion += 1;
+  subscriberError.hidden = true;
+  subscriberDialog.showModal();
+});
+subscriberDialog.addEventListener('close', () => {
+  subscriberRequest?.abort();
+  subscriberForm.reset();
+  setPasswordVisibility($('subscriber-password'), $('subscriber-password-toggle'), false);
+});
+
+function openSubscriber(access) {
+  if (!access?.userId || !Object.hasOwn(planLimits, access.plan) || !(access.expiresAt > Date.now())) return false;
+  openWorkspace({ name: access.name, storageKey: access.userId }, access.plan);
+  return true;
+}
+
+subscriberForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const submit = $('subscriber-submit');
+  if (submit.disabled) return;
+  const request = new AbortController();
+  subscriberRequest = request;
+  submit.disabled = true;
+  subscriberError.hidden = true;
+  try {
+    const response = await fetch(subscriberForm.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(subscriberForm))),
+      signal: request.signal
+    });
+    const result = await response.json();
+    if (request.signal.aborted || !subscriberDialog.open) return;
+    if (!response.ok || !openSubscriber(result.access)) {
+      subscriberError.textContent = result.error || 'Não foi possível entrar.';
+      subscriberError.hidden = false;
+      return;
+    }
+    subscriberDialog.close();
+    $('welcome-user').focus();
+  } catch {
+    if (!request.signal.aborted) {
+      subscriberError.textContent = 'Não foi possível conectar ao servidor. Tente novamente.';
+      subscriberError.hidden = false;
+    }
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+async function restoreSubscriber() {
+  if (location.protocol === 'file:') return;
+  const version = profileAccessVersion;
+  try {
+    const response = await fetch(subscriberForm.action);
+    if (!response.ok) return;
+    const { access } = await response.json();
+    if (version === profileAccessVersion && !subscriberDialog.open && !restrictedDialog.open) openSubscriber(access);
+  } catch {
+    // Keep the public site available when the session cannot be checked.
+  }
+}
+
+$('subscriber-signout').addEventListener('click', async () => {
+  const button = $('subscriber-signout');
+  button.disabled = true;
+  try {
+    const response = await fetch(subscriberForm.action, { method: 'DELETE' });
+    if (!response.ok) throw new Error();
+    openLanding();
+  } catch {
+    showToast('Não foi possível sair. Tente novamente.');
+  } finally {
+    button.disabled = false;
+  }
+});
+void restoreSubscriber();
+
+async function restorePlan(profile) {
+  if (location.protocol === 'file:') return;
+  const version = profileAccessVersion;
+  try {
+    const response = await fetch(restrictedForm.action);
+    if (!response.ok) return;
+    const { access, owner, subscriberDatabase: usesDatabase } = await response.json();
+    if (version === profileAccessVersion && !restrictedDialog.open) {
+      subscriberDatabase = usesDatabase === true;
+      setOwnerAccess(owner === true);
+      if (profile) openVerifiedPlan(profile, access);
+    }
+  } catch {
+    // The public site remains available when the server cannot verify a plan.
+  }
+}
+
+function restoreRememberedPlan() {
+  const profile = loadProfile();
+  if (profile?.rememberAccess === true && profile.name && profile.email && profile.passwordHash && profile.passwordSalt) {
+    void restorePlan(profile);
+  } else {
+    void restorePlan(null);
+  }
+}
 
 function monthlyUsageKey() {
   const now = new Date();
   const month = `${now.getFullYear()}-${now.getMonth() + 1}`;
-  return `activity-generator-usage:${activeProfile.email.trim().toLowerCase()}:${month}`;
+  const key = activeProfile.storageKey || activeProfile.email.trim().toLowerCase();
+  return `activity-generator-usage:${key}:${month}`;
 }
 
 function readMonthlyUsage(key) {
@@ -213,7 +469,11 @@ function updateMonthlyUsage() {
 }
 window.addEventListener('pagehide', lockProfile);
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) restoreProfileAccess();
+  if (event.persisted) {
+    openLanding();
+    restoreRememberedPlan();
+    void restoreSubscriber();
+  }
 });
 document.querySelectorAll('.password-toggle').forEach((button) => {
   const password = $(button.getAttribute('aria-controls'));
@@ -262,7 +522,8 @@ $('signup-form').addEventListener('submit', async (event) => {
     localStorage.setItem(profileKey, JSON.stringify(profile));
     $('signup-password').value = '';
     showProfile(profile);
-    $('plans-title').focus();
+    openPlans();
+    void restorePlan(profile);
   } catch {
     if (accessVersion !== profileAccessVersion) return;
     error.textContent = 'Não foi possível verificar o perfil. Confira as permissões do navegador e tente novamente.';
@@ -297,6 +558,7 @@ function buildActivityText(activity, includeAnswerKey, settings) {
   ];
   activity.questoes.forEach((question, index) => {
     lines.push(`${index + 1}. ${question.enunciado}`);
+    if (question.ilustracao?.descricao) lines.push(question.ilustracao.descricao);
     question.alternativas?.forEach((option, optionIndex) => lines.push(`${String.fromCharCode(65 + optionIndex)}) ${option}`));
     if (!question.alternativas?.length) lines.push(`${labels.answer}: ______________________________________________`, '_________________________________________________________');
     lines.push('');
@@ -308,16 +570,33 @@ function buildActivityText(activity, includeAnswerKey, settings) {
   return lines.join('\n');
 }
 
+function renderQuestionImage(image) {
+  if (typeof image?.descricao !== 'string' || !Array.isArray(image.formas)) return '';
+  const colors = { azul: '#2957b8', verde: '#237a55', vermelho: '#ba3042', amarelo: '#d89f22', cinza: '#374259' };
+  const shapes = image.formas.map((item) => {
+    if (!item) return '';
+    const { forma, x, y, largura, altura, cor, texto } = item;
+    if (![x, y, largura, altura].every(Number.isFinite) || !Object.hasOwn(colors, cor)) return '';
+    const color = colors[cor];
+    if (forma === 'retangulo') return `<rect x="${x}" y="${y}" width="${largura}" height="${altura}" fill="${color}"/>`;
+    if (forma === 'elipse') return `<ellipse cx="${x + largura / 2}" cy="${y + altura / 2}" rx="${largura / 2}" ry="${altura / 2}" fill="${color}"/>`;
+    if (forma === 'linha') return `<line x1="${x}" y1="${y}" x2="${x + largura}" y2="${y + altura}" stroke="${color}" stroke-width="2"/>`;
+    if (forma === 'texto') return `<text x="${x}" y="${y}" fill="${color}" font-size="15">${escapeHtml(texto)}</text>`;
+    return '';
+  }).join('');
+  return `<svg class="question-image" viewBox="0 0 360 160" role="img" aria-label="${escapeHtml(image.descricao)}">${shapes}</svg>`;
+}
+
 function renderActivity(activity, settings) {
   const labels = labelsFor(settings);
   const questions = activity.questoes.map((question, index) => {
     const options = question.alternativas?.map((option, optionIndex) =>
-      `<div class="option"><b>${String.fromCharCode(65 + optionIndex)})</b> ${escapeHtml(option)}</div>`
+      `<div class="option"><b>${String.fromCharCode(65 + optionIndex)})</b> <bdi>${escapeHtml(option)}</bdi></div>`
     ).join('') || `<div class="question-answer">${labels.answer}: __________________________________________________</div><div class="question-answer">___________________________________________________________</div>`;
-    return `<div class="question"><strong>${index + 1}. ${escapeHtml(question.enunciado)}</strong>${options}</div>`;
+    return `<div class="question"><strong>${index + 1}. <bdi>${escapeHtml(question.enunciado)}</bdi></strong>${renderQuestionImage(question.ilustracao)}${options}</div>`;
   }).join('');
   const answerKey = settings.gabarito === 'sim'
-    ? `<div class="answer-key"><b>${labels.key}</b><ol>${activity.questoes.map((question) => `<li>${escapeHtml(question.resposta)}</li>`).join('')}</ol></div>`
+    ? `<div class="answer-key"><b>${labels.key}</b><ol>${activity.questoes.map((question) => `<li><bdi>${escapeHtml(question.resposta)}</bdi></li>`).join('')}</ol></div>`
     : '';
   $('saida').innerHTML = `
     <div class="result-top"><div><h3>${labels.generated}</h3><p>${escapeHtml(settings.materia)} · ${escapeHtml(settings.ano)} · ${labels.level} ${escapeHtml(settings.nivel.toLowerCase())}</p></div><div class="actions"><button class="copy" id="copiar" type="button">${labels.copy}</button><button class="secondary" id="imprimir" type="button">${labels.print}</button></div></div>
@@ -371,7 +650,7 @@ async function generateActivity(event) {
     ano: $('ano').value,
     nivel: $('nivel').value,
     assunto: $('assunto').value.trim(),
-    quantidade: Number($('quantidade').value),
+    quantidade: Number($(activePlan === 'plus' ? 'quantidade-plus' : 'quantidade').value),
     tipo: $('tipo').value,
     gabarito: $('gabarito').value
   };
@@ -379,6 +658,7 @@ async function generateActivity(event) {
 
   button.disabled = true;
   button.textContent = '⏳ Criando questões…';
+  const profile = activeProfile;
   try {
     const usageKey = monthlyUsageKey();
     if (readMonthlyUsage(usageKey) >= planLimits[activePlan]) {
@@ -392,7 +672,7 @@ async function generateActivity(event) {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'Não foi possível gerar a atividade.');
     localStorage.setItem(usageKey, String(readMonthlyUsage(usageKey) + 1));
-    if (!activeProfile || !activePlan) return;
+    if (activeProfile !== profile || !activePlan) return;
     updateMonthlyUsage();
     renderActivity(payload.atividade, settings);
     currentActivityText = buildActivityText(payload.atividade, settings.gabarito === 'sim', settings);
@@ -402,7 +682,7 @@ async function generateActivity(event) {
     renderHistory();
     showToast('Atividade criada! Confira as questões antes de usar.');
   } catch (error) {
-    showToast(error.message || 'Não foi possível conectar ao servidor. Tente novamente.');
+    if (activeProfile === profile) showToast(error.message || 'Não foi possível conectar ao servidor. Tente novamente.');
   } finally {
     button.disabled = false;
     button.textContent = '✨ Gerar atividade';

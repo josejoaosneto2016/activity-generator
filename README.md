@@ -8,9 +8,16 @@ Aplicação web que cria atividades escolares com questões geradas por IA. O si
 Navegador (HTML/CSS/JS) → /api/generate (Vercel) → OpenRouter → modelo de IA
 ```
 
-Na primeira abertura, o site pede nome, e-mail e uma senha de pelo menos 8 caracteres. O perfil local armazena um hash da senha e lembra o acesso no mesmo navegador após a primeira entrada. Apagar os dados locais também apaga o acesso lembrado. A Área Restrita tem um login separado, verificado no servidor.
+Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar**, assinantes informam o nome de usuário, o e-mail de login e a senha. O Supabase Auth autentica a conta e o servidor consulta o plano e sua validade. A Área Restrita tem um login separado, verificado no servidor.
 
-O Supabase ainda não é necessário para gerar atividades. O perfil e as últimas cinco atividades ficam no armazenamento local do navegador; não sincronizam entre dispositivos e podem ser apagados ao limpar os dados do navegador. Para contas reais e dados compartilhados entre dispositivos, conecte autenticação e armazenamento no servidor com regras de acesso.
+## Cadastrar assinantes
+
+1. Configure `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no servidor e aplique `supabase/subscribers.sql` uma única vez se a tabela ainda não existir no projeto Supabase.
+2. Após confirmar o pagamento, crie ou localize a conta em **Authentication → Users**.
+3. Em **Table Editor → activity_generator_subscribers**, registre o ID daquela conta em `user_id`, o nome em `display_name`, um `username` único em minúsculas, o `plan` (`standard` ou `plus`) e o fim da vigência em `active_until`.
+4. Oriente o assinante a entrar com o nome de usuário registrado, o e-mail de login e a senha da conta. Para renovar ou trocar de plano, atualize o registro existente.
+
+Os assinantes podem entrar em outros dispositivos com as mesmas credenciais. O histórico e o contador de uso ainda ficam no navegador. Quando o Supabase está configurado, planos antigos ativados só no navegador precisam ser cadastrados no banco para dar acesso.
 
 ## Rodar no seu computador
 
@@ -26,7 +33,7 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 
 1. Um adulto cria um repositório no GitHub e envia este projeto para ele.
 2. Na Vercel, escolha **Add New → Project**, conecte o repositório e importe o projeto. Não é preciso escolher um framework.
-3. Nas configurações do projeto Vercel, adicione `OPENROUTER_API_KEY` e `OPENROUTER_MODEL` como variáveis de ambiente. Use a chave guardada pelo adulto; não escreva o valor em arquivos do projeto.
+3. Nas configurações do projeto Vercel, adicione `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` como variáveis de ambiente.
 4. Publique e teste o endereço fornecido pela Vercel. Cada novo envio ao GitHub pode gerar uma nova publicação.
 
 ## Configuração da IA
