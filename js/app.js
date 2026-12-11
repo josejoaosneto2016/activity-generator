@@ -497,17 +497,9 @@ function readAnnualUsage(now) {
 }
 
 function updateActivityUsage() {
-  const now = new Date();
-  const used = readAnnualUsage(now);
+  const used = readAnnualUsage(new Date());
   const limit = planLimits[activePlan];
-  const isPlus = activePlan === 'plus';
-  const annualMessage = `${used} de ${limit} atividades usadas neste ano.`;
-  $('activity-usage').textContent = isPlus
-    ? `${readMonthlyUsage(monthlyUsageKey(now.getFullYear(), now.getMonth() + 1))} de ${limit} atividades usadas neste mês.`
-    : annualMessage;
-  const annualUsage = $('activity-usage-annual');
-  annualUsage.hidden = !isPlus;
-  annualUsage.textContent = isPlus ? `${used} de ${limit} atividades do limite anual usadas.` : '';
+  $('activity-usage').textContent = `${used} de ${limit} atividades usadas neste ano.`;
   const meter = $('activity-usage-meter');
   meter.max = limit;
   meter.value = Math.min(used, limit);

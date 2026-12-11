@@ -1582,7 +1582,6 @@ footer{text-align:center;color:#9298aa;font-size:12px;padding:28px 0 12px}.toast
     font-size: clamp(.9375rem, 1.7vw, 1.1rem);
     font-weight: 750;
   }
-  .workspace-plus .app .usage-summary #activity-usage-annual { color: #e2cfad; font-size: .8125rem; }
   .workspace-plus .app .usage-summary meter:not([hidden]) { height: 13px; }
 }
 @media screen and (min-width: 681px) {
