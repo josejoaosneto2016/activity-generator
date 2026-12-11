@@ -320,6 +320,7 @@
           <div class="activity-sample-subject">Matemática · 5º ano</div>
           <div class="activity-sample-title">Frações no dia a dia</div>
           <p>Uma pizza tem 8 fatias. Que fração corresponde a 3 fatias?</p>
+          <div class="activity-sample-model"></div>
           <ul>
             <li>3/8</li>
             <li>5/8</li>
@@ -335,6 +336,7 @@
         <p>Preencha os campos abaixo e clique em gerar.</p>
         <div class="usage-summary">
           <p id="activity-usage" aria-live="polite"></p>
+          <p id="activity-usage-annual" hidden></p>
           <meter id="activity-usage-meter" min="0" max="600" value="0" aria-label="Uso do limite anual de atividades" hidden></meter>
         </div>
       </div>
@@ -399,8 +401,8 @@
     <div class="subscriber-layout">
       <div class="subscriber-header">
         <span class="subscriber-brand"><img src="./logo-activity-generator-transparent.png" alt="Activity Generator"></span>
-        <h2 id="subscriber-title">Área do assinante</h2>
-        <p id="subscriber-intro">Acesse o gerador para criar, revisar e imprimir suas atividades.</p>
+        <h2 id="subscriber-title">Área do <span>assinante</span></h2>
+        <p id="subscriber-intro">Crie atividades para sua turma, revise as questões e imprima a folha do aluno com a opção de incluir o gabarito.</p>
       </div>
       <form id="subscriber-form" action="/api/subscribers" method="post">
         <button class="subscriber-close" type="submit" form="subscriber-cancel" aria-label="Fechar login">×</button>

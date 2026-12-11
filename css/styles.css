@@ -893,28 +893,39 @@
   align-items: flex-start;
   padding: clamp(20px, 4vw, 38px);
   background:
-    radial-gradient(circle, #ffffff26 1px, transparent 1px) 0 0 / 16px 16px,
-    radial-gradient(ellipse at 90% 0%, #6255c3, transparent 68%),
-    #28215d;
+    radial-gradient(circle, #f2edff28 1px, transparent 1px) 0 0 / 19px 19px,
+    radial-gradient(ellipse at 100% 0%, #6653b6, transparent 65%),
+    radial-gradient(ellipse at 0% 100%, #3b357d, transparent 62%),
+    #25204f;
   color: #fff;
 }
 .subscriber-brand {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  margin-bottom: 18px;
-  border-radius: 12px;
+  padding: 5px 12px;
+  margin-bottom: 21px;
+  border: 1px solid #e4dcfa;
+  border-radius: 14px;
   background: #fff;
   box-shadow: 0 5px 14px #15103948;
 }
-.subscriber-brand img { display: block; width: 94px; height: 44px; object-fit: contain; }
+.subscriber-brand img { display: block; width: 102px; height: 46px; object-fit: contain; }
 .subscriber-dialog .subscriber-header h2 {
   margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.65rem);
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
   line-height: 1.02;
   letter-spacing: -.045em;
 }
-.subscriber-header p { max-width: 29ch; margin: 11px 0 0; color: #f0edff; font-size: .9375rem; line-height: 1.5; }
+.subscriber-header h2 span { color: #e1d7ff; }
+.subscriber-header p {
+  max-width: 30ch;
+  margin: 15px 0 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid #cfc0ff;
+  color: #f0edff;
+  font-size: .9375rem;
+  line-height: 1.55;
+}
 .subscriber-close {
   position: absolute;
   inset-block-start: 14px;
@@ -1422,13 +1433,22 @@ footer{text-align:center;color:#9298aa;font-size:12px;padding:28px 0 12px}.toast
     .workspace-plus .workspace-account { margin-inline-start: 0; }
   }
   .workspace-plus .hero {
-    margin-top: 28px;
-    border-color: #6b5532;
+    margin-top: clamp(16px, 2.3vw, 28px);
+    border-color: #84673d;
     background:
-      radial-gradient(ellipse at 87% 55%, #563c1d, transparent 53%),
+      radial-gradient(circle, #ffdd932c 1px, transparent 1px) right center / 19px 19px,
+      radial-gradient(ellipse at 87% 48%, #624622, transparent 57%),
       linear-gradient(115deg, #211b17, #17151a 74%);
     padding: clamp(24px, 4vw, 52px);
   }
+  .workspace-plus .hero .primary,
+  .workspace-plus .customize-panel #gerar {
+    background: linear-gradient(115deg, #ffedac, #f5c65d);
+    border: 1px solid #ffe5a0;
+    box-shadow: 0 5px 18px #e9b44935;
+  }
+  .workspace-plus .hero .primary:hover,
+  .workspace-plus .customize-panel #gerar:hover { background: #fff0b7; }
   .app .hero h1 {
     max-width: 16ch;
     font-size: clamp(2.35rem, 5vw, 4rem);
@@ -1457,6 +1477,21 @@ footer{text-align:center;color:#9298aa;font-size:12px;padding:28px 0 12px}.toast
   .activity-sample-subject { font-size: .875rem; font-weight: 750; color: var(--sample-accent); }
   .activity-sample-title { margin-top: 6px; font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
   .activity-sample p { margin: 12px 0; color: var(--sample-ink); font-size: .875rem; line-height: 1.45; }
+  .activity-sample-model { display: none; }
+  .workspace-plus .activity-sample {
+    width: min(100%, 290px);
+    border-radius: 19px;
+    transform: rotate(3deg);
+  }
+  .workspace-plus .activity-sample-model {
+    display: block;
+    height: 12px;
+    margin: 0 0 12px;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 2px), var(--sample-bg) calc(12.5% - 2px) 12.5%),
+      linear-gradient(90deg, #9e651d 37.5%, #e4cc95 37.5%);
+  }
   .activity-sample ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .activity-sample li { padding: 5px 8px; border: 1px solid var(--sample-border); border-radius: 6px; font-size: .875rem; }
   .app .workspace { grid-template-columns: minmax(0, 1fr); }
@@ -1505,6 +1540,13 @@ footer{text-align:center;color:#9298aa;font-size:12px;padding:28px 0 12px}.toast
   .app #topic-count { margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .app #gerar { min-height: 50px; }
   .app .customize-panel > .note { margin-bottom: 0; }
+  .workspace-plus .app .customize-panel {
+    border-block-start: 3px solid #b28c50;
+    background: radial-gradient(ellipse at top left, #362a20, transparent 54%), #241f20;
+  }
+  .workspace-plus .app .customize-panel h3 { color: #ffe5a5; }
+  .workspace-plus .app .customize-panel .topic-field { border-color: #9b7844; }
+  .workspace-plus .customize-panel #gerar { min-height: 54px; }
   .workspace-plus .history-card:hover { border-color: #b99856; }
   .workspace-plus .field :is(input, select, textarea) { background: #19171a; border-color: #66573f; }
   .workspace-plus .field :is(input, select, textarea):focus { border-color: var(--blue); box-shadow: 0 0 0 3px #ffdf7233; }
@@ -1528,6 +1570,20 @@ footer{text-align:center;color:#9298aa;font-size:12px;padding:28px 0 12px}.toast
     height: 10px;
     accent-color: var(--blue);
   }
+  .workspace-plus .app .usage-summary {
+    width: min(100%, 450px);
+    padding: clamp(12px, 2vw, 18px);
+    border: 1px solid #8c6b3d;
+    border-inline-start: 4px solid #f4ce78;
+    background: linear-gradient(120deg, #3d2f20, #2b2320);
+  }
+  .workspace-plus .app .usage-summary #activity-usage {
+    color: #ffe6ac;
+    font-size: clamp(.9375rem, 1.7vw, 1.1rem);
+    font-weight: 750;
+  }
+  .workspace-plus .app .usage-summary #activity-usage-annual { color: #e2cfad; font-size: .8125rem; }
+  .workspace-plus .app .usage-summary meter:not([hidden]) { height: 13px; }
 }
 @media screen and (min-width: 681px) {
   .app #formulario {
@@ -1541,7 +1597,9 @@ footer{text-align:center;color:#9298aa;font-size:12px;padding:28px 0 12px}.toast
     gap: 20px;
   }
   .app #formulario > .field:has(#quantidade, #assunto),
-  .app #formulario > #gerar { grid-column: 1 / -1; }
+  .app #formulario > #gerar,
+  .workspace-plus .app #formulario > .field:has(#activity-template),
+  .workspace-plus .app #formulario > #generation-error { grid-column: 1 / -1; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   :is(button:enabled, .landing-actions a, .plan-whatsapp, .landing-answers label) {
