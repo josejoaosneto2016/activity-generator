@@ -14,43 +14,79 @@
 <body>
   <main class="landing" id="landing-screen" aria-labelledby="landing-title">
     <header class="landing-header">
-      <img src="./logo-activity-generator-transparent.png" alt="Activity Generator" width="150">
-      <p class="landing-tagline">Crie. Aprenda. Compartilhe.</p>
-      <button class="theme-toggle" id="landing-theme-toggle" type="button" aria-label="Tema escuro" aria-pressed="false">
-        <span class="theme-moon" aria-hidden="true">☾</span>
-        <span class="theme-sun" aria-hidden="true">☀︎</span>
-      </button>
-      <button class="secondary subscriber-entry" id="subscriber-open" type="button" aria-haspopup="dialog">Entrar</button>
+      <div class="landing-brand">
+        <img src="./logo-activity-generator-transparent.png" alt="Activity Generator" width="150">
+        <p class="landing-tagline">Crie. Aprenda. <span>Compartilhe.</span></p>
+      </div>
+      <div class="landing-header-actions">
+        <button class="theme-toggle" id="landing-theme-toggle" type="button" aria-label="Tema escuro" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">
+            <span class="theme-light">☀︎</span>
+            <span class="theme-dark">☾</span>
+          </span>
+          <span class="theme-label" aria-hidden="true">
+            <span>Tema</span>
+            <strong class="theme-light">Claro</strong>
+            <strong class="theme-dark">Escuro</strong>
+          </span>
+        </button>
+        <button class="secondary subscriber-entry" id="subscriber-open" type="button" aria-haspopup="dialog">
+          <span>Você já é assinante?</span>
+          <span class="subscriber-entry-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
     </header>
     <section class="landing-hero">
-      <div>
-        <p class="landing-welcome">Boas Vindas ao Activity Generator</p>
+      <div class="landing-hero-copy">
         <h1 id="landing-title" tabindex="-1">Do tema da aula à <span>atividade pronta.</span></h1>
-        <p>O Activity Generator usa inteligência artificial para criar exercícios escolares personalizados. Ele ajuda professores a preparar atividades para a turma e famílias a montar exercícios de revisão em casa.</p>
+        <p>Crie exercícios com IA para sua turma ou para revisar em casa. Escolha o tema, o ano escolar e a dificuldade, depois revise as questões antes de imprimir.</p>
         <div class="landing-actions">
-          <button class="primary landing-cta" id="landing-plans" type="button">Ver planos</button>
-          <a href="#landing-how-title">Como funciona?</a>
+          <button class="primary landing-cta" id="landing-plans" type="button">Ver planos <span class="landing-action-arrow" aria-hidden="true">→</span></button>
+          <a href="#landing-how-title">Como funciona? <span class="landing-action-arrow" aria-hidden="true">↓</span></a>
         </div>
+        <ul class="landing-hero-features" role="list" aria-label="Recursos do gerador">
+          <li>
+            <strong><span class="landing-feature-icon" aria-hidden="true">≡</span> Tipos de questão</strong>
+            <p>Combine questões abertas e de múltipla escolha na mesma atividade.</p>
+          </li>
+          <li>
+            <strong><span class="landing-feature-icon" aria-hidden="true">✓</span> Gabarito opcional</strong>
+            <p>Inclua as respostas para facilitar a correção.</p>
+          </li>
+        </ul>
       </div>
       <figure class="landing-example">
-        <figcaption>Experimente uma questão</figcaption>
+        <figcaption><span class="landing-example-icon" aria-hidden="true">✦</span> Experimente uma questão</figcaption>
         <div class="landing-worksheet">
-          <p class="landing-subject">Matemática · 5º ano</p>
+          <p class="landing-subject">Matemática <span aria-hidden="true">·</span> 5º ano</p>
           <h2>Frações no dia a dia</h2>
           <form id="landing-quiz">
             <fieldset>
               <legend>Uma pizza foi cortada em 8 fatias iguais. Que fração corresponde a 3 fatias?</legend>
               <div class="landing-fraction" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
+                <span class="landing-fraction-pizza"></span>
+                <div class="landing-fraction-key">
+                  <span>Fatias destacadas</span>
+                  <span>Demais fatias</span>
+                </div>
               </div>
-              <div class="landing-answers">
-                <label><input type="radio" name="fraction" value="3/8" required> 3/8</label>
-                <label><input type="radio" name="fraction" value="5/8"> 5/8</label>
-                <label><input type="radio" name="fraction" value="8/3"> 8/3</label>
+              <p class="landing-answers-instruction" id="landing-answers-instruction">Selecione uma alternativa</p>
+              <div class="landing-answers" role="group" aria-labelledby="landing-answers-instruction">
+                <label>
+                  <input type="radio" name="fraction" value="3/8" aria-label="3 sobre 8" required>
+                  <span class="landing-answer-fraction" aria-hidden="true"><span>3</span><span>8</span></span>
+                </label>
+                <label>
+                  <input type="radio" name="fraction" value="5/8" aria-label="5 sobre 8">
+                  <span class="landing-answer-fraction" aria-hidden="true"><span>5</span><span>8</span></span>
+                </label>
+                <label>
+                  <input type="radio" name="fraction" value="8/3" aria-label="8 sobre 3">
+                  <span class="landing-answer-fraction" aria-hidden="true"><span>8</span><span>3</span></span>
+                </label>
               </div>
             </fieldset>
-            <button class="secondary" type="submit">Conferir resposta</button>
+            <button type="submit">Conferir resposta <span aria-hidden="true">→</span></button>
             <p id="landing-quiz-feedback" role="status"></p>
           </form>
         </div>
@@ -58,106 +94,156 @@
     </section>
     <section class="landing-how" aria-labelledby="landing-how-title">
       <h2 id="landing-how-title">Como funciona?</h2>
-      <div>
-        <article class="landing-step landing-step-blue">
-          <div>
-            <h3>Escolha o que praticar</h3>
-            <p>Comece pelo que seus alunos precisam aprender ou revisar.</p>
-            <ul>
-              <li>Informe a matéria e descreva o assunto com o nível de detalhe que quiser.</li>
-              <li>Selecione o ano escolar, o idioma e a dificuldade.</li>
+      <p class="landing-how-intro">Acompanhe uma atividade de Matemática, da escolha do tema à folha pronta para a turma.</p>
+      <ol class="landing-steps" role="list">
+        <li class="landing-step">
+          <div class="landing-step-copy">
+            <span class="landing-step-number" aria-hidden="true">1</span>
+            <h3>Defina o tema</h3>
+            <ul class="landing-step-details">
+              <li><strong>Matéria e ano escolar.</strong> Selecione a disciplina e a série da turma.</li>
+              <li><strong>Idioma e dificuldade.</strong> Escolha em que idioma as questões serão escritas e ajuste o nível aos alunos.</li>
+              <li><strong>Assunto.</strong> Diga o que a turma deve praticar. Por exemplo, peça para comparar frações com o mesmo denominador usando fatias de pizza.</li>
             </ul>
           </div>
           <div class="landing-step-example">
-            <h4>Exemplo de tema</h4>
-            <strong>Frações no dia a dia</strong>
-            <p>Matemática · 5º ano · Português</p>
-            <p>Comparar frações com o mesmo denominador.</p>
+            <h4>Tema da atividade</h4>
+            <strong class="landing-step-topic">Frações no dia a dia</strong>
+            <dl class="landing-step-settings">
+              <div><dt>Matéria</dt><dd>Matemática</dd></div>
+              <div><dt>Ano escolar</dt><dd>5º ano</dd></div>
+              <div><dt>Idioma</dt><dd>Português</dd></div>
+              <div><dt>Dificuldade</dt><dd>Médio</dd></div>
+              <div><dt>Objetivo</dt><dd>Comparar frações com o mesmo denominador</dd></div>
+            </dl>
           </div>
-        </article>
-        <article class="landing-step landing-step-white">
-          <div>
+        </li>
+        <li class="landing-step landing-step-generate">
+          <div class="landing-step-copy">
+            <span class="landing-step-number" aria-hidden="true">2</span>
             <h3>Gere as questões</h3>
-            <p>A inteligência artificial monta a atividade a partir das suas escolhas.</p>
-            <ul>
-              <li>Defina a quantidade de perguntas e escolha questões abertas, de múltipla escolha ou dos dois tipos.</li>
-              <li>Se quiser, inclua o gabarito ao final.</li>
+            <ul class="landing-step-details">
+              <li><strong>Quantidade.</strong> Defina quantas questões quer na atividade.</li>
+              <li><strong>Tipo de questão.</strong> Escolha respostas escritas, múltipla escolha ou uma combinação dos dois formatos.</li>
+              <li><strong>Gabarito.</strong> Inclua as respostas esperadas e as orientações de correção, se quiser. Depois, clique em <strong>Gerar atividade</strong>.</li>
             </ul>
           </div>
           <div class="landing-step-example">
-            <h4>Exemplo de questão aberta</h4>
+            <h4>Questão aberta</h4>
             <strong>Ana comeu 2/8 de uma pizza e Leo comeu 3/8. Quem comeu mais?</strong>
-            <p>Peça ao aluno que explique como chegou à resposta.</p>
+            <div class="landing-step-bars" aria-hidden="true">
+              <div><span>Ana</span><span class="landing-step-bar landing-step-bar-two"></span></div>
+              <div><span>Leo</span><span class="landing-step-bar landing-step-bar-three"></span></div>
+            </div>
+            <p>Explique como você chegou à resposta.</p>
           </div>
-        </article>
-        <article class="landing-step landing-step-red">
-          <div>
-            <h3>Revise e use a atividade</h3>
-            <p>Confira se os enunciados e o gabarito estão adequados à turma.</p>
-            <ul>
-              <li>Copie a atividade para o Word se quiser adaptar as perguntas.</li>
-              <li>Imprima para usar em sala ou estudar em casa.</li>
+        </li>
+        <li class="landing-step landing-step-review">
+          <div class="landing-step-copy">
+            <span class="landing-step-number" aria-hidden="true">3</span>
+            <h3>Revise e imprima</h3>
+            <ul class="landing-step-details">
+              <li><strong>Revise.</strong> Confira os enunciados, as alternativas e as respostas. Use <strong>Editar</strong> para fazer ajustes.</li>
+              <li><strong>Copie.</strong> Leve o texto para outro material, se preferir.</li>
+              <li><strong>Imprima.</strong> Use <strong>Imprimir folha do aluno</strong> para a turma ou <strong>Imprimir com gabarito</strong> para preparar a versão do professor, se tiver incluído as respostas.</li>
             </ul>
           </div>
           <div class="landing-step-example">
-            <h4>Exemplo de gabarito</h4>
+            <h4>Gabarito comentado</h4>
             <strong>Leo comeu mais.</strong>
-            <p>As fatias têm o mesmo tamanho e Leo comeu 3 delas, enquanto Ana comeu 2.</p>
+            <p class="landing-step-comparison"><span role="img" aria-label="Três oitavos é maior que dois oitavos">3/8 &gt; 2/8</span></p>
+            <p>Como as fatias têm o mesmo tamanho, basta comparar os numeradores. Três fatias são mais que duas.</p>
           </div>
-        </article>
-      </div>
+        </li>
+      </ol>
     </section>
     <section class="plans-screen" id="plans-screen" aria-labelledby="plans-title">
       <div class="plans-content">
         <h2 id="plans-title" tabindex="-1">Escolha seu plano</h2>
-        <p class="plans-intro">Compare os planos anuais e escolha quantas atividades você quer criar ao longo do ano.</p>
+        <p class="plans-intro">Os dois planos permitem criar, editar e imprimir atividades. Compare o preço anual, o limite de geração e as opções de questões.</p>
         <div class="plans-grid">
-          <article class="plan-card">
-            <div class="plan-brand"><img src="./logo-activity-generator-transparent.png" alt=""></div>
-            <h3>Activity Generator</h3>
-            <p>Para preparar exercícios de reforço e atividades para as próximas aulas.</p>
-            <ul class="plan-features">
-              <li>Questões abertas e de múltipla escolha</li>
-              <li>Gabarito opcional</li>
-              <li>Atividades para copiar e imprimir</li>
-            </ul>
-            <div class="plan-limit">
-              <span>Limite Anual</span>
-              <strong>Até 300 Atividades</strong>
+          <article class="plan-card" aria-labelledby="plan-standard-title">
+            <div class="plan-card-heading">
+              <span class="plan-brand"><img src="./logo-activity-generator-transparent.png" alt=""></span>
+              <h3 id="plan-standard-title">Activity Generator</h3>
             </div>
-            <dl class="plan-price">
-              <div><dt>Anual</dt><dd><strong>R$ 95,88</strong> / ano</dd></div>
+            <p>Para preparar exercícios de reforço e revisão para as próximas aulas.</p>
+            <dl class="plan-summary">
+              <div class="plan-price"><dt>Assinatura</dt><dd><strong>R$ 95,88</strong> <span>por ano</span></dd></div>
+              <div class="plan-limit"><dt>Limite de geração</dt><dd><strong>300</strong> <span>atividades por ano</span></dd></div>
             </dl>
-            <a class="primary plan-whatsapp" data-plan="standard" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Assinar via WhatsApp</a>
+            <h4>Recursos do plano</h4>
+            <ul class="plan-features" role="list">
+              <li><div><strong>Tipos de questão</strong><span>Questões abertas, de múltipla escolha ou dos dois tipos.</span></div></li>
+              <li><div><strong>Questões por atividade</strong><span>Escolha 5, 10, 15 ou 20 questões.</span></div></li>
+              <li><div><strong>Edição e gabarito</strong><span>Revise as questões e inclua o gabarito se quiser.</span></div></li>
+              <li><div><strong>Cópia e impressão</strong><span>Copie o texto ou imprima a folha do aluno e a versão com gabarito.</span></div></li>
+            </ul>
+            <a class="primary plan-whatsapp" data-plan="standard" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer" aria-label="Assinar Activity Generator pelo WhatsApp">
+              <span class="plan-whatsapp-chat" aria-hidden="true"></span>
+              <span>Assinar pelo WhatsApp</span>
+              <span class="plan-whatsapp-arrow" aria-hidden="true">↗</span>
+            </a>
           </article>
-          <article class="plan-card plan-plus">
-            <div class="plan-brand"><img src="./logo-activity-generator-plus-transparent.png" alt=""></div>
-            <h3>Activity Generator+</h3>
+          <article class="plan-card plan-plus" aria-labelledby="plan-plus-title">
+            <div class="plan-card-heading">
+              <span class="plan-brand"><img src="./logo-activity-generator-plus-transparent.png" alt=""></span>
+              <h3 id="plan-plus-title">Activity Generator+</h3>
+            </div>
             <p>Para quem prepara atividades com frequência ou atende várias turmas.</p>
-            <ul class="plan-features">
-              <li>Todos os recursos do Activity Generator</li>
-              <li>O dobro de atividades por ano</li>
-            </ul>
-            <div class="plan-limit">
-              <span>Limite Anual</span>
-              <strong>Até 600 Atividades</strong>
-            </div>
-            <dl class="plan-price">
-              <div><dt>Anual</dt><dd><strong>R$ 143,88</strong> / ano</dd></div>
+            <dl class="plan-summary">
+              <div class="plan-price"><dt>Assinatura</dt><dd><strong>R$ 143,88</strong> <span>por ano</span></dd></div>
+              <div class="plan-limit"><dt>Limite de geração</dt><dd><strong>600</strong> <span>atividades por ano</span></dd></div>
             </dl>
-            <a class="primary plan-whatsapp" data-plan="plus" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Assinar Plus via WhatsApp</a>
+            <h4>Recursos do plano</h4>
+            <ul class="plan-features" role="list">
+              <li><div><strong>Tipos de questão</strong><span>Questões abertas e de múltipla escolha, com <strong class="plan-feature-highlight">opção de ilustrações</strong>.</span></div></li>
+              <li><div><strong>Questões por atividade</strong><span>Escolha de <strong class="plan-feature-highlight">1 a 20 questões</strong>.</span></div></li>
+              <li><div><strong>Edição e gabarito</strong><span>Revise as questões e inclua o gabarito se quiser.</span></div></li>
+              <li><div><strong>Cópia e impressão</strong><span>Copie o texto ou imprima a folha do aluno e a versão com gabarito.</span></div></li>
+            </ul>
+            <a class="primary plan-whatsapp" data-plan="plus" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer" aria-label="Assinar Activity Generator Plus pelo WhatsApp">
+              <span class="plan-whatsapp-chat" aria-hidden="true"></span>
+              <span>Assinar pelo WhatsApp</span>
+              <span class="plan-whatsapp-arrow" aria-hidden="true">↗</span>
+            </a>
           </article>
         </div>
-        <div class="plans-footer">
-          <button class="secondary" type="button" data-open-landing>Voltar ao início</button>
-          <div class="plans-owner-actions">
-            <button class="secondary" id="owner-open" type="button" aria-haspopup="dialog">Entrar como proprietário</button>
-            <button class="restricted-trigger" id="restricted-open" type="button" aria-haspopup="dialog" disabled>
-              <span class="restricted-trigger-icon" aria-hidden="true">🔒</span>
-              Área Restrita
-            </button>
-          </div>
-        </div>
+        <section class="plans-signup-note" aria-labelledby="plans-signup-title">
+          <h3 id="plans-signup-title">Como Assinar?</h3>
+          <ol class="plans-signup-steps" role="list">
+            <li class="plans-signup-step">
+              <span class="plans-signup-number" aria-hidden="true">1</span>
+              <div>
+                <h4>Escolha o plano</h4>
+                <ul class="plans-signup-details">
+                  <li><strong>Compare os planos.</strong> Veja o preço anual, o limite de atividades e os recursos de cada opção.</li>
+                  <li><strong>Abra a conversa.</strong> Clique em <strong>Assinar pelo WhatsApp</strong> no cartão escolhido e diga à equipe qual plano você quer assinar.</li>
+                </ul>
+              </div>
+            </li>
+            <li class="plans-signup-step plans-signup-payment">
+              <span class="plans-signup-number" aria-hidden="true">2</span>
+              <div>
+                <h4>Combine o pagamento</h4>
+                <ul class="plans-signup-details">
+                  <li><strong>Confirme o valor anual.</strong> Na conversa do WhatsApp, confira o preço do plano escolhido e combine a forma de pagamento com a equipe.</li>
+                  <li><strong>Aguarde a liberação.</strong> A equipe confirma o pagamento e libera o acesso ao seu plano.</li>
+                </ul>
+              </div>
+            </li>
+            <li class="plans-signup-step plans-signup-access">
+              <span class="plans-signup-number" aria-hidden="true">3</span>
+              <div>
+                <h4>Entre na sua conta</h4>
+                <ul class="plans-signup-details">
+                  <li><strong>Abra o login.</strong> Quando o acesso estiver liberado, clique em <strong>Você já é assinante?</strong> no topo da página.</li>
+                  <li><strong>Use os dados da assinatura.</strong> Preencha o <strong>nome de usuário</strong>, o <strong>e-mail de login</strong> e a <strong>senha</strong>. Depois, clique em <strong>Entrar</strong> para abrir o gerador.</li>
+                </ul>
+              </div>
+            </li>
+          </ol>
+        </section>
       </div>
     </section>
   </main>
@@ -206,8 +292,19 @@
         <div class="brand-copy">Crie. Aprenda. Compartilhe.</div>
       </div>
       <div class="workspace-account">
-        <div class="pill"><span class="dot" aria-hidden="true"></span><span id="welcome-user">Seu espaço de aprendizagem</span></div>
-        <button class="secondary" id="subscriber-signout" type="button" hidden>Sair</button>
+        <div class="account-profile" id="welcome-user" tabindex="-1">
+          <span class="account-avatar" id="account-avatar" aria-hidden="true">AG</span>
+          <div class="account-details">
+            <strong class="account-name" id="account-name">Seu espaço de aprendizagem</strong>
+            <span class="account-plan" id="account-plan"></span>
+          </div>
+        </div>
+        <button class="account-signout" id="subscriber-signout" type="button" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 17v3H4V4h6v3m-2 5h13m-4-4 4 4-4 4"/>
+          </svg>
+          Sair
+        </button>
       </div>
     </header>
 
@@ -237,8 +334,8 @@
         <h2>Vamos criar sua atividade?</h2>
         <p>Preencha os campos abaixo e clique em gerar.</p>
         <div class="usage-summary">
-          <p id="monthly-usage" aria-live="polite"></p>
-          <meter id="monthly-usage-meter" min="0" max="50" value="0" aria-label="Uso do limite mensal de atividades" hidden></meter>
+          <p id="activity-usage" aria-live="polite"></p>
+          <meter id="activity-usage-meter" min="0" max="600" value="0" aria-label="Uso do limite anual de atividades" hidden></meter>
         </div>
       </div>
     </div>
@@ -246,6 +343,15 @@
       <section class="panel customize-panel" aria-labelledby="personalize-titulo">
         <h3 id="personalize-titulo">Personalize</h3><p class="sub">Conte como deve ser sua atividade.</p>
         <form id="formulario">
+          <div class="field">
+            <label for="activity-template">Modelo de partida</label>
+            <select id="activity-template">
+              <option value="">Sem modelo</option>
+              <option value="review">Revisão rápida</option>
+              <option value="practice">Lista de exercícios</option>
+              <option value="assessment">Avaliação</option>
+            </select>
+          </div>
           <div class="field"><label for="materia">Matéria</label><select id="materia" name="materia"><option>Português</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Artes</option><option>Educação Física</option><option>Conhecimentos gerais</option><option>Outra matéria</option></select></div>
           <div class="field"><label for="idioma">Idioma da atividade</label><select id="idioma" name="idioma"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>
           <div class="two">
@@ -268,6 +374,7 @@
           </div>
           <div class="field"><label for="tipo">Tipo de questões</label><select id="tipo" name="tipo"><option value="mistas">Variadas (marcar e responder)</option><option value="marcar">Somente múltipla escolha</option><option value="abertas">Somente para responder</option></select></div>
           <div class="field"><label for="gabarito">Gabarito</label><select id="gabarito" name="gabarito"><option value="sim">Incluir gabarito ao final</option><option value="nao">Não incluir gabarito</option></select></div>
+          <p id="generation-error" class="generation-error" role="alert" hidden></p>
           <button class="primary full" id="gerar" type="submit">✨ Gerar atividade</button>
         </form>
         <div class="note">🔒 A chave da IA fica protegida no servidor e não é enviada para o navegador.</div>
@@ -278,46 +385,71 @@
       </section>
     </main>
 
-    <section class="history"><div class="section-head"><div><h2>Suas últimas atividades</h2><p>Atividades criadas neste navegador. Selecione uma para abrir novamente.</p></div><button class="secondary" id="limpar" type="button">Limpar lista</button></div><div class="history-list" id="historico"><span class="history-empty">Suas atividades recentes aparecerão aqui.</span></div></section>
+    <section class="history">
+      <div class="section-head">
+        <div><h2>Minhas atividades</h2><p>Atividades criadas neste navegador.</p></div>
+        <button class="secondary" id="limpar" type="button">Limpar lista</button>
+      </div>
+      <div class="field"><label for="history-search">Buscar por assunto, matéria ou ano</label><input type="search" id="history-search"></div>
+      <div class="history-list" id="historico"><span class="history-empty">Suas atividades recentes aparecerão aqui.</span></div>
+    </section>
     <footer>Activity Generator · Feito para transformar assuntos em aprendizado ❤️</footer>
   </div>
-  <dialog id="subscriber-dialog" class="restricted-dialog" aria-labelledby="subscriber-title">
-    <h2 id="subscriber-title">Entrar no Activity Generator</h2>
-    <form id="subscriber-form" action="/api/subscribers" method="post">
-      <div class="field">
-        <label for="subscriber-username">Nome de usuário</label>
-        <input id="subscriber-username" name="username" autocomplete="username" minlength="3" maxlength="40" required>
+  <dialog id="subscriber-dialog" class="restricted-dialog subscriber-dialog" aria-labelledby="subscriber-title" aria-describedby="subscriber-intro">
+    <div class="subscriber-layout">
+      <div class="subscriber-header">
+        <span class="subscriber-brand"><img src="./logo-activity-generator-transparent.png" alt="Activity Generator"></span>
+        <h2 id="subscriber-title">Área do assinante</h2>
+        <p id="subscriber-intro">Acesse o gerador para criar, revisar e imprimir suas atividades.</p>
       </div>
-      <div class="field">
-        <label for="subscriber-email">E-mail de login</label>
-        <input id="subscriber-email" name="email" type="email" maxlength="254" required>
-      </div>
-      <div class="field">
-        <label for="subscriber-password">Senha</label>
-        <div class="password-field">
-          <input id="subscriber-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
-          <button id="subscriber-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="subscriber-password">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
-              <circle cx="12" cy="12" r="2.5"/>
-              <path class="password-slash" d="m3 3 18 18"/>
-            </svg>
-          </button>
+      <form id="subscriber-form" action="/api/subscribers" method="post">
+        <button class="subscriber-close" type="submit" form="subscriber-cancel" aria-label="Fechar login">×</button>
+        <p class="subscriber-form-guide">Use o nome de usuário e o e-mail cadastrados na sua assinatura.</p>
+        <div class="field">
+          <label for="subscriber-username">Nome de usuário</label>
+          <input id="subscriber-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required autofocus>
         </div>
-      </div>
-      <p id="subscriber-error" role="alert" hidden></p>
-      <button id="subscriber-submit" class="primary" type="submit">Entrar</button>
-    </form>
-    <form method="dialog"><button class="secondary" type="submit">Cancelar</button></form>
+        <div class="field">
+          <label for="subscriber-email">E-mail de login</label>
+          <input id="subscriber-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="subscriber-password">Senha</label>
+          <div class="password-field">
+            <input id="subscriber-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+            <button id="subscriber-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="subscriber-password">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path class="password-slash" d="m3 3 18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p id="subscriber-error" role="alert" hidden></p>
+        <div class="subscriber-actions">
+          <button class="secondary" type="submit" form="subscriber-cancel">Cancelar</button>
+          <button id="subscriber-submit" class="primary" type="submit">Entrar</button>
+        </div>
+      </form>
+    </div>
+    <form id="subscriber-cancel" method="dialog" hidden></form>
   </dialog>
-  <dialog id="restricted-dialog" class="restricted-dialog" aria-labelledby="restricted-title">
-    <h2 id="restricted-title">Área Restrita</h2>
-    <p id="subscriber-management" hidden>Após confirmar o pagamento, cadastre o assinante em Authentication e registre o plano na tabela activity_generator_subscribers do Supabase.</p>
+  <dialog id="restricted-dialog" class="restricted-dialog owner-dialog" aria-labelledby="restricted-title" aria-describedby="restricted-description">
+    <div class="owner-dialog-header">
+      <span class="owner-dialog-icon" aria-hidden="true"></span>
+      <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
+      <h2 id="restricted-title">Área Restrita</h2>
+      <p id="restricted-description">Use o e-mail e a senha do proprietário para acessar a área de assinaturas.</p>
+    </div>
+    <div id="subscriber-management" hidden>
+      <p>Após confirmar o pagamento, cadastre o assinante em Authentication e registre o plano na tabela activity_generator_subscribers do Supabase.</p>
+      <button class="secondary" type="submit" form="restricted-cancel">Voltar</button>
+    </div>
     <form id="restricted-form" method="post" action="/api/restricted-login">
-      <p id="restricted-description">Entre com as credenciais do proprietário para liberar a Área Restrita.</p>
       <fieldset id="owner-fields">
       <div class="field">
-        <label for="restricted-email">E-mail</label>
+        <label for="restricted-email">E-mail do proprietário</label>
         <input id="restricted-email" name="email" type="email" autocomplete="username" maxlength="254" required>
       </div>
       <div class="field">
@@ -349,9 +481,23 @@
       </div>
       </fieldset>
       <p id="restricted-error" role="alert" hidden></p>
-      <button class="primary" id="restricted-submit" type="submit">Ativar plano</button>
+      <div class="subscriber-actions owner-dialog-actions">
+        <button class="secondary" type="submit" form="restricted-cancel"><span aria-hidden="true">←</span> Voltar</button>
+        <button class="primary" id="restricted-submit" type="submit">Ativar plano</button>
+      </div>
     </form>
-    <form method="dialog"><button class="secondary return-button" type="submit">Voltar aos planos</button></form>
+    <form id="restricted-cancel" method="dialog" hidden></form>
+  </dialog>
+  <dialog id="question-editor" class="restricted-dialog" aria-labelledby="question-editor-title">
+    <h2 id="question-editor-title">Editar questão</h2>
+    <form id="question-editor-form">
+      <div class="field"><label for="question-statement">Enunciado</label><textarea id="question-statement" required maxlength="1200"></textarea></div>
+      <div class="field" id="question-options-field"><label for="question-options">Alternativas, uma por linha</label><textarea id="question-options"></textarea></div>
+      <div class="field"><label for="question-answer">Resposta esperada ou gabarito</label><textarea id="question-answer" required maxlength="1200"></textarea></div>
+      <p id="question-editor-error" role="alert" hidden></p>
+      <button class="primary" type="submit">Salvar questão</button>
+    </form>
+    <form method="dialog"><button class="secondary" type="submit">Cancelar</button></form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

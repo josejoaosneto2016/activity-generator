@@ -22,6 +22,7 @@ landingTheme.addEventListener('click', () => {
 
 let recentActivities = [];
 let currentActivityText = '';
+const historyLimit = 30;
 
 const activityLabels = {
   pt: { subject: 'Assunto', year: 'Ano escolar', level: 'Nível', name: 'Nome', date: 'Data', class: 'Turma', answer: 'Resposta', key: 'GABARITO / ORIENTAÇÕES DE RESPOSTA', title: 'ATIVIDADE DE', generated: 'Atividade gerada!', copy: '▣ Copiar atividade', print: 'Imprimir' },
@@ -33,7 +34,7 @@ function labelsFor(settings) { return activityLabels[settings.idioma] || activit
 const profileKey = 'activity-generator-profile';
 let activeProfile = null;
 let profileAccessVersion = 0;
-const planLimits = { standard: 25, plus: 50 };
+const planLimits = { standard: 300, plus: 600 };
 let activePlan = null;
 function loadProfile() {
   try { return JSON.parse(localStorage.getItem(profileKey) || 'null'); }
@@ -45,9 +46,15 @@ function showProfile(profile) {
   applyWorkspaceTheme(null);
   $('activity-app').hidden = true;
   $('activity-app').inert = true;
-  if (profile?.name) $('welcome-user').textContent = `Olá, ${profile.name}`;
+  $('generation-error').hidden = true;
+  const name = profile?.name?.trim();
+  $('account-name').textContent = name ? `Olá, ${name}` : 'Seu espaço de aprendizagem';
+  $('account-avatar').textContent = name
+    ? name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toLocaleUpperCase('pt-BR')
+    : 'AG';
   const storageKey = profile?.storageKey || profile?.email;
   recentActivities = storageKey ? loadRecentActivities(storageKey) : [];
+  $('history-search').value = '';
   currentActivityText = '';
   $('saida').replaceChildren();
   $('saida').hidden = true;
@@ -111,7 +118,7 @@ function historyKey(email) {
 function loadRecentActivities(email) {
   try {
     const items = JSON.parse(localStorage.getItem(historyKey(email)) || '[]');
-    return Array.isArray(items) ? items.filter((item) => item?.activity && item?.settings).slice(0, 5) : [];
+    return Array.isArray(items) ? items.filter((item) => item?.activity && item?.settings).slice(0, historyLimit) : [];
   } catch { return []; }
 }
 
@@ -119,7 +126,7 @@ function saveRecentActivities() {
   const profile = activeProfile;
   const storageKey = profile?.storageKey || profile?.email;
   if (!storageKey) return;
-  try { localStorage.setItem(historyKey(storageKey), JSON.stringify(recentActivities.slice(0, 5))); }
+  try { localStorage.setItem(historyKey(storageKey), JSON.stringify(recentActivities.slice(0, historyLimit))); }
   catch { showToast('Atividade criada, mas não foi possível salvar a lista neste navegador.'); }
 }
 function prepareProfileAccess() {
@@ -167,7 +174,9 @@ function lockProfile() {
 
 const restrictedDialog = $('restricted-dialog');
 const restrictedForm = $('restricted-form');
+const ownerPage = new URLSearchParams(location.search).get('area') === 'proprietario';
 let subscriberDatabase = false;
+let ownerAllowed = false;
 
 function openProfileAccess() {
   profileAccessVersion += 1;
@@ -200,7 +209,6 @@ function openLanding() {
 }
 
 lockProfile();
-restoreRememberedPlan();
 $('landing-plans').addEventListener('click', () => {
   openPlans();
   void restorePlan(null);
@@ -208,34 +216,38 @@ $('landing-plans').addEventListener('click', () => {
 $('landing-quiz').addEventListener('submit', (event) => {
   event.preventDefault();
   const answer = new FormData(event.currentTarget).get('fraction');
-  $('landing-quiz-feedback').textContent = answer === '3/8'
+  const feedback = $('landing-quiz-feedback');
+  const correct = answer === '3/8';
+  feedback.dataset.result = correct ? 'correct' : 'retry';
+  feedback.textContent = correct
     ? 'Correto! São 3 fatias de um total de 8.'
     : 'Tente de novo. Pense em quantas fatias foram escolhidas e quantas há ao todo.';
 });
 $('landing-quiz').addEventListener('change', () => {
-  $('landing-quiz-feedback').textContent = '';
+  const feedback = $('landing-quiz-feedback');
+  feedback.textContent = '';
+  delete feedback.dataset.result;
 });
 document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
 
-$('restricted-open').addEventListener('click', () => {
+function openOwnerArea() {
   if (subscriberDatabase) {
     $('restricted-title').textContent = 'Área Restrita';
+    $('restricted-description').textContent = 'Gerencie as assinaturas do Activity Generator.';
     restrictedForm.hidden = true;
     $('subscriber-management').hidden = false;
-    restrictedDialog.showModal();
+    $('subscriber-management').querySelector('button').focus();
     return;
   }
   if (!activeProfile) {
-    openProfileAccess();
-    if (!activeProfile) return;
+    restrictedDialog.addEventListener('close', () => {
+      openProfileAccess();
+      if (activeProfile) openRestrictedDialog(true);
+    }, { once: true });
+    restrictedDialog.close();
+    return;
   }
   openRestrictedDialog(true);
-});
-$('owner-open').addEventListener('click', () => openRestrictedDialog(false));
-
-function setOwnerAccess(allowed) {
-  $('restricted-open').disabled = !allowed;
-  $('owner-open').hidden = allowed;
 }
 
 function openRestrictedDialog(activate) {
@@ -250,10 +262,11 @@ function openRestrictedDialog(activate) {
   $('restricted-title').textContent = activate ? 'Área Restrita' : 'Entrar como proprietário';
   $('restricted-description').textContent = activate
     ? 'Após confirmar a assinatura, ative o plano para o perfil deste navegador.'
-    : 'Entre com as credenciais do proprietário para liberar a Área Restrita.';
+    : 'Use o e-mail e a senha do proprietário para acessar a área de assinaturas.';
   $('restricted-submit').textContent = activate ? 'Ativar plano' : 'Entrar';
   $('restricted-error').hidden = true;
-  restrictedDialog.showModal();
+  if (!restrictedDialog.open) restrictedDialog.showModal();
+  $(activate ? 'restricted-plan' : 'restricted-email').focus();
 }
 
 let restrictedRequest;
@@ -269,7 +282,7 @@ restrictedForm.addEventListener('submit', async (event) => {
   const error = $('restricted-error');
   error.hidden = true;
   if (location.protocol === 'file:') {
-    error.textContent = 'Abra o clone pelo servidor local para acessar a Área Restrita.';
+    error.textContent = 'Abra o Activity Generator pelo endereço do servidor local para entrar na Área Restrita.';
     error.hidden = false;
     return;
   }
@@ -289,15 +302,14 @@ restrictedForm.addEventListener('submit', async (event) => {
     });
     const result = await response.json();
     if (request.signal.aborted || !restrictedDialog.open) return;
-    if (!response.ok || result.authorized !== true) {
-      if (activate && response.status === 403) setOwnerAccess(false);
+    if (!response.ok || result.authorized !== true || (!activate && result.owner !== true)) {
+      if (activate && response.status === 403) ownerAllowed = false;
       throw new Error(result.error || 'Não foi possível verificar o acesso.');
     }
-    setOwnerAccess(result.owner === true);
+    ownerAllowed = result.owner === true;
     if (result.subscriberDatabase === true) subscriberDatabase = true;
     if (!activate) {
-      restrictedDialog.close();
-      $('restricted-open').focus();
+      openOwnerArea();
       return;
     }
     if (!openVerifiedPlan(activeProfile, result.access)) {
@@ -327,14 +339,14 @@ function openWorkspace(profile, plan) {
   showProfile(profile);
   activePlan = plan;
   applyWorkspaceTheme(activePlan);
-  updateMonthlyUsage();
+  $('account-plan').textContent = plan === 'plus' ? 'Plano Activity Generator+' : 'Plano Activity Generator';
+  updateActivityUsage();
   $('landing-screen').hidden = true;
   $('signup-screen').hidden = true;
   $('activity-app').hidden = false;
   $('activity-app').inert = false;
   $('subscriber-signout').hidden = !profile.storageKey;
   window.scrollTo(0, 0);
-  $('welcome-user').setAttribute('tabindex', '-1');
 }
 
 const subscriberDialog = $('subscriber-dialog');
@@ -361,6 +373,11 @@ function openSubscriber(access) {
 
 subscriberForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (location.protocol === 'file:') {
+    subscriberError.textContent = 'Para entrar, abra o Activity Generator pelo endereço do servidor local exibido ao rodar npm run dev.';
+    subscriberError.hidden = false;
+    return;
+  }
   const submit = $('subscriber-submit');
   if (submit.disabled) return;
   const request = new AbortController();
@@ -374,6 +391,12 @@ subscriberForm.addEventListener('submit', async (event) => {
       body: JSON.stringify(Object.fromEntries(new FormData(subscriberForm))),
       signal: request.signal
     });
+    if (request.signal.aborted || !subscriberDialog.open) return;
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      subscriberError.textContent = 'O endereço aberto não respondeu à API de login. Se estiver usando o projeto localmente, abra o endereço exibido ao rodar npm run dev.';
+      subscriberError.hidden = false;
+      return;
+    }
     const result = await response.json();
     if (request.signal.aborted || !subscriberDialog.open) return;
     if (!response.ok || !openSubscriber(result.access)) {
@@ -419,7 +442,15 @@ $('subscriber-signout').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
-void restoreSubscriber();
+function restoreEntry() {
+  if (ownerPage) {
+    openRestrictedDialog(false);
+    return;
+  }
+  restoreRememberedPlan();
+  void restoreSubscriber();
+}
+restoreEntry();
 
 async function restorePlan(profile) {
   if (location.protocol === 'file:') return;
@@ -430,7 +461,7 @@ async function restorePlan(profile) {
     const { access, owner, subscriberDatabase: usesDatabase } = await response.json();
     if (version === profileAccessVersion && !restrictedDialog.open) {
       subscriberDatabase = usesDatabase === true;
-      setOwnerAccess(owner === true);
+      ownerAllowed = owner === true;
       if (profile) openVerifiedPlan(profile, access);
     }
   } catch {
@@ -447,22 +478,29 @@ function restoreRememberedPlan() {
   }
 }
 
-function monthlyUsageKey() {
-  const now = new Date();
-  const month = `${now.getFullYear()}-${now.getMonth() + 1}`;
+function monthlyUsageKey(year, month) {
   const key = activeProfile.storageKey || activeProfile.email.trim().toLowerCase();
-  return `activity-generator-usage:${key}:${month}`;
+  return `activity-generator-usage:${key}:${year}-${month}`;
 }
 
 function readMonthlyUsage(key) {
   return Number(localStorage.getItem(key)) || 0;
 }
 
-function updateMonthlyUsage() {
-  const used = readMonthlyUsage(monthlyUsageKey());
+function readAnnualUsage(now) {
+  const year = now.getFullYear();
+  let used = 0;
+  for (let month = 1; month <= 12; month++) {
+    used += readMonthlyUsage(monthlyUsageKey(year, month));
+  }
+  return used;
+}
+
+function updateActivityUsage() {
+  const used = readAnnualUsage(new Date());
   const limit = planLimits[activePlan];
-  $('monthly-usage').textContent = `${used} de ${limit} atividades usadas neste mês.`;
-  const meter = $('monthly-usage-meter');
+  $('activity-usage').textContent = `${used} de ${limit} atividades usadas neste ano.`;
+  const meter = $('activity-usage-meter');
   meter.max = limit;
   meter.value = Math.min(used, limit);
   meter.hidden = false;
@@ -471,8 +509,7 @@ window.addEventListener('pagehide', lockProfile);
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     openLanding();
-    restoreRememberedPlan();
-    void restoreSubscriber();
+    restoreEntry();
   }
 });
 document.querySelectorAll('.password-toggle').forEach((button) => {
@@ -523,7 +560,8 @@ $('signup-form').addEventListener('submit', async (event) => {
     $('signup-password').value = '';
     showProfile(profile);
     openPlans();
-    void restorePlan(profile);
+    if (ownerPage && ownerAllowed) openRestrictedDialog(true);
+    else void restorePlan(profile);
   } catch {
     if (accessVersion !== profileAccessVersion) return;
     error.textContent = 'Não foi possível verificar o perfil. Confira as permissões do navegador e tente novamente.';
@@ -589,22 +627,65 @@ function renderQuestionImage(image) {
 
 function renderActivity(activity, settings) {
   const labels = labelsFor(settings);
+  currentActivityText = buildActivityText(activity, settings.gabarito === 'sim', settings);
   const questions = activity.questoes.map((question, index) => {
     const options = question.alternativas?.map((option, optionIndex) =>
       `<div class="option"><b>${String.fromCharCode(65 + optionIndex)})</b> <bdi>${escapeHtml(option)}</bdi></div>`
     ).join('') || `<div class="question-answer">${labels.answer}: __________________________________________________</div><div class="question-answer">___________________________________________________________</div>`;
-    return `<div class="question"><strong>${index + 1}. <bdi>${escapeHtml(question.enunciado)}</bdi></strong>${renderQuestionImage(question.ilustracao)}${options}</div>`;
+    return `<div class="question"><strong>${index + 1}. <bdi>${escapeHtml(question.enunciado)}</bdi></strong>${renderQuestionImage(question.ilustracao)}${options}<button class="secondary question-edit" type="button" data-question-index="${index}" aria-label="Editar questão ${index + 1}">Editar</button></div>`;
   }).join('');
   const answerKey = settings.gabarito === 'sim'
     ? `<div class="answer-key"><b>${labels.key}</b><ol>${activity.questoes.map((question) => `<li><bdi>${escapeHtml(question.resposta)}</bdi></li>`).join('')}</ol></div>`
     : '';
   $('saida').innerHTML = `
-    <div class="result-top"><div><h3>${labels.generated}</h3><p>${escapeHtml(settings.materia)} · ${escapeHtml(settings.ano)} · ${labels.level} ${escapeHtml(settings.nivel.toLowerCase())}</p></div><div class="actions"><button class="copy" id="copiar" type="button">${labels.copy}</button><button class="secondary" id="imprimir" type="button">${labels.print}</button></div></div>
+    <div class="result-top"><div><h3 tabindex="-1">${labels.generated}</h3><p>${escapeHtml(settings.materia)} · ${escapeHtml(settings.ano)} · ${labels.level} ${escapeHtml(settings.nivel.toLowerCase())}</p></div><div class="actions"><button class="copy" id="copiar" type="button">${labels.copy}</button><button class="secondary" id="imprimir" type="button">Imprimir folha do aluno</button>${answerKey ? '<button class="secondary" id="imprimir-professor" type="button">Imprimir com gabarito</button>' : ''}</div></div>
     <div id="conteudoAtividade"><div class="print-brand"><img src="/logo-activity-generator.png" alt="Activity Generator"><span>Crie. Aprenda. Compartilhe.</span></div><div class="worksheet-title"><h2>${labels.title} ${escapeHtml(settings.materia.toLocaleUpperCase())}</h2><div><b>${labels.subject}:</b> ${escapeHtml(settings.assunto)}</div><div class="student-line">${labels.name}: __________________________________________ &nbsp; ${labels.date}: ____/____/______</div><div class="student-line">${labels.class}: __________________________</div></div>${questions}${answerKey}</div>`;
   document.querySelector('.result').hidden = false;
   $('saida').hidden = false;
   $('copiar').addEventListener('click', copyActivity);
-  $('imprimir').addEventListener('click', () => window.print());
+  $('imprimir').addEventListener('click', () => printActivity(false));
+  $('imprimir-professor')?.addEventListener('click', () => printActivity(true));
+  $('saida').querySelectorAll('[data-question-index]').forEach((button) => {
+    button.addEventListener('click', () => editQuestion(activity, settings, Number(button.dataset.questionIndex)));
+  });
+}
+
+function printActivity(withAnswers) {
+  document.body.classList.toggle('print-with-answers', withAnswers);
+  window.print();
+}
+
+window.addEventListener('afterprint', () => document.body.classList.remove('print-with-answers'));
+
+function editQuestion(activity, settings, index) {
+  const dialog = $('question-editor');
+  const form = $('question-editor-form');
+  const error = $('question-editor-error');
+  const question = activity.questoes[index];
+  const multipleChoice = question.alternativas.length > 0;
+  $('question-statement').value = question.enunciado;
+  $('question-options-field').hidden = !multipleChoice;
+  $('question-options').value = question.alternativas.join('\n');
+  $('question-answer').value = question.resposta;
+  error.hidden = true;
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const enunciado = $('question-statement').value.trim();
+    const resposta = $('question-answer').value.trim();
+    const alternativas = multipleChoice ? $('question-options').value.split('\n').map((option) => option.trim()).filter(Boolean) : [];
+    if (!enunciado || !resposta || (multipleChoice && (alternativas.length !== 4 || new Set(alternativas.map((option) => option.toLocaleLowerCase())).size !== 4))) {
+      error.textContent = 'Preencha o enunciado e o gabarito. Questões de múltipla escolha precisam de quatro alternativas diferentes.';
+      error.hidden = false;
+      return;
+    }
+    Object.assign(question, { enunciado, resposta, alternativas });
+    saveRecentActivities();
+    dialog.close();
+    renderActivity(activity, settings);
+    $('saida').querySelectorAll('[data-question-index]')[index].focus();
+    showToast('Questão atualizada.');
+  };
+  dialog.showModal();
 }
 
 async function copyActivity() {
@@ -624,16 +705,33 @@ async function copyActivity() {
 
 function renderHistory() {
   $('historico').innerHTML = recentActivities.length
-    ? recentActivities.map((item, index) => `<button class="history-card" type="button" data-history-index="${index}"><strong>${escapeHtml(item.settings.materia)} · ${escapeHtml(item.settings.assunto)}</strong><span>${escapeHtml(item.settings.ano)} · ${escapeHtml(new Date(item.createdAt).toLocaleString('pt-BR'))}</span><span class="history-open">Abrir atividade →</span></button>`).join('')
+    ? recentActivities.map((item, index) => `<article><button class="history-card" type="button" data-history-index="${index}"><strong>${escapeHtml(item.settings.materia)} · ${escapeHtml(item.settings.assunto)}</strong><span>${escapeHtml(item.settings.ano)} · ${escapeHtml(new Date(item.createdAt).toLocaleString('pt-BR'))}</span><span class="history-open">Abrir atividade →</span></button><button class="secondary" type="button" data-history-remove="${index}" aria-label="Excluir atividade ${escapeHtml(item.settings.assunto)}">Excluir</button></article>`).join('')
     : '<span class="history-empty">Suas atividades recentes aparecerão aqui.</span>';
   $('historico').querySelectorAll('[data-history-index]').forEach((button) => {
     button.addEventListener('click', () => {
       const item = recentActivities[Number(button.dataset.historyIndex)];
       if (!item) return;
       renderActivity(item.activity, item.settings);
-      currentActivityText = buildActivityText(item.activity, item.settings.gabarito === 'sim', item.settings);
       document.querySelector('.result').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  });
+  $('historico').querySelectorAll('[data-history-remove]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!window.confirm('Excluir esta atividade do histórico?')) return;
+      recentActivities.splice(Number(button.dataset.historyRemove), 1);
+      saveRecentActivities();
+      renderHistory();
+      $('historico').querySelector('[data-history-index]')?.focus();
+    });
+  });
+  filterHistory();
+}
+
+function filterHistory() {
+  const query = $('history-search').value.trim().toLocaleLowerCase('pt-BR');
+  $('historico').querySelectorAll('[data-history-index]').forEach((button) => {
+    const { assunto, materia, ano } = recentActivities[Number(button.dataset.historyIndex)].settings;
+    button.parentElement.hidden = ![assunto, materia, ano].join(' ').toLocaleLowerCase('pt-BR').includes(query);
   });
 }
 
@@ -644,6 +742,8 @@ async function generateActivity(event) {
   if (!form.reportValidity()) return;
   const button = $('gerar');
   if (button.disabled) return;
+  const generationError = $('generation-error');
+  generationError.hidden = true;
   const settings = {
     materia: $('materia').value,
     idioma: $('idioma').value,
@@ -654,15 +754,21 @@ async function generateActivity(event) {
     tipo: $('tipo').value,
     gabarito: $('gabarito').value
   };
-  if (!settings.assunto) return;
+  if (!settings.assunto) {
+    generationError.textContent = 'Informe o assunto da atividade.';
+    generationError.hidden = false;
+    $('assunto').focus();
+    return;
+  }
 
   button.disabled = true;
   button.textContent = '⏳ Criando questões…';
   const profile = activeProfile;
   try {
-    const usageKey = monthlyUsageKey();
-    if (readMonthlyUsage(usageKey) >= planLimits[activePlan]) {
-      throw new Error('Você atingiu o limite de atividades deste mês para este plano.');
+    const now = new Date();
+    const usageKey = monthlyUsageKey(now.getFullYear(), now.getMonth() + 1);
+    if (readAnnualUsage(now) >= planLimits[activePlan]) {
+      throw new Error('Você atingiu o limite de atividades deste ano para este plano.');
     }
     const response = await fetch('/api/generate', {
       method: 'POST',
@@ -673,16 +779,19 @@ async function generateActivity(event) {
     if (!response.ok) throw new Error(payload.error || 'Não foi possível gerar a atividade.');
     localStorage.setItem(usageKey, String(readMonthlyUsage(usageKey) + 1));
     if (activeProfile !== profile || !activePlan) return;
-    updateMonthlyUsage();
+    updateActivityUsage();
     renderActivity(payload.atividade, settings);
-    currentActivityText = buildActivityText(payload.atividade, settings.gabarito === 'sim', settings);
     recentActivities.unshift({ activity: payload.atividade, settings, createdAt: new Date().toISOString() });
-    recentActivities.splice(5);
+    recentActivities.splice(historyLimit);
     saveRecentActivities();
     renderHistory();
+    $('saida').querySelector('.result-top h3').focus();
     showToast('Atividade criada! Confira as questões antes de usar.');
   } catch (error) {
-    if (activeProfile === profile) showToast(error.message || 'Não foi possível conectar ao servidor. Tente novamente.');
+    if (activeProfile === profile) {
+      generationError.textContent = error.message || 'Não foi possível conectar ao servidor. Tente novamente.';
+      generationError.hidden = false;
+    }
   } finally {
     button.disabled = false;
     button.textContent = '✨ Gerar atividade';
@@ -690,12 +799,26 @@ async function generateActivity(event) {
 }
 
 $('formulario').addEventListener('submit', generateActivity);
+$('history-search').addEventListener('input', filterHistory);
+$('activity-template').addEventListener('change', (event) => {
+  const templates = {
+    review: { quantity: 5, type: 'mistas', answerKey: 'sim' },
+    practice: { quantity: 10, type: 'abertas', answerKey: 'sim' },
+    assessment: { quantity: 15, type: 'mistas', answerKey: 'nao' }
+  };
+  const template = templates[event.target.value];
+  if (!template) return;
+  $(activePlan === 'plus' ? 'quantidade-plus' : 'quantidade').value = template.quantity;
+  $('tipo').value = template.type;
+  $('gabarito').value = template.answerKey;
+});
 $('assunto').addEventListener('input', updateTopicCount);
 $('ir-para-criador').addEventListener('click', () => {
   $('materia').focus();
   $('criador').scrollIntoView({ behavior: 'smooth' });
 });
 $('limpar').addEventListener('click', () => {
+  if (!recentActivities.length || !window.confirm('Excluir todas as atividades do histórico neste navegador?')) return;
   recentActivities.length = 0;
   saveRecentActivities();
   renderHistory();

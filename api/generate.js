@@ -72,10 +72,16 @@ function validImage(image) {
 
 function validateActivity(activity, settings) {
   if (!activity || !Array.isArray(activity.questoes) || activity.questoes.length !== Number(settings.quantidade)) return false;
+  const statements = new Set();
   return activity.questoes.every((question) => {
     if (!question || typeof question.enunciado !== 'string' || question.enunciado.length < 5 || question.enunciado.length > 1200) return false;
+    const statement = question.enunciado.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+    if (statement.length < 5 || statements.has(statement)) return false;
+    statements.add(statement);
     if (typeof question.resposta !== 'string' || question.resposta.length < 1 || question.resposta.length > 1200) return false;
     if (!Array.isArray(question.alternativas)) return false;
+    if (question.alternativas.some((option) => typeof option !== 'string' || !option.trim())) return false;
+    if (new Set(question.alternativas.map((option) => option.trim().toLocaleLowerCase())).size !== question.alternativas.length) return false;
     if (settings.withImages && !validImage(question.ilustracao)) return false;
     if (settings.tipo === 'abertas') return question.alternativas.length === 0;
     if (settings.tipo === 'marcar') return question.alternativas.length === 4;

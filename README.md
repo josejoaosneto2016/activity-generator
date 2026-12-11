@@ -8,7 +8,7 @@ Aplicação web que cria atividades escolares com questões geradas por IA. O si
 Navegador (HTML/CSS/JS) → /api/generate (Vercel) → OpenRouter → modelo de IA
 ```
 
-Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar**, assinantes informam o nome de usuário, o e-mail de login e a senha. O Supabase Auth autentica a conta e o servidor consulta o plano e sua validade. A Área Restrita tem um login separado, verificado no servidor.
+Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Você já é assinante?**, assinantes informam o nome de usuário, o e-mail de login e a senha. O Supabase Auth autentica a conta e o servidor consulta o plano e sua validade. Para abrir o login da Área Restrita, acesse a página inicial com `?area=proprietario` no fim do endereço. O servidor verifica as credenciais do proprietário.
 
 ## Cadastrar assinantes
 
