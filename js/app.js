@@ -174,6 +174,7 @@ function lockProfile() {
 
 const restrictedDialog = $('restricted-dialog');
 const restrictedForm = $('restricted-form');
+const subscriberManagement = $('subscriber-management');
 const ownerPage = new URLSearchParams(location.search).get('area') === 'proprietario';
 let subscriberDatabase = false;
 let ownerAllowed = false;
@@ -229,14 +230,19 @@ $('landing-quiz').addEventListener('change', () => {
   delete feedback.dataset.result;
 });
 document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
+$('restricted-open').addEventListener('click', () => {
+  profileAccessVersion += 1;
+  openRestrictedDialog(false);
+});
 
 function openOwnerArea() {
   if (subscriberDatabase) {
     $('restricted-title').textContent = 'Área Restrita';
     $('restricted-description').textContent = 'Gerencie as assinaturas do Activity Generator.';
     restrictedForm.hidden = true;
-    $('subscriber-management').hidden = false;
-    $('subscriber-management').querySelector('button').focus();
+    subscriberManagement.hidden = false;
+    $('paid-email').focus();
+    void manageSubscriberCards('list-subscribers');
     return;
   }
   if (!activeProfile) {
@@ -259,10 +265,10 @@ function openRestrictedDialog(activate) {
   $('owner-fields').disabled = activate;
   $('activation-fields').hidden = !activate;
   $('activation-fields').disabled = !activate;
-  $('restricted-title').textContent = activate ? 'Área Restrita' : 'Entrar como proprietário';
+  $('restricted-title').textContent = activate ? 'Área Restrita' : 'Entrar na Área Restrita';
   $('restricted-description').textContent = activate
     ? 'Após confirmar a assinatura, ative o plano para o perfil deste navegador.'
-    : 'Use o e-mail e a senha do proprietário para acessar a área de assinaturas.';
+    : 'Informe seu e-mail e sua senha para acessar a Área Restrita.';
   $('restricted-submit').textContent = activate ? 'Ativar plano' : 'Entrar';
   $('restricted-error').hidden = true;
   if (!restrictedDialog.open) restrictedDialog.showModal();
@@ -270,11 +276,100 @@ function openRestrictedDialog(activate) {
 }
 
 let restrictedRequest;
+let subscriberManagementRequest;
 restrictedDialog.addEventListener('close', () => {
   restrictedRequest?.abort();
+  subscriberManagementRequest?.abort();
   restrictedForm.reset();
+  subscriberManagement.reset();
+  $('paid-registration-status').textContent = '';
+  $('subscriber-cards-list').replaceChildren();
   setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
 });
+
+subscriberManagement.addEventListener('submit', (event) => {
+  event.preventDefault();
+  void manageSubscriberCards('register-subscriber', Object.fromEntries(new FormData(subscriberManagement)));
+});
+
+function renderSubscriberCards(subscribers) {
+  const list = $('subscriber-cards-list');
+  const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  list.replaceChildren();
+  if (!subscribers.length) list.textContent = 'Nenhum assinante ativo.';
+  for (const subscriber of subscribers) {
+    const card = document.createElement('article');
+    card.className = 'subscriber-list-card';
+    const details = document.createElement('div');
+    for (const [label, value] of [['Usuário', subscriber.username], ['E-mail', subscriber.email || 'Não informado']]) {
+      const field = document.createElement('p');
+      const title = document.createElement('strong');
+      title.textContent = label + ': ';
+      field.append(title, value);
+      details.append(field);
+    }
+    const expiry = document.createElement('small');
+    expiry.textContent = 'Vence em ' + date.format(new Date(subscriber.active_until));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'secondary subscriber-card-delete';
+    remove.textContent = 'Excluir';
+    remove.setAttribute('aria-label', 'Excluir assinatura de ' + subscriber.username);
+    remove.addEventListener('click', () => {
+      if (window.confirm('Excluir esta assinatura e encerrar o acesso ao plano?')) {
+        void manageSubscriberCards('delete-subscriber', { userId: subscriber.user_id });
+      }
+    });
+    card.append(details, expiry, remove);
+    list.append(card);
+  }
+}
+
+async function manageSubscriberCards(action, data = {}) {
+  const button = $('paid-registration-submit');
+  const status = $('paid-registration-status');
+  if (subscriberManagementRequest && !subscriberManagementRequest.signal.aborted) return;
+  const request = new AbortController();
+  subscriberManagementRequest = request;
+  button.disabled = true;
+  status.textContent = 'Atualizando assinantes…';
+  const send = async (operation, fields = {}) => {
+    const response = await fetch(subscriberManagement.action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...fields, action: operation }), signal: request.signal
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Não foi possível atualizar os assinantes.');
+    return result;
+  };
+  let message = '';
+  try {
+    if (action !== 'list-subscribers') {
+      await send(action, data);
+      if (request.signal.aborted) return;
+      if (action === 'register-subscriber') {
+        subscriberManagement.reset();
+        message = 'Assinante cadastrado. A pessoa já pode entrar com o nome de usuário, o e-mail e a senha cadastrados.';
+      } else {
+        message = 'Assinatura excluída. O acesso ao plano foi encerrado.';
+      }
+    }
+    const { subscribers } = await send('list-subscribers');
+    if (request.signal.aborted) return;
+    renderSubscriberCards(subscribers);
+    status.textContent = message;
+  } catch (error) {
+    if (!request.signal.aborted) {
+      const details = error instanceof SyntaxError ? 'O servidor de cadastro está indisponível.' : error.message;
+      status.textContent = [message, details].filter(Boolean).join(' ');
+    }
+  } finally {
+    if (subscriberManagementRequest === request) {
+      subscriberManagementRequest = null;
+      button.disabled = false;
+    }
+  }
+}
 
 restrictedForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -560,7 +655,7 @@ $('signup-form').addEventListener('submit', async (event) => {
     $('signup-password').value = '';
     showProfile(profile);
     openPlans();
-    if (ownerPage && ownerAllowed) openRestrictedDialog(true);
+    if (ownerAllowed) openRestrictedDialog(true);
     else void restorePlan(profile);
   } catch {
     if (accessVersion !== profileAccessVersion) return;

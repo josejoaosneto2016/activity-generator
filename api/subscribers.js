@@ -93,3 +93,4 @@ module.exports = async function subscribers(req, res) {
 
 module.exports.databaseConfigured = databaseConfigured;
 module.exports.readSubscriber = readSubscriber;
+module.exports.supabase = supabase;

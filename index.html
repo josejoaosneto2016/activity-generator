@@ -34,6 +34,7 @@
           <span>Você já é assinante?</span>
           <span class="subscriber-entry-arrow" aria-hidden="true">→</span>
         </button>
+        <button class="secondary subscriber-entry restricted-entry" id="restricted-open" type="button" aria-haspopup="dialog" aria-controls="restricted-dialog">Área Restrita</button>
       </div>
     </header>
     <section class="landing-hero">
@@ -440,17 +441,31 @@
     <div class="owner-dialog-header">
       <span class="owner-dialog-icon" aria-hidden="true"></span>
       <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
-      <h2 id="restricted-title">Área Restrita</h2>
-      <p id="restricted-description">Use o e-mail e a senha do proprietário para acessar a área de assinaturas.</p>
+      <h2 id="restricted-title">Entrar na Área Restrita</h2>
+      <p id="restricted-description">Informe seu e-mail e sua senha para acessar a Área Restrita.</p>
     </div>
-    <div id="subscriber-management" hidden>
-      <p>Após confirmar o pagamento, cadastre o assinante em Authentication e registre o plano na tabela activity_generator_subscribers do Supabase.</p>
-      <button class="secondary" type="submit" form="restricted-cancel">Voltar</button>
-    </div>
+    <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
+      <h3>Cadastrar assinante</h3>
+      <p>Depois de confirmar o pagamento, informe os dados que a pessoa usará para entrar no site.</p>
+      <div class="field"><label for="paid-email">E-mail do assinante</label><input id="paid-email" name="email" type="email" maxlength="254" autocomplete="off" required></div>
+      <div class="field"><label for="paid-username">Nome de usuário</label><input id="paid-username" name="username" pattern="[a-zA-Z0-9_.\-]{3,40}" minlength="3" maxlength="40" autocapitalize="none" aria-describedby="paid-username-hint" required><small id="paid-username-hint">Use de 3 a 40 letras sem acento, números, pontos, traços ou sublinhados.</small></div>
+      <div class="field"><label for="paid-password">Senha da conta</label><input id="paid-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></div>
+      <div class="field"><label for="paid-plan">Plano pago</label><select id="paid-plan" name="plan" required><option value="">Selecione o plano</option><option value="standard">Activity Generator</option><option value="plus">Activity Generator+</option></select></div>
+      <div class="field"><label for="paid-on">Data do pagamento</label><input id="paid-on" name="paidOn" type="date" aria-describedby="paid-on-hint"><small id="paid-on-hint">Deixe em branco para usar a data de hoje. A assinatura vence na mesma data do ano seguinte.</small></div>
+      <p id="paid-registration-status" role="status"></p>
+      <div class="subscriber-actions owner-dialog-actions">
+        <button class="secondary" type="reset">Limpar</button>
+        <button class="primary" id="paid-registration-submit" type="submit">Salvar</button>
+      </div>
+      <section class="subscriber-cards" aria-labelledby="subscriber-cards-title">
+        <h3 id="subscriber-cards-title">Assinantes ativos</h3>
+        <div id="subscriber-cards-list"></div>
+      </section>
+    </form>
     <form id="restricted-form" method="post" action="/api/restricted-login">
       <fieldset id="owner-fields">
       <div class="field">
-        <label for="restricted-email">E-mail do proprietário</label>
+        <label for="restricted-email">E-mail</label>
         <input id="restricted-email" name="email" type="email" autocomplete="username" maxlength="254" required>
       </div>
       <div class="field">

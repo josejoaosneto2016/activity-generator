@@ -12,6 +12,14 @@ Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A
 
 ## Cadastrar assinantes
 
+Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário, a senha inicial e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. A pessoa entra em **Você já é assinante?** com o nome de usuário, o e-mail e a senha cadastrados.
+
+O acesso termina no início do dia do aniversário da assinatura, no horário de São Paulo. Por exemplo, um pagamento em 3 de setembro de 2026 libera o acesso até o início de 3 de setembro de 2027. Após o vencimento, o cartão sai da lista de assinantes ativos e o login é bloqueado. **Excluir** encerra o acesso imediatamente.
+
+Configure `SUPABASE_SECRET_KEY` nas variáveis do servidor. Use a chave secreta `sb_secret_...` do mesmo projeto Supabase. Depois de configurar a tabela de assinantes, aplique o arquivo `supabase/subscriber-management.sql` para habilitar a lista, o cadastro e a exclusão.
+
+Para cadastrar manualmente ou gerenciar uma conta existente no Supabase:
+
 1. Configure `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no servidor e aplique `supabase/subscribers.sql` uma única vez se a tabela ainda não existir no projeto Supabase.
 2. Após confirmar o pagamento, crie ou localize a conta em **Authentication → Users**.
 3. Em **Table Editor → activity_generator_subscribers**, registre o ID daquela conta em `user_id`, o nome em `display_name`, um `username` único em minúsculas, o `plan` (`standard` ou `plus`) e o fim da vigência em `active_until`.
