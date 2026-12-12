@@ -66,7 +66,7 @@ function applyWorkspaceTheme(plan) {
   const isPlus = plan === 'plus';
   document.body.classList.toggle('workspace-plus', isPlus);
   const logo = $('workspace-logo');
-  logo.src = isPlus ? './logo-activity-generator-plus-transparent.png' : './logo-activity-generator.png';
+  logo.src = isPlus ? './logo-activity-generator-plus-transparent.png' : './logo-activity-generator-transparent.png';
   logo.alt = isPlus ? 'Activity Generator+' : 'Activity Generator';
   $('quantidade').hidden = $('quantidade').disabled = isPlus;
   $('quantidade-plus').hidden = $('quantidade-plus').disabled = !isPlus;
@@ -770,7 +770,7 @@ function renderActivity(activity, settings) {
     : '';
   $('saida').innerHTML = `
     <div class="result-top"><div><h3 tabindex="-1">${labels.generated}</h3><p>${escapeHtml(settings.materia)} · ${escapeHtml(settings.ano)} · ${labels.level} ${escapeHtml(settings.nivel.toLowerCase())}</p></div><div class="actions"><button class="copy" id="copiar" type="button">${labels.copy}</button><button class="secondary" id="imprimir" type="button">Imprimir folha do aluno</button>${answerKey ? '<button class="secondary" id="imprimir-professor" type="button">Imprimir com gabarito</button>' : ''}</div></div>
-    <div id="conteudoAtividade"><div class="print-brand"><img src="/logo-activity-generator.png" alt="Activity Generator"><span>Crie. Aprenda. Compartilhe.</span></div><div class="worksheet-title"><h2>${labels.title} ${escapeHtml(settings.materia.toLocaleUpperCase())}</h2><div><b>${labels.subject}:</b> ${escapeHtml(settings.assunto)}</div><div class="student-line">${labels.name}: __________________________________________ &nbsp; ${labels.date}: ____/____/______</div><div class="student-line">${labels.class}: __________________________</div></div>${questions}${answerKey}</div>`;
+    <div id="conteudoAtividade"><div class="print-brand"><img src="/logo-activity-generator-transparent.png" alt="Activity Generator"><span>Crie. Aprenda. Compartilhe.</span></div><div class="worksheet-title"><h2>${labels.title} ${escapeHtml(settings.materia.toLocaleUpperCase())}</h2><div><b>${labels.subject}:</b> ${escapeHtml(settings.assunto)}</div><div class="student-line">${labels.name}: __________________________________________ &nbsp; ${labels.date}: ____/____/______</div><div class="student-line">${labels.class}: __________________________</div></div>${questions}${answerKey}</div>`;
   document.querySelector('.result').hidden = false;
   $('saida').hidden = false;
   $('copiar').addEventListener('click', copyActivity);
