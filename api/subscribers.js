@@ -61,27 +61,49 @@ module.exports = async function subscribers(req, res) {
     }
     if (!databaseConfigured()) return res.status(503).json({ error: 'O login de assinantes ainda precisa ser configurado.' });
 
-    const { username, email, password } = req.body || {};
+    const { username, email, password, action, code } = req.body || {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (typeof username !== 'string' || !/^[a-z0-9_.-]{3,40}$/i.test(username.trim()) ||
-        typeof email !== 'string' || email.length > 254 || !email.includes('@') ||
-        typeof password !== 'string' || !password.length || password.length > 256) {
-      return res.status(400).json({ error: 'Confira o nome de usuário, o e-mail e a senha.' });
+        cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Confira o nome de usuário e o e-mail.' });
     }
-    const auth = await supabase('/auth/v1/token?grant_type=password', {
+    const login = username.trim().toLowerCase();
+    const jsonHeaders = { 'Content-Type': 'application/json' };
+    if (action === 'request-code') {
+      const key = process.env.SUPABASE_SECRET_KEY?.trim();
+      if (!key?.startsWith('sb_secret_')) return res.status(503).json({ error: 'O acesso por código ainda precisa ser configurado.' });
+      const query = new URLSearchParams({ select: 'user_id', email: 'eq.' + cleanEmail, username: 'eq.' + login, active_until: 'gt.' + new Date().toISOString(), limit: '1' });
+      const eligible = await supabase('/rest/v1/activity_generator_subscribers?' + query, { headers: { apikey: key } });
+      if (!eligible.ok) throw new Error('Falha ao consultar assinaturas');
+      if ((await eligible.json()).length) {
+        const sent = await supabase('/auth/v1/otp', {
+          method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: cleanEmail, create_user: false })
+        });
+        if (sent.status === 429) return res.status(429).json({ error: 'Aguarde um pouco antes de pedir outro código.' });
+        if (!sent.ok) throw new Error('Falha ao enviar o código');
+      }
+      return res.status(200).json({ codeRequested: true });
+    }
+    const withCode = action === 'verify-code';
+    if (withCode ? (typeof code !== 'string' || !/^\d{6,10}$/.test(code)) :
+        (typeof password !== 'string' || !password.length || password.length > 256)) {
+      return res.status(400).json({ error: withCode ? 'Informe o código recebido por e-mail.' : 'Informe a senha.' });
+    }
+    const auth = await supabase(withCode ? '/auth/v1/verify' : '/auth/v1/token?grant_type=password', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim(), password })
+      headers: jsonHeaders,
+      body: JSON.stringify(withCode ? { email: cleanEmail, token: code, type: 'email' } : { email: cleanEmail, password })
     });
     if (auth.status === 429) return res.status(429).json({ error: 'Muitas tentativas. Aguarde e tente novamente.' });
     if (auth.status >= 500) throw new Error('Falha na autenticação');
-    const invalid = { error: 'Confira os dados de acesso e se sua assinatura está ativa.' };
+    const invalid = { error: withCode ? 'Confira o código, os dados e se a assinatura está ativa.' : 'Confira os dados de acesso e se sua assinatura está ativa.' };
     if (!auth.ok) return res.status(401).json(invalid);
 
     const session = await auth.json();
     const token = session.access_token;
     if (typeof token !== 'string' || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) throw new Error('Sessão inválida');
     const access = await findSubscriber(token);
-    if (!access || access.username !== username.trim().toLowerCase()) return res.status(401).json(invalid);
+    if (!access || access.username !== login) return res.status(401).json(invalid);
     const maxAge = Math.floor(Math.min(Number(session.expires_in), (access.expiresAt - Date.now()) / 1000));
     if (!(maxAge > 0)) return res.status(401).json(invalid);
     res.setHeader('Set-Cookie', `${cookieName}=${token}; Max-Age=${maxAge}; Path=/api; HttpOnly; SameSite=Strict${secure}`);

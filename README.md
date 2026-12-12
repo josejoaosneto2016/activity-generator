@@ -12,7 +12,9 @@ Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A
 
 ## Cadastrar assinantes
 
-Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário, a senha inicial e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. A pessoa entra em **Você já é assinante?** com o nome de usuário, o e-mail e a senha cadastrados.
+Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. Em **Você já é assinante?**, a pessoa informa o nome de usuário e o e-mail e escolhe **Enviar código**. Quem já tem senha pode continuar usando-a.
+
+Para enviar códigos a assinantes, configure o SMTP do projeto e, no modelo de autenticação **Magic Link** do Supabase, inclua `{{ .Token }}` no corpo do e-mail. Veja o [guia de login por código do Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp).
 
 O acesso termina no início do dia do aniversário da assinatura, no horário de São Paulo. Por exemplo, um pagamento em 3 de setembro de 2026 libera o acesso até o início de 3 de setembro de 2027. Após o vencimento, o cartão sai da lista de assinantes ativos e o login é bloqueado. **Excluir** encerra o acesso imediatamente.
 

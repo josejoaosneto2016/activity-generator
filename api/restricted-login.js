@@ -95,37 +95,37 @@ async function manageSubscribers(body, res) {
 }
 
 async function registerSubscriber(body, res, adminHeaders) {
-  const { email, username, password, plan, paidOn } = body;
+  const { email, username, plan, paidOn } = body;
   const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
   const login = typeof username === 'string' ? username.trim().toLowerCase() : '';
   const name = typeof username === 'string' ? username.trim() : '';
   const expiresAt = subscriptionExpiry(paidOn);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254 ||
       !/^[a-z0-9_.-]{3,40}$/.test(login) || !name || name.length > 60 ||
-      typeof password !== 'string' || password.length < 12 || password.length > 72 ||
       !plans.has(plan) || !(expiresAt > Date.now())) {
     return res.status(400).json({ error: 'Confira os dados. A data de pagamento precisa estar no passado ou ser de hoje, e a assinatura ainda deve estar válida.' });
   }
 
-  const credentials = { email: cleanEmail, password };
   try {
     const created = await supabase('/auth/v1/admin/users', {
-      method: 'POST', headers: adminHeaders, body: JSON.stringify({ ...credentials, email_confirm: true })
+      method: 'POST', headers: adminHeaders, body: JSON.stringify({ email: cleanEmail })
     });
     const result = await created.json();
     let userId = result.id;
     if (!created.ok) {
       if (!['email_exists', 'user_already_exists'].includes(result.error_code || result.code)) {
-        if (['weak_password', 'validation_failed'].includes(result.error_code || result.code)) {
-          return res.status(400).json({ error: 'Use uma senha aceita pelo Supabase e confira o e-mail.' });
+        if ((result.error_code || result.code) === 'validation_failed') {
+          return res.status(400).json({ error: 'Confira o e-mail informado.' });
         }
         throw new Error('Falha ao criar a conta');
       }
-      const existing = await supabase('/auth/v1/token?grant_type=password', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(credentials)
-      });
-      if (!existing.ok) return res.status(409).json({ error: 'Já existe uma conta com esse e-mail. Se estiver repetindo um cadastro, use a mesma senha inicial. Para uma conta anterior, gerencie o plano no Supabase.' });
-      userId = (await existing.json()).user?.id;
+      for (let page = 1; ; page += 1) {
+        const existing = await supabase('/auth/v1/admin/users?page=' + page + '&per_page=200', { headers: adminHeaders });
+        if (!existing.ok) throw new Error('Falha ao localizar a conta');
+        const { users } = await existing.json();
+        userId = users.find((user) => user.email?.toLowerCase() === cleanEmail)?.id;
+        if (userId || users.length < 200) break;
+      }
     }
     if (!uuidPattern.test(userId || '')) throw new Error('Conta sem identificador válido');
     const saved = await supabase(subscribersTable + '?on_conflict=user_id', {

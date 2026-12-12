@@ -1018,6 +1018,7 @@
 .subscriber-dialog .subscriber-actions .primary:enabled:hover { background: var(--login-action-hover); }
 .subscriber-dialog .subscriber-actions .secondary { background: var(--login-surface); border-color: var(--login-border); color: var(--login-muted); }
 .subscriber-dialog .subscriber-actions .secondary:hover { background: var(--login-field); border-color: var(--login-accent); }
+.subscriber-code-status { margin: 0 0 14px; padding: 9px 11px; border: 1px solid var(--login-border); border-radius: 9px; color: var(--login-muted); font-size: .875rem; line-height: 1.45; }
 body:has(.landing-dark) .subscriber-dialog {
   --login-surface: #1b253c;
   --login-ink: #edf1ff;
@@ -1115,6 +1116,29 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 #subscriber-management p { margin: 0 0 16px; color: var(--owner-muted); overflow-wrap: anywhere; line-height: 1.55; }
 #subscriber-management h3 { margin: 0 0 8px; }
 #subscriber-management small { display: block; margin-top: 5px; color: var(--owner-muted); }
+.owner-dialog:has(#subscriber-management:not([hidden])) { width: min(100% - 28px, 720px); }
+.subscriber-registration-intro {
+  margin-bottom: 19px;
+  padding: 13px 15px;
+  border-inline-start: 3px solid #d5a84e;
+  border-radius: 10px;
+  background: var(--owner-field);
+}
+#subscriber-management .subscriber-registration-intro p { margin-bottom: 0; }
+.owner-dialog .subscriber-registration-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+  margin: 0 0 16px;
+  padding: 9px 13px 13px;
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+}
+.subscriber-registration-fields legend { padding-inline: 6px; color: var(--owner-focus); font-weight: 750; }
+.owner-dialog .subscriber-registration-fields .field { min-width: 0; margin: 0; }
+@media (min-width: 600px) {
+  .owner-dialog .subscriber-registration-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 #paid-registration-status:empty { display: none; }
 .subscriber-cards { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--owner-border); }
 #subscriber-cards-list { display: grid; gap: 10px; overflow-wrap: anywhere; }

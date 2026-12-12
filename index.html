@@ -416,9 +416,17 @@
           <input id="subscriber-email" name="email" type="email" autocomplete="email" maxlength="254" required>
         </div>
         <div class="field">
+          <label for="subscriber-method">Como você quer entrar?</label>
+          <select id="subscriber-method"><option value="code">Código por e-mail</option><option value="password">Senha da conta</option></select>
+        </div>
+        <div class="field" id="subscriber-code-field" hidden>
+          <label for="subscriber-code">Código recebido por e-mail</label>
+          <input id="subscriber-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled>
+        </div>
+        <div class="field" id="subscriber-password-field" hidden>
           <label for="subscriber-password">Senha</label>
           <div class="password-field">
-            <input id="subscriber-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+            <input id="subscriber-password" name="password" type="password" autocomplete="current-password" maxlength="256" disabled>
             <button id="subscriber-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="subscriber-password">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
@@ -429,9 +437,10 @@
           </div>
         </div>
         <p id="subscriber-error" role="alert" hidden></p>
+        <p id="subscriber-code-status" class="subscriber-code-status" role="status" hidden></p>
         <div class="subscriber-actions">
           <button class="secondary" type="submit" form="subscriber-cancel">Cancelar</button>
-          <button id="subscriber-submit" class="primary" type="submit">Entrar</button>
+          <button id="subscriber-submit" class="primary" type="submit">Enviar código</button>
         </div>
       </form>
     </div>
@@ -445,13 +454,20 @@
       <p id="restricted-description">Informe seu e-mail e sua senha para acessar a Área Restrita.</p>
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
-      <h3>Cadastrar assinante</h3>
-      <p>Depois de confirmar o pagamento, informe os dados que a pessoa usará para entrar no site.</p>
+      <div class="subscriber-registration-intro">
+        <h3>Cadastrar assinante</h3>
+        <p>Depois de confirmar o pagamento, preencha os dados abaixo. O assinante entrará com o nome de usuário cadastrado e um código recebido por e-mail.</p>
+      </div>
+      <fieldset class="subscriber-registration-fields">
+      <legend>Dados de acesso</legend>
       <div class="field"><label for="paid-email">E-mail do assinante</label><input id="paid-email" name="email" type="email" maxlength="254" autocomplete="off" required></div>
       <div class="field"><label for="paid-username">Nome de usuário</label><input id="paid-username" name="username" pattern="[a-zA-Z0-9_.\-]{3,40}" minlength="3" maxlength="40" autocapitalize="none" aria-describedby="paid-username-hint" required><small id="paid-username-hint">Use de 3 a 40 letras sem acento, números, pontos, traços ou sublinhados.</small></div>
-      <div class="field"><label for="paid-password">Senha da conta</label><input id="paid-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></div>
+      </fieldset>
+      <fieldset class="subscriber-registration-fields">
+      <legend>Plano e pagamento</legend>
       <div class="field"><label for="paid-plan">Plano pago</label><select id="paid-plan" name="plan" required><option value="">Selecione o plano</option><option value="standard">Activity Generator</option><option value="plus">Activity Generator+</option></select></div>
       <div class="field"><label for="paid-on">Data do pagamento</label><input id="paid-on" name="paidOn" type="date" aria-describedby="paid-on-hint"><small id="paid-on-hint">Deixe em branco para usar a data de hoje. A assinatura vence na mesma data do ano seguinte.</small></div>
+      </fieldset>
       <p id="paid-registration-status" role="status"></p>
       <div class="subscriber-actions owner-dialog-actions">
         <button class="secondary" type="reset">Limpar</button>

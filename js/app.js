@@ -349,7 +349,7 @@ async function manageSubscriberCards(action, data = {}) {
       if (request.signal.aborted) return;
       if (action === 'register-subscriber') {
         subscriberManagement.reset();
-        message = 'Assinante cadastrado. A pessoa já pode entrar com o nome de usuário, o e-mail e a senha cadastrados.';
+        message = 'Assinante cadastrado. A pessoa já pode pedir um código de acesso usando o nome de usuário e o e-mail cadastrados.';
       } else {
         message = 'Assinatura excluída. O acesso ao plano foi encerrado.';
       }
@@ -447,7 +447,34 @@ function openWorkspace(profile, plan) {
 const subscriberDialog = $('subscriber-dialog');
 const subscriberForm = $('subscriber-form');
 const subscriberError = $('subscriber-error');
+const subscriberMethod = $('subscriber-method');
+const subscriberCodeStatus = $('subscriber-code-status');
 let subscriberRequest;
+let codeRequested = false;
+
+function updateSubscriberMethod() {
+  const withCode = subscriberMethod.value === 'code';
+  const showCode = withCode && codeRequested;
+  $('subscriber-password-field').hidden = withCode;
+  $('subscriber-password').disabled = withCode;
+  $('subscriber-password').required = !withCode;
+  $('subscriber-code-field').hidden = !showCode;
+  $('subscriber-code').disabled = !showCode;
+  $('subscriber-code').required = showCode;
+  subscriberCodeStatus.hidden = !showCode;
+  $('subscriber-submit').textContent = withCode && !showCode ? 'Enviar código' : 'Entrar';
+}
+
+function resetSubscriberCode() {
+  subscriberRequest?.abort();
+  codeRequested = false;
+  $('subscriber-code').value = '';
+  subscriberError.hidden = true;
+  updateSubscriberMethod();
+}
+
+subscriberMethod.addEventListener('change', resetSubscriberCode);
+for (const id of ['subscriber-username', 'subscriber-email']) $(id).addEventListener('input', resetSubscriberCode);
 
 $('subscriber-open').addEventListener('click', () => {
   profileAccessVersion += 1;
@@ -457,6 +484,7 @@ $('subscriber-open').addEventListener('click', () => {
 subscriberDialog.addEventListener('close', () => {
   subscriberRequest?.abort();
   subscriberForm.reset();
+  resetSubscriberCode();
   setPasswordVisibility($('subscriber-password'), $('subscriber-password-toggle'), false);
 });
 
@@ -479,11 +507,12 @@ subscriberForm.addEventListener('submit', async (event) => {
   subscriberRequest = request;
   submit.disabled = true;
   subscriberError.hidden = true;
+  const action = subscriberMethod.value === 'password' ? 'password' : codeRequested ? 'verify-code' : 'request-code';
   try {
     const response = await fetch(subscriberForm.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(subscriberForm))),
+      body: JSON.stringify({ ...Object.fromEntries(new FormData(subscriberForm)), action }),
       signal: request.signal
     });
     if (request.signal.aborted || !subscriberDialog.open) return;
@@ -494,6 +523,13 @@ subscriberForm.addEventListener('submit', async (event) => {
     }
     const result = await response.json();
     if (request.signal.aborted || !subscriberDialog.open) return;
+    if (response.ok && action === 'request-code' && result.codeRequested === true) {
+      codeRequested = true;
+      subscriberCodeStatus.textContent = 'Se os dados corresponderem a uma assinatura ativa, você receberá um código por e-mail.';
+      updateSubscriberMethod();
+      $('subscriber-code').focus();
+      return;
+    }
     if (!response.ok || !openSubscriber(result.access)) {
       subscriberError.textContent = result.error || 'Não foi possível entrar.';
       subscriberError.hidden = false;
