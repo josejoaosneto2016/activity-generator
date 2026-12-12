@@ -1,3 +1,4 @@
+const { allowAttempt, clientAddress } = require('../lib/security');
 const cookieName = 'activity_subscriber';
 
 function databaseSettings() {
@@ -59,6 +60,9 @@ module.exports = async function subscribers(req, res) {
       res.setHeader('Allow', 'GET, POST, DELETE');
       return res.status(405).json({ error: 'Método não permitido.' });
     }
+    if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+      return res.status(415).json({ error: 'Envie os dados em JSON.' });
+    }
     if (!databaseConfigured()) return res.status(503).json({ error: 'O login de assinantes ainda precisa ser configurado.' });
 
     const { username, email, password, action, code } = req.body || {};
@@ -69,7 +73,17 @@ module.exports = async function subscribers(req, res) {
     }
     const login = username.trim().toLowerCase();
     const jsonHeaders = { 'Content-Type': 'application/json' };
-    if (action === 'request-code') {
+    const requestingCode = action === 'request-code';
+    const bucket = requestingCode ? 'subscriber-code' : 'subscriber-login';
+    const [byAddress, byAccount] = await Promise.all([
+      allowAttempt(supabase, bucket + ':ip:' + clientAddress(req), requestingCode ? 15 : 30, 600),
+      allowAttempt(supabase, bucket + ':account:' + cleanEmail, requestingCode ? 4 : 10, 600)
+    ]);
+    if (!byAddress || !byAccount) {
+      res.setHeader('Retry-After', '600');
+      return res.status(429).json({ error: 'Muitas tentativas. Aguarde antes de tentar novamente.' });
+    }
+    if (requestingCode) {
       const key = process.env.SUPABASE_SECRET_KEY?.trim();
       if (!key?.startsWith('sb_secret_')) return res.status(503).json({ error: 'O acesso por código ainda precisa ser configurado.' });
       const query = new URLSearchParams({ select: 'user_id', email: 'eq.' + cleanEmail, username: 'eq.' + login, active_until: 'gt.' + new Date().toISOString(), limit: '1' });
@@ -79,8 +93,7 @@ module.exports = async function subscribers(req, res) {
         const sent = await supabase('/auth/v1/otp', {
           method: 'POST', headers: jsonHeaders, body: JSON.stringify({ email: cleanEmail, create_user: false })
         });
-        if (sent.status === 429) return res.status(429).json({ error: 'Aguarde um pouco antes de pedir outro código.' });
-        if (!sent.ok) throw new Error('Falha ao enviar o código');
+        if (!sent.ok && sent.status !== 429) throw new Error('Falha ao enviar o código');
       }
       return res.status(200).json({ codeRequested: true });
     }

@@ -1,6 +1,7 @@
 const http = require('node:http');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
+const { headers } = require('../vercel.json');
 
 const port = Number(process.env.ACTIVITY_GENERATOR_PORT || 3000);
 const host = `127.0.0.1:${port}`;
@@ -23,6 +24,9 @@ const handlers = new Map([
 ]);
 
 const server = http.createServer(async (req, res) => {
+  for (const { key, value } of headers[0].headers) {
+    if (key !== 'Strict-Transport-Security') res.setHeader(key, value);
+  }
   res.setHeader('Cache-Control', 'no-store');
   res.status = (code) => {
     res.statusCode = code;

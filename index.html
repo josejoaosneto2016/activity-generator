@@ -263,28 +263,15 @@
         <p>Uma pizza foi cortada em 8 fatias iguais. Que fração da pizza corresponde a 3 fatias?</p>
       </div>
     </div>
-    <form class="signup-form" id="signup-form">
-      <img src="./logo-activity-generator-transparent.png" alt="Activity Generator" onerror="this.hidden=true">
-      <h1 id="signup-title" tabindex="-1">Vamos começar?</h1>
-      <p id="signup-description">Crie seu perfil para preparar sua primeira atividade.</p>
-      <div class="field" id="signup-name-field"><label for="signup-name">Nome</label><input id="signup-name" name="name" autocomplete="nickname" required maxlength="60" placeholder="Como quer ser chamado?"></div>
+    <form class="signup-form" id="signup-form" method="post">
+      <img src="./logo-activity-generator-transparent.png" alt="Activity Generator">
+      <h1 id="signup-title" tabindex="-1">Perfil local</h1>
+      <p>Salve seu perfil para preencher o e-mail de acesso neste navegador.</p>
+      <div class="field"><label for="signup-name">Nome</label><input id="signup-name" name="name" autocomplete="nickname" required maxlength="60" placeholder="Como quer ser chamado?"></div>
       <div class="field"><label for="signup-email">E-mail</label><input id="signup-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></div>
-      <div class="field">
-        <label for="signup-password">Senha</label>
-        <div class="password-field">
-          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Pelo menos 8 caracteres">
-          <button id="signup-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="signup-password">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
-              <circle cx="12" cy="12" r="2.5"/>
-              <path class="password-slash" d="m3 3 18 18"/>
-            </svg>
-          </button>
-        </div>
-      </div>
       <p id="signup-error" role="alert" hidden></p>
-      <button class="primary full" id="signup-submit" type="submit">Criar perfil</button>
-      <small>Seu acesso será lembrado neste navegador. O perfil e as atividades ficam neste dispositivo.</small>
+      <button class="primary full" type="submit">Salvar perfil</button>
+      <small>O perfil e o histórico ficam neste navegador. A assinatura é verificada pelo servidor.</small>
       <button class="secondary return-button" type="button" data-open-landing>Voltar ao início</button>
     </form>
     </div>
@@ -292,7 +279,7 @@
   <div class="app" id="activity-app" hidden inert>
     <header>
       <div class="brand">
-        <img id="workspace-logo" src="./logo-activity-generator-transparent.png" alt="Activity Generator" onerror="this.hidden=true">
+        <img id="workspace-logo" src="./logo-activity-generator-transparent.png" alt="Activity Generator">
         <div class="brand-copy">Crie. Aprenda. Compartilhe.</div>
       </div>
       <div class="workspace-account">
@@ -371,11 +358,12 @@
           </div>
           <div class="field topic-field">
             <label for="assunto">Assunto da atividade</label>
-            <textarea id="assunto" name="assunto" maxlength="2000" required aria-describedby="topic-hint topic-count" placeholder="Ex.: Frações, interpretação de texto, localização do Brasil..."></textarea>
+            <textarea id="assunto" name="assunto" maxlength="2000" required aria-describedby="topic-hint topic-privacy topic-count" placeholder="Ex.: Frações, interpretação de texto, localização do Brasil..."></textarea>
             <div class="topic-details">
               <p id="topic-hint">Você pode incluir os tópicos que quer praticar. Ex.: comparar frações com o mesmo denominador.</p>
               <span id="topic-count">0 / 2.000</span>
             </div>
+            <p class="topic-privacy" id="topic-privacy">O assunto é enviado ao serviço de IA. Evite nomes, notas e outros dados pessoais de alunos.</p>
           </div>
           <div class="field"><label for="tipo">Tipo de questões</label><select id="tipo" name="tipo"><option value="mistas">Variadas (marcar e responder)</option><option value="marcar">Somente múltipla escolha</option><option value="abertas">Somente para responder</option></select></div>
           <div class="field"><label for="gabarito">Gabarito</label><select id="gabarito" name="gabarito"><option value="sim">Incluir gabarito ao final</option><option value="nao">Não incluir gabarito</option></select></div>
@@ -405,6 +393,7 @@
         <img src="./logo-activity-generator-transparent.png" alt="Activity Generator" width="112" height="59">
         <p>Crie. Aprenda. Compartilhe.</p>
       </div>
+      <a href="#privacy-dialog" id="privacy-open" aria-haspopup="dialog">Privacidade</a>
       <a class="site-footer-contact" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Entre em contato com a gente <span class="landing-action-arrow" aria-hidden="true">↗</span></a>
     </div>
   </footer>
@@ -462,9 +451,10 @@
       <span class="owner-dialog-icon" aria-hidden="true"></span>
       <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
       <h2 id="restricted-title">Entrar na Área Restrita</h2>
-      <p id="restricted-description">Informe seu e-mail e sua senha para acessar a Área Restrita.</p>
+      <p id="restricted-description">Informe seu e-mail, sua senha e o código do aplicativo autenticador.</p>
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
+      <button class="secondary" id="owner-signout" type="button">Sair da Área Restrita</button>
       <div class="subscriber-registration-intro">
         <h3>Cadastrar assinante</h3>
         <p>Depois de confirmar o pagamento, preencha os dados abaixo. O assinante entrará com o nome de usuário cadastrado e um código recebido por e-mail.</p>
@@ -508,25 +498,15 @@
           </button>
         </div>
       </div>
-      </fieldset>
-      <fieldset id="activation-fields" hidden disabled>
       <div class="field">
-        <label for="restricted-plan">Plano confirmado</label>
-        <select id="restricted-plan" name="plan" required>
-          <option value="">Selecione o plano</option>
-          <option value="standard">Activity Generator</option>
-          <option value="plus">Activity Generator+</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="restricted-valid-through">Válido até</label>
-        <input id="restricted-valid-through" name="validThrough" type="date" required>
+        <label for="restricted-code">Código do aplicativo autenticador</label>
+        <input id="restricted-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
       </div>
       </fieldset>
       <p id="restricted-error" role="alert" hidden></p>
       <div class="subscriber-actions owner-dialog-actions">
         <button class="secondary" type="submit" form="restricted-cancel"><span aria-hidden="true">←</span> Voltar</button>
-        <button class="primary" id="restricted-submit" type="submit">Ativar plano</button>
+        <button class="primary" id="restricted-submit" type="submit">Entrar</button>
       </div>
     </form>
     <form id="restricted-cancel" method="dialog" hidden></form>
@@ -541,6 +521,17 @@
       <button class="primary" type="submit">Salvar questão</button>
     </form>
     <form method="dialog"><button class="secondary" type="submit">Cancelar</button></form>
+  </dialog>
+  <dialog class="restricted-dialog privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Privacidade</h2>
+    <p>O Activity Generator usa seu e-mail e nome de usuário para verificar a assinatura pelo Supabase. O servidor registra quantas atividades você gera para aplicar o limite do seu plano.</p>
+    <p>O assunto e as opções da atividade são enviados ao OpenRouter para gerar as questões. Use temas genéricos e evite enviar informações pessoais de alunos.</p>
+    <p>Seu perfil local e o histórico ficam neste navegador. Você pode excluir atividades pelo histórico ou apagar o perfil e o histórico limpando os dados deste site no navegador.</p>
+    <p>Para solicitar acesso, correção ou exclusão dos dados da assinatura, <a href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">fale com a equipe pelo WhatsApp</a>.</p>
+    <form method="dialog">
+      <button class="secondary" id="profile-preferences-open" type="button">Editar perfil local</button>
+      <button class="secondary" type="submit">Fechar</button>
+    </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

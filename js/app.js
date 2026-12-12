@@ -37,8 +37,16 @@ let profileAccessVersion = 0;
 const planLimits = { standard: 300, plus: 600 };
 let activePlan = null;
 function loadProfile() {
-  try { return JSON.parse(localStorage.getItem(profileKey) || 'null'); }
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(profileKey) || 'null'); }
   catch { return null; }
+  if (!saved?.name || !saved?.email) return null;
+  const profile = { name: saved.name, email: saved.email };
+  if (Object.hasOwn(saved, 'passwordHash') || Object.hasOwn(saved, 'passwordSalt') || Object.hasOwn(saved, 'rememberAccess')) {
+    try { localStorage.setItem(profileKey, JSON.stringify(profile)); }
+    catch { /* The profile can still be read when browser storage is full. */ }
+  }
+  return profile;
 }
 function showProfile(profile) {
   activeProfile = profile;
@@ -131,29 +139,10 @@ function saveRecentActivities() {
 }
 function prepareProfileAccess() {
   const saved = loadProfile();
-  const hasProfile = Boolean(saved?.name && saved?.email);
-  const hasPassword = Boolean(saved?.passwordHash && saved?.passwordSalt);
-  $('signup-name-field').hidden = hasProfile;
-  $('signup-name').required = !hasProfile;
+  const hasProfile = Boolean(saved);
+  $('signup-name').value = saved?.name || '';
   $('signup-email').value = saved?.email || '';
-  $('signup-password').autocomplete = hasPassword ? 'current-password' : 'new-password';
-  $('signup-title').textContent = hasProfile ? 'Acesse seu perfil' : 'Vamos começar?';
-  $('signup-description').textContent = hasPassword
-    ? 'Digite seu e-mail e senha para continuar.'
-    : hasProfile
-      ? 'Confirme seu e-mail e defina uma senha para seu perfil.'
-      : 'Crie seu perfil para preparar sua primeira atividade.';
-  $('signup-submit').textContent = hasProfile ? 'Entrar' : 'Criar perfil';
-}
-
-async function derivePasswordHash(password, salt) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
-  );
-  const hash = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, key, 256
-  );
-  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  $('signup-title').textContent = hasProfile ? 'Edite seu perfil local' : 'Crie seu perfil local';
 }
 
 function setPasswordVisibility(input, button, visible) {
@@ -164,9 +153,6 @@ function setPasswordVisibility(input, button, visible) {
 function lockProfile() {
   profileAccessVersion += 1;
   if (restrictedDialog.open) restrictedDialog.close();
-  const password = $('signup-password');
-  password.value = '';
-  setPasswordVisibility(password, $('signup-password-toggle'), false);
   $('signup-error').hidden = true;
   showProfile(null);
   prepareProfileAccess();
@@ -176,19 +162,10 @@ const restrictedDialog = $('restricted-dialog');
 const restrictedForm = $('restricted-form');
 const subscriberManagement = $('subscriber-management');
 const ownerPage = new URLSearchParams(location.search).get('area') === 'proprietario';
-let subscriberDatabase = false;
-let ownerAllowed = false;
-
 function openProfileAccess() {
   profileAccessVersion += 1;
   $('landing-screen').hidden = true;
-  const profile = loadProfile();
-  if (profile?.rememberAccess === true && profile.name && profile.email && profile.passwordHash && profile.passwordSalt) {
-    showProfile(profile);
-    openPlans();
-    void restorePlan(profile);
-    return;
-  }
+  prepareProfileAccess();
   $('signup-screen').hidden = false;
   $('signup-title').focus();
 }
@@ -210,10 +187,7 @@ function openLanding() {
 }
 
 lockProfile();
-$('landing-plans').addEventListener('click', () => {
-  openPlans();
-  void restorePlan(null);
-});
+$('landing-plans').addEventListener('click', openPlans);
 $('landing-quiz').addEventListener('submit', (event) => {
   event.preventDefault();
   const answer = new FormData(event.currentTarget).get('fraction');
@@ -232,47 +206,28 @@ $('landing-quiz').addEventListener('change', () => {
 document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
 $('restricted-open').addEventListener('click', () => {
   profileAccessVersion += 1;
-  openRestrictedDialog(false);
+  openRestrictedDialog();
 });
 
 function openOwnerArea() {
-  if (subscriberDatabase) {
-    $('restricted-title').textContent = 'Área Restrita';
-    $('restricted-description').textContent = 'Gerencie as assinaturas do Activity Generator.';
-    restrictedForm.hidden = true;
-    subscriberManagement.hidden = false;
-    $('paid-email').focus();
-    void manageSubscriberCards('list-subscribers');
-    return;
-  }
-  if (!activeProfile) {
-    restrictedDialog.addEventListener('close', () => {
-      openProfileAccess();
-      if (activeProfile) openRestrictedDialog(true);
-    }, { once: true });
-    restrictedDialog.close();
-    return;
-  }
-  openRestrictedDialog(true);
+  $('restricted-title').textContent = 'Área Restrita';
+  $('restricted-description').textContent = 'Gerencie as assinaturas do Activity Generator.';
+  restrictedForm.hidden = true;
+  subscriberManagement.hidden = false;
+  $('paid-email').focus();
+  void manageSubscriberCards('list-subscribers');
 }
 
-function openRestrictedDialog(activate) {
+function openRestrictedDialog() {
   restrictedForm.reset();
   restrictedForm.hidden = false;
   $('subscriber-management').hidden = true;
   setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
-  $('owner-fields').hidden = activate;
-  $('owner-fields').disabled = activate;
-  $('activation-fields').hidden = !activate;
-  $('activation-fields').disabled = !activate;
-  $('restricted-title').textContent = activate ? 'Área Restrita' : 'Entrar na Área Restrita';
-  $('restricted-description').textContent = activate
-    ? 'Após confirmar a assinatura, ative o plano para o perfil deste navegador.'
-    : 'Informe seu e-mail e sua senha para acessar a Área Restrita.';
-  $('restricted-submit').textContent = activate ? 'Ativar plano' : 'Entrar';
+  $('restricted-title').textContent = 'Entrar na Área Restrita';
+  $('restricted-description').textContent = 'Informe seu e-mail, sua senha e o código do aplicativo autenticador.';
   $('restricted-error').hidden = true;
   if (!restrictedDialog.open) restrictedDialog.showModal();
-  $(activate ? 'restricted-plan' : 'restricted-email').focus();
+  $('restricted-email').focus();
 }
 
 let restrictedRequest;
@@ -384,9 +339,7 @@ restrictedForm.addEventListener('submit', async (event) => {
 
   const request = new AbortController();
   restrictedRequest = request;
-  const activate = !$('activation-fields').disabled;
   const body = Object.fromEntries(new FormData(restrictedForm));
-  if (activate) body.profileEmail = activeProfile.email;
   submit.disabled = true;
   try {
     const response = await fetch(restrictedForm.action, {
@@ -397,21 +350,12 @@ restrictedForm.addEventListener('submit', async (event) => {
     });
     const result = await response.json();
     if (request.signal.aborted || !restrictedDialog.open) return;
-    if (!response.ok || result.authorized !== true || (!activate && result.owner !== true)) {
-      if (activate && response.status === 403) ownerAllowed = false;
+    if (!response.ok || result.authorized !== true || result.owner !== true) {
       throw new Error(result.error || 'Não foi possível verificar o acesso.');
     }
-    ownerAllowed = result.owner === true;
-    if (result.subscriberDatabase === true) subscriberDatabase = true;
-    if (!activate) {
-      openOwnerArea();
-      return;
-    }
-    if (!openVerifiedPlan(activeProfile, result.access)) {
-      throw new Error('Não foi possível ativar o plano.');
-    }
-    restrictedDialog.close();
-    $('welcome-user').focus();
+    restrictedForm.reset();
+    setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
+    openOwnerArea();
   } catch (failure) {
     if (request.signal.aborted) return;
     error.textContent = failure instanceof SyntaxError
@@ -423,19 +367,12 @@ restrictedForm.addEventListener('submit', async (event) => {
   }
 });
 
-function openVerifiedPlan(profile, access) {
-  if (!access || access.email !== profile.email.trim().toLowerCase() ||
-      !Object.hasOwn(planLimits, access.plan) || !(access.expiresAt > Date.now())) return false;
-  openWorkspace(profile, access.plan);
-  return true;
-}
-
 function openWorkspace(profile, plan) {
   showProfile(profile);
   activePlan = plan;
   applyWorkspaceTheme(activePlan);
   $('account-plan').textContent = plan === 'plus' ? 'Plano Activity Generator+' : 'Plano Activity Generator';
-  updateActivityUsage();
+  void refreshActivityUsage(profile);
   $('landing-screen').hidden = true;
   $('signup-screen').hidden = true;
   $('activity-app').hidden = false;
@@ -479,6 +416,7 @@ for (const id of ['subscriber-username', 'subscriber-email']) $(id).addEventList
 $('subscriber-open').addEventListener('click', () => {
   profileAccessVersion += 1;
   subscriberError.hidden = true;
+  $('subscriber-email').value = loadProfile()?.email || '';
   subscriberDialog.showModal();
 });
 subscriberDialog.addEventListener('close', () => {
@@ -575,66 +513,32 @@ $('subscriber-signout').addEventListener('click', async () => {
 });
 function restoreEntry() {
   if (ownerPage) {
-    openRestrictedDialog(false);
+    openRestrictedDialog();
     return;
   }
-  restoreRememberedPlan();
   void restoreSubscriber();
 }
 restoreEntry();
 
-async function restorePlan(profile) {
-  if (location.protocol === 'file:') return;
-  const version = profileAccessVersion;
-  try {
-    const response = await fetch(restrictedForm.action);
-    if (!response.ok) return;
-    const { access, owner, subscriberDatabase: usesDatabase } = await response.json();
-    if (version === profileAccessVersion && !restrictedDialog.open) {
-      subscriberDatabase = usesDatabase === true;
-      ownerAllowed = owner === true;
-      if (profile) openVerifiedPlan(profile, access);
-    }
-  } catch {
-    // The public site remains available when the server cannot verify a plan.
-  }
-}
-
-function restoreRememberedPlan() {
-  const profile = loadProfile();
-  if (profile?.rememberAccess === true && profile.name && profile.email && profile.passwordHash && profile.passwordSalt) {
-    void restorePlan(profile);
-  } else {
-    void restorePlan(null);
-  }
-}
-
-function monthlyUsageKey(year, month) {
-  const key = activeProfile.storageKey || activeProfile.email.trim().toLowerCase();
-  return `activity-generator-usage:${key}:${year}-${month}`;
-}
-
-function readMonthlyUsage(key) {
-  return Number(localStorage.getItem(key)) || 0;
-}
-
-function readAnnualUsage(now) {
-  const year = now.getFullYear();
-  let used = 0;
-  for (let month = 1; month <= 12; month++) {
-    used += readMonthlyUsage(monthlyUsageKey(year, month));
-  }
-  return used;
-}
-
-function updateActivityUsage() {
-  const used = readAnnualUsage(new Date());
-  const limit = planLimits[activePlan];
+function updateActivityUsage({ used, limit }) {
   $('activity-usage').textContent = `${used} de ${limit} atividades usadas neste ano.`;
   const meter = $('activity-usage-meter');
   meter.max = limit;
   meter.value = Math.min(used, limit);
   meter.hidden = false;
+}
+
+async function refreshActivityUsage(profile) {
+  $('activity-usage').textContent = 'Consultando o limite anual…';
+  $('activity-usage-meter').hidden = true;
+  try {
+    const response = await fetch('/api/generate');
+    const { usage } = await response.json();
+    if (!response.ok || !usage) throw new Error();
+    if (activeProfile === profile) updateActivityUsage(usage);
+  } catch {
+    if (activeProfile === profile) $('activity-usage').textContent = 'Limite anual temporariamente indisponível.';
+  }
 }
 window.addEventListener('pagehide', lockProfile);
 window.addEventListener('pageshow', (event) => {
@@ -650,64 +554,56 @@ document.querySelectorAll('.password-toggle').forEach((button) => {
   });
 });
 
-$('signup-form').addEventListener('submit', async (event) => {
+$('signup-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const submit = $('signup-submit');
   const error = $('signup-error');
-  if (submit.disabled) return;
-  const saved = loadProfile();
   const email = $('signup-email').value.trim();
-  const name = saved?.name || $('signup-name').value.trim();
-  const password = $('signup-password').value;
+  const name = $('signup-name').value.trim();
   error.hidden = true;
-  if (!name || !email || password.length < 8) return;
-  if (saved?.email && historyKey(email) !== historyKey(saved.email)) {
-    error.textContent = 'Confira o e-mail do seu perfil.';
-    error.hidden = false;
-    return;
-  }
-  submit.disabled = true;
-  const accessVersion = profileAccessVersion;
+  if (!name || !email) return;
   try {
-    const hasPassword = Boolean(saved?.passwordHash && saved?.passwordSalt);
-    const salt = hasPassword ? Uint8Array.from(saved.passwordSalt) : crypto.getRandomValues(new Uint8Array(16));
-    const passwordHash = await derivePasswordHash(password, salt);
-    if (accessVersion !== profileAccessVersion) return;
-    if (hasPassword && passwordHash !== saved.passwordHash) {
-      error.textContent = 'Senha incorreta. Tente novamente.';
-      error.hidden = false;
-      return;
-    }
-    if (JSON.stringify(loadProfile()) !== JSON.stringify(saved)) {
-      prepareProfileAccess();
-      error.textContent = 'O perfil mudou em outra aba. Confira os dados e tente novamente.';
-      error.hidden = false;
-      return;
-    }
-    const profile = { name, email: saved?.email || email, passwordHash, passwordSalt: Array.from(salt), rememberAccess: true };
-    localStorage.setItem(profileKey, JSON.stringify(profile));
-    $('signup-password').value = '';
-    showProfile(profile);
-    openPlans();
-    if (ownerAllowed) openRestrictedDialog(true);
-    else void restorePlan(profile);
+    localStorage.setItem(profileKey, JSON.stringify({ name, email }));
+    openLanding();
   } catch {
-    if (accessVersion !== profileAccessVersion) return;
-    error.textContent = 'Não foi possível verificar o perfil. Confira as permissões do navegador e tente novamente.';
+    error.textContent = 'Não foi possível salvar o perfil. Confira as permissões do navegador e tente novamente.';
     error.hidden = false;
+  }
+});
+
+$('privacy-open').addEventListener('click', (event) => {
+  event.preventDefault();
+  $('profile-preferences-open').hidden = $('landing-screen').hidden;
+  $('privacy-dialog').showModal();
+});
+
+$('profile-preferences-open').addEventListener('click', () => {
+  $('privacy-dialog').close();
+  openProfileAccess();
+});
+
+$('owner-signout').addEventListener('click', async () => {
+  const button = $('owner-signout');
+  button.disabled = true;
+  try {
+    const response = await fetch(restrictedForm.action, { method: 'DELETE' });
+    if (!response.ok) throw new Error();
+    restrictedDialog.close();
+    showToast('Você saiu da Área Restrita.');
+  } catch {
+    $('paid-registration-status').textContent = 'Não foi possível encerrar a sessão. Tente novamente.';
   } finally {
-    submit.disabled = false;
+    button.disabled = false;
   }
 });
 
 function showToast(message) {
   const toast = $('toast');
   toast.textContent = message;
-  toast.style.display = 'block';
+  toast.classList.add('visible');
   window.clearTimeout(showToast.timer);
-  showToast.timer = window.setTimeout(() => { toast.style.display = 'none'; }, 2800);
+  showToast.timer = window.setTimeout(() => { toast.classList.remove('visible'); }, 2800);
 }
 
 function escapeHtml(value) {
@@ -896,21 +792,15 @@ async function generateActivity(event) {
   button.textContent = '⏳ Criando questões…';
   const profile = activeProfile;
   try {
-    const now = new Date();
-    const usageKey = monthlyUsageKey(now.getFullYear(), now.getMonth() + 1);
-    if (readAnnualUsage(now) >= planLimits[activePlan]) {
-      throw new Error('Você atingiu o limite de atividades deste ano para este plano.');
-    }
     const response = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(settings)
     });
     const payload = await response.json();
+    if (activeProfile === profile && payload.usage) updateActivityUsage(payload.usage);
     if (!response.ok) throw new Error(payload.error || 'Não foi possível gerar a atividade.');
-    localStorage.setItem(usageKey, String(readMonthlyUsage(usageKey) + 1));
     if (activeProfile !== profile || !activePlan) return;
-    updateActivityUsage();
     renderActivity(payload.atividade, settings);
     recentActivities.unshift({ activity: payload.atividade, settings, createdAt: new Date().toISOString() });
     recentActivities.splice(historyLimit);

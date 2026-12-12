@@ -1,5 +1,6 @@
-const { readPlan } = require('./restricted-login');
-const { databaseConfigured, readSubscriber } = require('./subscribers');
+const { randomUUID } = require('node:crypto');
+const { readSubscriber, supabase } = require('./subscribers');
+const { allowAttempt, securityRpc } = require('../lib/security');
 const { languages, subjects, grades, questionTypes } = require('../js/activity-options');
 
 const shapes = ['retangulo', 'elipse', 'linha', 'texto'];
@@ -90,14 +91,22 @@ function validateActivity(activity, settings) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return sendJson(res, 405, { error: 'Use uma requisição POST para gerar questões.' });
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    res.setHeader('Allow', 'GET, POST');
+    return sendJson(res, 405, { error: 'Método não permitido.' });
+  }
+  if (req.method === 'POST' && req.headers['content-type']?.split(';')[0] !== 'application/json') {
+    return sendJson(res, 415, { error: 'Envie os dados em JSON.' });
   }
   let access;
   try {
-    access = databaseConfigured() ? await readSubscriber(req) : readPlan(req);
+    access = await readSubscriber(req);
     if (!access) return sendJson(res, 403, { error: 'Entre com uma assinatura ativa para gerar atividades.' });
+    if (req.method === 'GET') {
+      const usage = await securityRpc(supabase, 'usage', { p_user: access.userId });
+      if (!usage) return sendJson(res, 403, { error: 'Sua assinatura não está ativa.' });
+      return sendJson(res, 200, { usage });
+    }
   } catch {
     return sendJson(res, 503, { error: 'Não foi possível verificar sua assinatura. Tente novamente.' });
   }
@@ -151,9 +160,28 @@ module.exports = async (req, res) => {
   ].filter(Boolean).join(' ');
   const input = `Matéria: ${settings.materia}\nAno: ${settings.ano}\nDificuldade: ${settings.nivel}\nAssunto: ${settings.assunto}\nQuantidade: ${settings.quantidade}\nTipo: ${settings.tipo}\nIdioma obrigatório da atividade: ${language}`;
 
+  const reservation = { p_user: access.userId, p_reservation: randomUUID() };
+  const release = async () => {
+    try { await securityRpc(supabase, 'usage', { ...reservation, p_release: true }); }
+    catch { console.error('Could not release an activity reservation'); }
+  };
+  let usage;
+  try {
+    if (!await allowAttempt(supabase, 'generation:' + access.userId, 8, 60)) {
+      res.setHeader('Retry-After', '60');
+      return sendJson(res, 429, { error: 'Muitas atividades seguidas. Aguarde antes de tentar novamente.' });
+    }
+    usage = await securityRpc(supabase, 'usage', reservation);
+    if (!usage) return sendJson(res, 403, { error: 'Sua assinatura não está ativa.' });
+    if (!usage.allowed) return sendJson(res, 429, { usage, error: 'Você atingiu o limite de atividades deste ano para este plano.' });
+  } catch {
+    return sendJson(res, 503, { error: 'Não foi possível verificar seu limite de atividades. Tente novamente.' });
+  }
+
   try {
     const openRouterResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
+      signal: AbortSignal.timeout(45_000),
       headers: {
         'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
         'Content-Type': 'application/json',
@@ -171,6 +199,7 @@ module.exports = async (req, res) => {
       })
     });
     if (!openRouterResponse.ok) {
+      await release();
       console.error('OpenRouter API error:', openRouterResponse.status);
       if (openRouterResponse.status === 429) return sendJson(res, 429, { error: 'Muitas atividades foram pedidas agora. Espere um pouco e tente de novo.' });
       if (openRouterResponse.status === 402) return sendJson(res, 503, { error: 'O saldo do OpenRouter pode ter acabado. Peça a um adulto para conferir a conta.' });
@@ -182,9 +211,12 @@ module.exports = async (req, res) => {
     if (typeof outputText !== 'string') throw new Error('A resposta do OpenRouter veio vazia.');
     const activity = JSON.parse(outputText);
     if (!validateActivity(activity, settings)) throw new Error('A resposta da IA não passou pela validação.');
-    return sendJson(res, 200, { atividade: activity });
+    usage = await securityRpc(supabase, 'usage', { ...reservation, p_complete: true });
+    if (!usage) return sendJson(res, 403, { error: 'Não foi possível concluir a atividade com esta assinatura.' });
+    return sendJson(res, 200, { atividade: activity, usage });
   } catch (error) {
-    console.error('Activity generation failed:', error.message);
+    await release();
+    console.error('Activity generation failed:', error.name);
     return sendJson(res, 502, { error: 'Ocorreu um erro ao criar as questões. Tente novamente.' });
   }
 };

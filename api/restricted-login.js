@@ -1,44 +1,15 @@
-const { createHmac, scrypt, timingSafeEqual } = require('node:crypto');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const { databaseConfigured, supabase } = require('./subscribers');
+const { securityRpc, fingerprint, clientAddress, allowAttempt, readTotpSecret, matchTotp } = require('../lib/security');
 
 const deriveHash = promisify(scrypt);
-const planCookie = 'activity_plan_access';
-const legacyPlanCookie = 'activity_plan';
 const ownerCookie = 'activity_owner';
 const plans = new Set(['standard', 'plus']);
-
-function signAccess(payload, verifier, name) {
-  const purpose = name === ownerCookie ? 'activity-owner:' : 'activity-plan:';
-  return createHmac('sha256', verifier).update(purpose).update(payload).digest();
-}
-
-function readAccess(cookieHeader, verifier, name) {
-  const token = cookieHeader?.split(';').map((cookie) => cookie.trim())
-    .find((cookie) => cookie.startsWith(name + '='))?.slice(name.length + 1);
-  if (!/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(verifier || '') ||
-      !token || !/^[\w-]{1,1600}\.[\w-]{43}$/.test(token)) return null;
-  const [payload, signature] = token.split('.');
-  const actual = Buffer.from(signature, 'base64url');
-  if (actual.length !== 32 || !timingSafeEqual(actual, signAccess(payload, verifier, name))) return null;
-  const access = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-  return access.expiresAt > Date.now() ? access : null;
-}
-
-function readPlan(req) {
-  const access = readAccess(req.headers.cookie, process.env.RESTRICTED_PASSWORD_VERIFIER, planCookie);
-  return plans.has(access?.plan) ? access : null;
-}
 
 function cookie(req, name, token, maxAge, path) {
   const secure = /^127\.0\.0\.1:\d+$/.test(req.headers.host || '') ? '' : '; Secure';
   return `${name}=${token}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Strict${secure}`;
-}
-
-function accessCookie(req, name, access, verifier, path) {
-  const payload = Buffer.from(JSON.stringify(access)).toString('base64url');
-  const token = payload + '.' + signAccess(payload, verifier, name).toString('base64url');
-  return cookie(req, name, token, Math.floor((access.expiresAt - Date.now()) / 1000), path);
 }
 
 const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber']);
@@ -74,6 +45,7 @@ async function manageSubscribers(body, res) {
       const query = new URLSearchParams({ user_id: 'eq.' + body.userId });
       const deleted = await supabase(subscribersTable + '?' + query, { method: 'DELETE', headers });
       if (!deleted.ok) throw new Error('Falha ao excluir');
+      console.info('Owner removed subscriber access');
       return res.status(200).json({ deleted: true });
     }
     const query = new URLSearchParams({ select: 'user_id,username,email,active_until', active_until: 'gt.' + new Date().toISOString(), order: 'username.asc' });
@@ -134,6 +106,7 @@ async function registerSubscriber(body, res, adminHeaders) {
     });
     if (saved.status === 409) return res.status(409).json({ error: 'Esse nome de usuário já está em uso. Escolha outro e envie novamente.' });
     if (!saved.ok) throw new Error('Falha ao salvar a assinatura');
+    console.info('Owner saved subscriber access');
     return res.status(200).json({ registered: true });
   } catch {
     return res.status(503).json({ error: 'Não foi possível salvar a assinatura. Tente novamente com os mesmos dados.' });
@@ -142,28 +115,38 @@ async function registerSubscriber(body, res, adminHeaders) {
 
 module.exports = async function restrictedLogin(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  try {
+    return await handleRestrictedLogin(req, res);
+  } catch {
+    return res.status(503).json({ error: 'A Área Restrita está temporariamente indisponível.' });
+  }
+};
+
+async function handleRestrictedLogin(req, res) {
   const verifier = process.env.RESTRICTED_PASSWORD_VERIFIER;
   const expectedEmail = process.env.RESTRICTED_EMAIL?.trim().toLowerCase();
-  const owner = readAccess(req.headers.cookie, verifier, ownerCookie)?.email === expectedEmail && Boolean(expectedEmail);
-  if (req.method === 'GET') {
-    if (databaseConfigured()) return res.status(200).json({ access: null, owner, subscriberDatabase: true });
-    const current = readPlan(req);
-    const legacy = current ? null : readAccess(req.headers.cookie, verifier, legacyPlanCookie);
-    const access = current || (plans.has(legacy?.plan) ? legacy : null);
-    if (!current && access) {
-      res.setHeader('Set-Cookie', [
-        accessCookie(req, planCookie, access, verifier, '/api'),
-        cookie(req, legacyPlanCookie, '', 0, '/api/restricted-login')
-      ]);
-    }
-    return res.status(200).json({ access, owner });
+  const secret = readTotpSecret(process.env.RESTRICTED_TOTP_SECRET);
+  const ready = databaseConfigured() && expectedEmail && secret && /^[a-f0-9]{32}:[a-f0-9]{64}$/.test(verifier || '');
+  const token = req.headers.cookie?.split(';').map((item) => item.trim())
+    .find((item) => item.startsWith(ownerCookie + '='))?.slice(ownerCookie.length + 1);
+  const sessionHash = (value) => fingerprint([expectedEmail, verifier, secret.toString('hex'), value].join(':'));
+  const hash = ready && /^[\w-]{43}$/.test(token || '') ? sessionHash(token) : null;
+  if (req.method === 'DELETE') {
+    if (hash) await securityRpc(supabase, 'owner_session', { p_hash: hash, p_action: 'delete' });
+    res.setHeader('Set-Cookie', cookie(req, ownerCookie, '', 0, '/api/restricted-login'));
+    return res.status(200).json({ signedOut: true });
   }
+  const owner = hash ? await securityRpc(supabase, 'owner_session', { p_hash: hash, p_action: 'check' }) : false;
+  if (req.method === 'GET') return res.status(200).json({ owner });
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'GET, POST');
+    res.setHeader('Allow', 'GET, POST, DELETE');
     return res.status(405).json({ error: 'Método não permitido.' });
   }
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+    return res.status(415).json({ error: 'Envie os dados em JSON.' });
+  }
 
-  if (!expectedEmail || !/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(verifier || '')) {
+  if (!ready) {
     return res.status(503).json({ error: 'O acesso restrito ainda precisa ser configurado no servidor.' });
   }
 
@@ -172,45 +155,31 @@ module.exports = async function restrictedLogin(req, res) {
     if (!owner) return res.status(403).json({ error: 'Entre na Área Restrita para gerenciar assinantes.' });
     return manageSubscribers(body, res);
   }
-  const { email, password, plan, profileEmail, validThrough } = body;
-  if (plan === undefined) {
-    if (typeof email !== 'string' || typeof password !== 'string' || email.length > 254 || password.length > 256) {
-      return res.status(400).json({ error: 'Informe um e-mail e uma senha válidos.' });
-    }
-
-    const [salt, expectedHash] = verifier.split(':');
-    const hash = await deriveHash(password, Buffer.from(salt, 'hex'), 32);
-    const validPassword = timingSafeEqual(hash, Buffer.from(expectedHash, 'hex'));
-    if (!validPassword || email.trim().toLowerCase() !== expectedEmail) {
-      return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
-    }
-    const session = { email: expectedEmail, expiresAt: Date.now() + 8 * 60 * 60 * 1000 };
-    res.setHeader('Set-Cookie', accessCookie(req, ownerCookie, session, verifier, '/api/restricted-login'));
-    return res.status(200).json({ authorized: true, owner: true, subscriberDatabase: databaseConfigured() });
+  const { email, password, code } = body;
+  if (typeof email !== 'string' || typeof password !== 'string' || email.length > 254 ||
+      password.length > 256 || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+    return res.status(400).json({ error: 'Informe o e-mail, a senha e o código de seis dígitos.' });
   }
 
-  if (!owner) return res.status(403).json({ error: 'Entre como proprietário para ativar um plano.' });
-  if (databaseConfigured()) {
-    return res.status(409).json({ error: 'Gerencie as assinaturas na tabela activity_generator_subscribers do Supabase.' });
+  const [byAddress, byAccount] = await Promise.all([
+    allowAttempt(supabase, 'owner-ip:' + clientAddress(req), 10, 900),
+    allowAttempt(supabase, 'owner-account:' + expectedEmail, 25, 900)
+  ]);
+  if (!byAddress || !byAccount) {
+    res.setHeader('Retry-After', '900');
+    return res.status(429).json({ error: 'Muitas tentativas. Aguarde antes de tentar novamente.' });
   }
-
-  const expiresAt = typeof validThrough === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(validThrough)
-    ? Date.parse(validThrough + 'T23:59:59.999-03:00')
-    : NaN;
-  const maxAge = Math.floor((expiresAt - Date.now()) / 1000);
-  if (!plans.has(plan) || typeof profileEmail !== 'string' || profileEmail.length > 254 ||
-      !/^[^\s@]+@[^\s@]+$/.test(profileEmail) || !(maxAge > 0 && maxAge <= 34_560_000)) {
-    return res.status(400).json({ error: 'Escolha um plano e uma data de validade futura de até 400 dias.' });
+  const [salt, expectedHash] = verifier.split(':');
+  const passwordHash = await deriveHash(password, Buffer.from(salt, 'hex'), 32);
+  const validPassword = timingSafeEqual(passwordHash, Buffer.from(expectedHash, 'hex'));
+  const step = matchTotp(secret, code);
+  if (!validPassword || email.trim().toLowerCase() !== expectedEmail || step === null ||
+      !await allowAttempt(supabase, 'owner-totp:' + fingerprint(secret) + ':' + step, 1, 120)) {
+    return res.status(401).json({ error: 'Confira o e-mail, a senha e o código do aplicativo.' });
   }
-  const access = { plan, email: profileEmail.trim().toLowerCase(), expiresAt };
-  const keepOwner = access.email === expectedEmail;
-  const cookies = [
-    accessCookie(req, planCookie, access, verifier, '/api'),
-    cookie(req, legacyPlanCookie, '', 0, '/api/restricted-login')
-  ];
-  if (!keepOwner) cookies.push(cookie(req, ownerCookie, '', 0, '/api/restricted-login'));
-  res.setHeader('Set-Cookie', cookies);
-  return res.status(200).json({ authorized: true, owner: keepOwner, access });
-};
-
-module.exports.readPlan = readPlan;
+  const session = randomBytes(32).toString('base64url');
+  if (hash) await securityRpc(supabase, 'owner_session', { p_hash: hash, p_action: 'delete' });
+  await securityRpc(supabase, 'owner_session', { p_hash: sessionHash(session), p_action: 'create' });
+  res.setHeader('Set-Cookie', cookie(req, ownerCookie, session, 3600, '/api/restricted-login'));
+  return res.status(200).json({ authorized: true, owner: true });
+}
