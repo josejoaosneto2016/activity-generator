@@ -572,8 +572,7 @@ $('signup-form').addEventListener('submit', (event) => {
   }
 });
 
-$('privacy-open').addEventListener('click', (event) => {
-  event.preventDefault();
+$('privacy-open').addEventListener('click', () => {
   $('profile-preferences-open').hidden = $('landing-screen').hidden;
   $('privacy-dialog').showModal();
 });

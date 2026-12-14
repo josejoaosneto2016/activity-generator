@@ -393,8 +393,10 @@
         <img src="./logo-activity-generator-transparent.png" alt="Activity Generator" width="112" height="59">
         <p>Crie. Aprenda. Compartilhe.</p>
       </div>
-      <a href="#privacy-dialog" id="privacy-open" aria-haspopup="dialog">Privacidade</a>
-      <a class="site-footer-contact" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Entre em contato com a gente <span class="landing-action-arrow" aria-hidden="true">↗</span></a>
+      <div class="site-footer-actions">
+        <button class="site-action" id="privacy-open" type="button" aria-haspopup="dialog" aria-controls="privacy-dialog">Privacidade <span class="landing-action-arrow" aria-hidden="true">→</span></button>
+        <a class="site-action" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Entre em contato com a gente <span class="landing-action-arrow" aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </footer>
   <dialog id="subscriber-dialog" class="restricted-dialog subscriber-dialog" aria-labelledby="subscriber-title" aria-describedby="subscriber-intro">
@@ -523,14 +525,30 @@
     <form method="dialog"><button class="secondary" type="submit">Cancelar</button></form>
   </dialog>
   <dialog class="restricted-dialog privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
-    <h2 id="privacy-title">Privacidade</h2>
-    <p>O Activity Generator usa seu e-mail e nome de usuário para verificar a assinatura pelo Supabase. O servidor registra quantas atividades você gera para aplicar o limite do seu plano.</p>
-    <p>O assunto e as opções da atividade são enviados ao OpenRouter para gerar as questões. Use temas genéricos e evite enviar informações pessoais de alunos.</p>
-    <p>Seu perfil local e o histórico ficam neste navegador. Você pode excluir atividades pelo histórico ou apagar o perfil e o histórico limpando os dados deste site no navegador.</p>
-    <p>Para solicitar acesso, correção ou exclusão dos dados da assinatura, <a href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">fale com a equipe pelo WhatsApp</a>.</p>
-    <form method="dialog">
-      <button class="secondary" id="profile-preferences-open" type="button">Editar perfil local</button>
-      <button class="secondary" type="submit">Fechar</button>
+    <div class="privacy-header">
+      <h2 id="privacy-title" tabindex="-1" autofocus>Privacidade</h2>
+    </div>
+    <div class="privacy-details">
+      <section>
+        <h3>Assinatura e uso</h3>
+        <p>O Activity Generator usa seu e-mail e nome de usuário para verificar a assinatura pelo Supabase. O servidor registra quantas atividades você gera para aplicar o limite do seu plano.</p>
+      </section>
+      <section>
+        <h3>Geração com IA</h3>
+        <p>O assunto e as opções da atividade são enviados ao OpenRouter para gerar as questões. Use temas genéricos e evite enviar informações pessoais de alunos.</p>
+      </section>
+      <section>
+        <h3>Perfil e histórico</h3>
+        <p>Seu perfil local e o histórico ficam neste navegador. Você pode excluir atividades pelo histórico ou apagar o perfil e o histórico limpando os dados deste site no navegador.</p>
+      </section>
+      <section>
+        <h3>Seus dados</h3>
+        <p>Para solicitar acesso, correção ou exclusão dos dados da assinatura, <a href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">fale com a equipe pelo WhatsApp</a>.</p>
+      </section>
+    </div>
+    <form class="privacy-actions" method="dialog">
+      <button class="site-action" id="profile-preferences-open" type="button">Editar perfil local</button>
+      <button class="site-action privacy-close" type="submit">Fechar</button>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
