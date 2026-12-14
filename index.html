@@ -30,8 +30,8 @@
             <strong class="theme-dark">Escuro</strong>
           </span>
         </button>
-        <button class="secondary subscriber-entry" id="subscriber-open" type="button" aria-haspopup="dialog">
-          <span>Você já é assinante?</span>
+        <button class="secondary subscriber-entry" id="subscriber-open" type="button" aria-haspopup="dialog" aria-controls="subscriber-dialog">
+          <span>Entrar como assinante</span>
           <span class="subscriber-entry-arrow" aria-hidden="true">→</span>
         </button>
         <button class="secondary subscriber-entry restricted-entry" id="restricted-open" type="button" aria-haspopup="dialog" aria-controls="restricted-dialog">Área Restrita</button>
@@ -40,7 +40,7 @@
     <section class="landing-hero">
       <div class="landing-hero-copy">
         <h1 id="landing-title" tabindex="-1">Do tema da aula à <span>atividade pronta.</span></h1>
-        <p>Crie exercícios com IA para sua turma ou para revisar em casa. Escolha o tema, o ano escolar e a dificuldade, depois revise as questões antes de imprimir.</p>
+        <p>Crie exercícios com IA para sua turma ou para estudar em casa. Escolha o assunto e o ano escolar. Depois, revise as questões e copie ou imprima a atividade.</p>
         <div class="landing-actions">
           <button class="primary landing-cta" id="landing-plans" type="button">Ver planos <span class="landing-action-arrow" aria-hidden="true">→</span></button>
           <a href="#landing-how-title">Como funciona? <span class="landing-action-arrow" aria-hidden="true">↓</span></a>
@@ -164,7 +164,7 @@
     <section class="plans-screen" id="plans-screen" aria-labelledby="plans-title">
       <div class="plans-content">
         <h2 id="plans-title" tabindex="-1">Escolha seu plano</h2>
-        <p class="plans-intro">Os dois planos permitem criar, editar e imprimir atividades. Compare o preço anual, o limite de geração e as opções de questões.</p>
+        <p class="plans-intro">Veja quanto custa cada plano e quantas atividades você pode criar por ano. Os dois permitem editar, copiar e imprimir as questões.</p>
         <div class="plans-grid">
           <article class="plan-card" aria-labelledby="plan-standard-title">
             <div class="plan-card-heading">
@@ -241,8 +241,8 @@
               <div>
                 <h4>Entre na sua conta</h4>
                 <ul class="plans-signup-details">
-                  <li><strong>Abra o login.</strong> Quando o acesso estiver liberado, clique em <strong>Você já é assinante?</strong> no topo da página.</li>
-                  <li><strong>Use os dados da assinatura.</strong> Preencha o <strong>nome de usuário</strong>, o <strong>e-mail de login</strong> e a <strong>senha</strong>. Depois, clique em <strong>Entrar</strong> para abrir o gerador.</li>
+                  <li><strong>Abra o login.</strong> Quando o acesso estiver liberado, toque em <strong>Entrar como assinante</strong> no topo da página.</li>
+                  <li><strong>Use os dados da assinatura.</strong> Informe seu nome de usuário e e-mail. Peça um código por e-mail ou entre com sua senha, se já tiver uma.</li>
                 </ul>
               </div>
             </li>
@@ -324,7 +324,7 @@
     <div class="section-head" id="criador">
       <div>
         <h2>Vamos criar sua atividade?</h2>
-        <p>Preencha os campos abaixo e clique em gerar.</p>
+        <p>Escolha o assunto e o nível da turma. Ao terminar, toque em <strong>Gerar atividade</strong>.</p>
         <div class="usage-summary">
           <p id="activity-usage" aria-live="polite"></p>
           <meter id="activity-usage-meter" min="0" max="600" value="0" aria-label="Uso do limite anual de atividades" hidden></meter>
@@ -360,7 +360,7 @@
             <label for="assunto">Assunto da atividade</label>
             <textarea id="assunto" name="assunto" maxlength="2000" required aria-describedby="topic-hint topic-privacy topic-count" placeholder="Ex.: Frações, interpretação de texto, localização do Brasil..."></textarea>
             <div class="topic-details">
-              <p id="topic-hint">Você pode incluir os tópicos que quer praticar. Ex.: comparar frações com o mesmo denominador.</p>
+              <p id="topic-hint">Diga o que a turma deve praticar. Ex.: comparar frações com o mesmo denominador.</p>
               <span id="topic-count">0 / 2.000</span>
             </div>
             <p class="topic-privacy" id="topic-privacy">O assunto é enviado ao serviço de IA. Evite nomes, notas e outros dados pessoais de alunos.</p>
@@ -404,11 +404,11 @@
       <div class="subscriber-header">
         <span class="subscriber-brand"><img src="./logo-activity-generator-transparent.png" alt="Activity Generator"></span>
         <h2 id="subscriber-title">Área do <span>assinante</span></h2>
-        <p id="subscriber-intro">Crie atividades para sua turma, revise as questões e imprima a folha do aluno com a opção de incluir o gabarito.</p>
+        <p id="subscriber-intro">Entre para acessar o gerador e o seu plano.</p>
       </div>
       <form id="subscriber-form" action="/api/subscribers" method="post">
         <button class="subscriber-close" type="submit" form="subscriber-cancel" aria-label="Fechar login">×</button>
-        <p class="subscriber-form-guide">Use o nome de usuário e o e-mail cadastrados na sua assinatura.</p>
+        <p class="subscriber-form-guide">Use os dados cadastrados na assinatura. Você pode receber um código por e-mail ou usar a senha da sua conta.</p>
         <div class="field">
           <label for="subscriber-username">Nome de usuário</label>
           <input id="subscriber-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required autofocus>
@@ -502,7 +502,8 @@
       </div>
       <div class="field">
         <label for="restricted-code">Código do aplicativo autenticador</label>
-        <input id="restricted-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <input id="restricted-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="restricted-code-help" required>
+        <small class="owner-field-help" id="restricted-code-help">Abra a entrada Activity Generator no seu autenticador e digite o código de seis dígitos que estiver aparecendo.</small>
       </div>
       </fieldset>
       <p id="restricted-error" role="alert" hidden></p>

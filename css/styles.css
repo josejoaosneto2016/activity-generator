@@ -377,15 +377,24 @@
   .theme-toggle .theme-label { display: none; }
 }
 @media (max-width: 560px) {
-  .landing-header { width: calc(100% - 24px); flex-wrap: wrap; border-radius: 19px; }
-  .landing-brand { flex: none; }
-  .landing-brand img { width: clamp(76px, 22vw, 104px); }
-  .landing-tagline { display: none; }
-  .landing-header-actions { max-width: 100%; margin-inline-start: auto; padding: 0; border: 0; background: transparent; }
-  .landing-header .subscriber-entry {
+  .landing-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: calc(100% - 24px);
+    gap: 8px;
     padding: 8px;
+    border-radius: 19px;
+  }
+  .landing-brand img { width: clamp(92px, 24vw, 120px); }
+  .landing-tagline { display: none; }
+  .landing-header-actions { display: contents; }
+  .landing-header .theme-toggle { justify-self: end; }
+  .landing-header .subscriber-entry {
+    align-self: stretch;
+    justify-content: space-between;
+    padding: 8px 10px;
     font-size: .875rem;
-    text-wrap: balance;
+    text-align: start;
   }
   .subscriber-entry-arrow { flex-basis: 22px; height: 22px; }
 }
@@ -1101,6 +1110,13 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
   background: var(--owner-surface);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--owner-focus) 19%, transparent);
 }
+.owner-field-help {
+  display: block;
+  margin-block-start: 7px;
+  color: var(--owner-muted);
+  font-size: .875rem;
+  line-height: 1.45;
+}
 .owner-dialog .password-toggle { color: var(--owner-muted); }
 .owner-dialog .password-toggle:is(:hover, :focus-visible) { background: var(--owner-surface); color: var(--owner-focus); }
 .owner-dialog-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
@@ -1717,6 +1733,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   .app #formulario > #gerar,
   .workspace-plus .app #formulario > .field:has(#activity-template),
   .workspace-plus .app #formulario > #generation-error { grid-column: 1 / -1; }
+}
+@media screen and (max-width: 560px) {
+  .landing-hero-copy > .landing-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .landing-hero-copy > .landing-contact > a { grid-column: 1 / -1; }
+  .landing-hero-copy > .landing-actions > :is(a, button) { text-align: start; }
+  .landing-hero-copy > p { line-height: 1.6; }
+
+  :is(.app, .subscriber-dialog, .owner-dialog, .signup-screen, #question-editor) .field :is(input, select, textarea) {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+  .app #ir-para-criador { width: 100%; }
+  .result :is(.question, .answer-key), .history-card { min-width: 0; overflow-wrap: anywhere; }
+  .result-top .actions { display: grid; width: 100%; }
+  .result-top .actions button, .app .question-edit { min-height: 44px; }
+  .site-footer-actions { width: 100%; }
+}
+@media screen and (max-width: 380px) {
+  .landing-hero-copy > .landing-actions { grid-template-columns: minmax(0, 1fr); }
+  .site-footer-actions .site-action { width: 100%; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .privacy-dialog[open] { animation: privacy-appear 180ms ease-out; }

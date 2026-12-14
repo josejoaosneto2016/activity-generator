@@ -463,7 +463,7 @@ subscriberForm.addEventListener('submit', async (event) => {
     if (request.signal.aborted || !subscriberDialog.open) return;
     if (response.ok && action === 'request-code' && result.codeRequested === true) {
       codeRequested = true;
-      subscriberCodeStatus.textContent = 'Se os dados corresponderem a uma assinatura ativa, você receberá um código por e-mail.';
+      subscriberCodeStatus.textContent = 'Se os dados corresponderem a uma assinatura ativa, o código chegará por e-mail. Se não aparecer, confira a pasta de spam.';
       updateSubscriberMethod();
       $('subscriber-code').focus();
       return;

@@ -8,11 +8,11 @@ Aplicação web que cria atividades escolares com questões geradas por IA. O si
 Navegador (HTML/CSS/JS) → /api/generate (Vercel) → OpenRouter → modelo de IA
 ```
 
-Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Você já é assinante?**, informe o nome de usuário e o e-mail e entre com um código ou com a senha da conta. O Supabase Auth autentica o assinante e o servidor confere o plano e a validade. Para abrir a Área Restrita, acrescente `?area=proprietario` ao endereço e informe e-mail, senha e o código de seis dígitos do aplicativo autenticador.
+Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar como assinante**, informe o nome de usuário e o e-mail e entre com um código ou com a senha da conta. O Supabase Auth autentica o assinante e o servidor confere o plano e a validade. Para abrir a Área Restrita, acrescente `?area=proprietario` ao endereço e informe e-mail, senha e o código de seis dígitos do aplicativo autenticador.
 
 ## Cadastrar assinantes
 
-Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. Em **Você já é assinante?**, a pessoa informa o nome de usuário e o e-mail e escolhe **Enviar código**. Quem já tem senha pode continuar usando-a.
+Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. Em **Entrar como assinante**, a pessoa informa o nome de usuário e o e-mail e escolhe **Enviar código**. Quem já tem senha pode continuar usando-a.
 
 Para enviar códigos a assinantes, configure o SMTP do projeto e, no modelo de autenticação **Magic Link** do Supabase, inclua `{{ .Token }}` no corpo do e-mail. Veja o [guia de login por código do Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp).
 
