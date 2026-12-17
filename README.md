@@ -8,7 +8,7 @@ Aplicação web que cria atividades escolares com questões geradas por IA. O si
 Navegador (HTML/CSS/JS) → /api/generate (Vercel) → OpenRouter → modelo de IA
 ```
 
-Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar como assinante**, informe o nome de usuário e o e-mail e entre com um código ou com a senha da conta. O Supabase Auth autentica o assinante e o servidor confere o plano e a validade. Para abrir a Área Restrita, acrescente `?area=proprietario` ao endereço e informe e-mail, senha e o código de seis dígitos do aplicativo autenticador.
+Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar como assinante**, informe o nome de usuário e o e-mail e entre com um código ou com a senha da conta. O Supabase Auth autentica o assinante e o servidor confere o plano e a validade. Para abrir a Área Restrita, acrescente `?area=proprietario` ao endereço e informe e-mail, senha e o código enviado por e-mail.
 
 ## Cadastrar assinantes
 
@@ -44,13 +44,7 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 1. Um adulto cria um repositório no GitHub e envia este projeto para ele.
 2. Na Vercel, escolha **Add New → Project**, conecte o repositório e importe o projeto. Não é preciso escolher um framework.
 3. Configure as variáveis de ambiente indicadas em `.env.example` e aplique os arquivos SQL mencionados na seção de assinantes antes de publicar.
-4. Gere uma chave para o aplicativo autenticador em um terminal privado:
-
-   ```sh
-   node -e "console.log(Array.from(require('node:crypto').randomBytes(32), byte => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[byte & 31]).join(''))"
-   ```
-
-   Adicione a chave à variável secreta `RESTRICTED_TOTP_SECRET` na Vercel. No aplicativo autenticador, cadastre a mesma chave manualmente como TOTP de seis dígitos, SHA-1 e intervalo de 30 segundos. Mantenha uma cópia segura para recuperação. A Área Restrita fica indisponível até a chave ser configurada.
+4. Confirme o endereço de RESTRICTED_EMAIL no Supabase Auth e configure o modelo Magic Link com {{ .Token }} conforme a seção de assinantes. O envio exige a senha administrativa e não cria usuários.
 5. Publique e confira o login do assinante, a geração de uma atividade e a entrada e saída da Área Restrita.
 
 ## Configuração da IA

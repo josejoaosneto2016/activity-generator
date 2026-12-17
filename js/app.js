@@ -224,7 +224,7 @@ function openRestrictedDialog() {
   $('subscriber-management').hidden = true;
   setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
   $('restricted-title').textContent = 'Entrar na Área Restrita';
-  $('restricted-description').textContent = 'Informe seu e-mail, sua senha e o código do aplicativo autenticador.';
+  showOwnerCode(false);
   $('restricted-error').hidden = true;
   if (!restrictedDialog.open) restrictedDialog.showModal();
   $('restricted-email').focus();
@@ -326,9 +326,32 @@ async function manageSubscriberCards(action, data = {}) {
   }
 }
 
-restrictedForm.addEventListener('submit', async (event) => {
+function showOwnerCode(sent) {
+  $('restricted-code').disabled = !sent;
+  $('restricted-code').value = '';
+  $('owner-code-field').hidden = !sent;
+  $('owner-resend').hidden = !sent;
+  $('restricted-submit').textContent = sent ? 'Entrar' : 'Enviar código';
+  $('restricted-description').textContent = sent
+    ? 'Enviamos um código para seu e-mail. Digite o código mais recente.'
+    : 'Informe seu e-mail e sua senha para receber um código por e-mail.';
+  if (sent) $('restricted-code').focus();
+}
+
+$('owner-resend').addEventListener('click', () => {
+  if ($('restricted-email').reportValidity() && $('restricted-password').reportValidity()) {
+    void submitOwnerLogin(true);
+  }
+});
+
+restrictedForm.addEventListener('submit', (event) => {
   event.preventDefault();
+  void submitOwnerLogin($('restricted-code').disabled);
+});
+
+async function submitOwnerLogin(sending) {
   const submit = $('restricted-submit');
+  if (submit.disabled) return;
   const error = $('restricted-error');
   error.hidden = true;
   if (location.protocol === 'file:') {
@@ -340,6 +363,9 @@ restrictedForm.addEventListener('submit', async (event) => {
   const request = new AbortController();
   restrictedRequest = request;
   const body = Object.fromEntries(new FormData(restrictedForm));
+  if (sending) delete body.code;
+  body.action = sending ? 'request-code' : 'verify-code';
+  $('owner-resend').disabled = true;
   submit.disabled = true;
   try {
     const response = await fetch(restrictedForm.action, {
@@ -350,6 +376,10 @@ restrictedForm.addEventListener('submit', async (event) => {
     });
     const result = await response.json();
     if (request.signal.aborted || !restrictedDialog.open) return;
+    if (response.ok && result.codeRequested === true) {
+      showOwnerCode(true);
+      return;
+    }
     if (!response.ok || result.authorized !== true || result.owner !== true) {
       throw new Error(result.error || 'Não foi possível verificar o acesso.');
     }
@@ -363,9 +393,10 @@ restrictedForm.addEventListener('submit', async (event) => {
       : failure.message;
     error.hidden = false;
   } finally {
+    $('owner-resend').disabled = false;
     submit.disabled = false;
   }
-});
+}
 
 function openWorkspace(profile, plan) {
   showProfile(profile);
