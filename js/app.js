@@ -1345,7 +1345,15 @@ async function generateActivity(event) {
     recentActivities.splice(historyLimit);
     saveRecentActivities();
     renderHistory();
-    $('saida').querySelector('.result-top h3').focus();
+    const result = $('saida');
+    if (matchMedia('screen and (prefers-reduced-motion: no-preference)').matches) {
+      result.animate(
+        [{ opacity: 0.25, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 450, easing: 'ease-out' }
+      );
+    }
+    result.querySelector('.result-top h3').focus({ preventScroll: true });
+    result.closest('.result').scrollIntoView({ block: 'start' });
     const notice = { bank: 'Atividade montada com o banco de questões.', ibge: 'Atividade criada com dados do IBGE.' };
     showToast((notice[payload.source] || 'Atividade criada!') + ' Confira as questões antes de usar.');
   } catch (error) {
