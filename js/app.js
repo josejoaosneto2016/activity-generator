@@ -734,6 +734,8 @@ function openWorkspace(profile, plan) {
   showProfile(profile);
   activePlan = plan;
   applyWorkspaceTheme(activePlan);
+  document.querySelectorAll('[data-template]').forEach(item => item.setAttribute('aria-pressed', 'false'));
+  updateCreator();
   $('account-plan').textContent = plan === 'plus' ? 'Plano Activity Generator+' : 'Plano Activity Generator';
   void refreshActivityUsage(profile);
   $('landing-screen').hidden = true;
@@ -889,10 +891,10 @@ function restoreEntry() {
 restoreEntry();
 
 function updateActivityUsage({ used, limit }) {
-  $('activity-usage').textContent = `${used} atividades usadas neste ano. Limite: ${limit}. Disponíveis: ${Math.max(0, limit - used)}.`;
+  $('activity-usage').textContent = Math.max(0, limit - used) + ' de ' + limit + ' disponíveis';
   const meter = $('activity-usage-meter');
   meter.max = limit || 1;
-  meter.value = Math.min(used, limit);
+  meter.value = Math.max(0, limit - used);
   meter.hidden = limit === 0;
 }
 
@@ -1190,23 +1192,56 @@ async function generateActivity(event) {
 
 $('formulario').addEventListener('submit', generateActivity);
 $('history-search').addEventListener('input', filterHistory);
-$('activity-template').addEventListener('change', (event) => {
-  const templates = {
-    review: { quantity: 5, type: 'mistas', answerKey: 'sim' },
-    practice: { quantity: 10, type: 'abertas', answerKey: 'sim' },
-    assessment: { quantity: 15, type: 'mistas', answerKey: 'nao' }
+function updateCreator() {
+  const qty = $(activePlan === 'plus' ? 'quantidade-plus' : 'quantidade').value;
+  const type = $('tipo').selectedOptions[0]?.textContent;
+  $('creator-summary').textContent = [$('materia').value, $('ano').value, $('idioma').selectedOptions[0]?.textContent,
+    'Nível ' + $('nivel').value, qty ? qty + (qty === '1' ? ' questão' : ' questões') : 'Escolha a quantidade',
+    type, $('gabarito').value === 'sim' ? 'Com gabarito' : 'Sem gabarito'].join(' · ');
+  const topics = {
+    Português: ['Antônimos', 'Plural', 'Interpretação de texto'],
+    Matemática: ['Frações', 'Quatro operações', 'Tabuada do 7'],
+    Ciências: ['Vertebrados', 'Ciclo da água', 'Tabela periódica'],
+    Geografia: ['Capitais do Brasil', 'Regiões do Brasil'],
+    História: ['Brasil colonial', 'Independência do Brasil'],
+    Inglês: ['Animais', 'Dias da semana']
   };
-  const template = templates[event.target.value];
-  if (!template) return;
-  $(activePlan === 'plus' ? 'quantidade-plus' : 'quantidade').value = template.quantity;
-  $('tipo').value = template.type;
-  $('gabarito').value = template.answerKey;
+  const ideas = $('topic-ideas');
+  const subject = $('materia').value;
+  if (ideas.dataset.subject === subject) return;
+  ideas.dataset.subject = subject;
+  ideas.replaceChildren();
+  for (const topic of topics[subject] || []) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = topic;
+    button.addEventListener('click', () => {
+      if ($('assunto').value.trim() && !confirm('Substituir o assunto atual por “' + topic + '”?')) return;
+      $('assunto').value = topic;
+      updateTopicCount();
+      $('assunto').focus();
+    });
+    ideas.append(button);
+  }
+}
+const starters = document.querySelectorAll('[data-template]');
+starters.forEach(button => button.addEventListener('click', () => {
+  const [quantity, type, key] = {
+    review: [5,'mistas','sim'], practice: [10,'abertas','sim'], assessment: [15,'mistas','nao']
+  }[button.dataset.template];
+  $(activePlan === 'plus' ? 'quantidade-plus' : 'quantidade').value = quantity;
+  $('tipo').value = type;
+  $('gabarito').value = key;
+  starters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  updateCreator();
+}));
+$('formulario').addEventListener('input', event => {
+  if (['quantidade','quantidade-plus','tipo','gabarito'].includes(event.target.id)) {
+    starters.forEach(item => item.setAttribute('aria-pressed','false'));
+  }
+  if (event.target.id !== 'assunto') updateCreator();
 });
 $('assunto').addEventListener('input', updateTopicCount);
-$('ir-para-criador').addEventListener('click', () => {
-  $('materia').focus();
-  $('criador').scrollIntoView({ behavior: 'smooth' });
-});
 $('limpar').addEventListener('click', () => {
   if (!recentActivities.length || !window.confirm('Excluir todas as atividades do histórico neste navegador?')) return;
   recentActivities.length = 0;

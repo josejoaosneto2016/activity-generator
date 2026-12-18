@@ -316,62 +316,33 @@
       </div>
     </header>
 
-    <section class="hero">
+    <section class="hero creator-banner">
       <div>
-        <div class="eyebrow">Aprender pode ser divertido</div>
-        <h1>Suas ideias viram <span>atividades!</span></h1>
-        <p>Crie atividades escolares personalizadas para diferentes idades e matérias. Gere questões, copie para o Word ou imprima.</p>
-        <button class="primary" id="ir-para-criador" type="button">＋ Criar atividade</button>
+        <div class="eyebrow">✦ &nbsp; Oficina de atividades</div>
+        <h1>O que vamos <span>praticar?</span></h1>
+        <p>Escolha um modelo ou monte a atividade do seu jeito. Depois de gerar, revise as questões, edite e imprima a folha do aluno.</p>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="activity-sample">
-          <div class="activity-sample-subject">Matemática · 5º ano</div>
-          <div class="activity-sample-title">Frações no dia a dia</div>
-          <p>Uma pizza tem 8 fatias. Que fração corresponde a 3 fatias?</p>
-          <div class="activity-sample-model"></div>
-          <ul>
-            <li>3/8</li>
-            <li>5/8</li>
-            <li>8/3</li>
-          </ul>
+      <div class="usage-summary">
+          <strong>Sua cota anual</strong><p id="activity-usage" aria-live="polite"></p>
+          <meter id="activity-usage-meter" min="0" max="600" value="0" aria-label="Atividades disponíveis no ano" hidden></meter>
         </div>
-      </div>
     </section>
-
-    <div class="section-head" id="criador">
-      <div>
-        <h2>Vamos criar sua atividade?</h2>
-        <p>Escolha o assunto e o nível da turma. Ao terminar, toque em <strong>Gerar atividade</strong>.</p>
-        <div class="usage-summary">
-          <p id="activity-usage" aria-live="polite"></p>
-          <meter id="activity-usage-meter" min="0" max="600" value="0" aria-label="Uso do limite anual de atividades" hidden></meter>
-        </div>
-      </div>
-    </div>
-    <main class="workspace">
+    <main class="workspace" id="criador">
       <section class="panel customize-panel" aria-labelledby="personalize-titulo">
-        <h3 id="personalize-titulo">Personalize</h3><p class="sub">Conte como deve ser sua atividade.</p>
+        <h2 id="personalize-titulo">Monte sua atividade</h2>
         <form id="formulario">
-          <div class="field">
-            <label for="activity-template">Modelo de partida</label>
-            <select id="activity-template">
-              <option value="">Sem modelo</option>
-              <option value="review">Revisão rápida</option>
-              <option value="practice">Lista de exercícios</option>
-              <option value="assessment">Avaliação</option>
-            </select>
+          <div class="creator-step"><span>1</span><div><h3>Escolha um ponto de partida</h3><p>Os modelos são opcionais. Você pode mudar todas as opções abaixo.</p></div></div>
+          <div class="starter-grid" role="group" aria-label="Modelos de atividade">
+            <button type="button" data-template="review" aria-pressed="false"><span aria-hidden="true">↻</span><strong>Revisão rápida</strong><small>5 questões variadas · Com gabarito</small></button>
+            <button type="button" data-template="practice" aria-pressed="false"><span aria-hidden="true">✎</span><strong>Lista de exercícios</strong><small>10 questões abertas · Com gabarito</small></button>
+            <button type="button" data-template="assessment" aria-pressed="false"><span aria-hidden="true">✓</span><strong>Avaliação</strong><small>15 questões variadas · Sem gabarito</small></button>
           </div>
+          <div class="creator-step"><span>2</span><div><h3>Defina a turma e o assunto</h3><p>O ano escolar e a dificuldade orientam a linguagem e o nível das perguntas.</p></div></div>
           <div class="field"><label for="materia">Matéria</label><select id="materia" name="materia"><option>Português</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Artes</option><option>Educação Física</option><option>Conhecimentos gerais</option><option>Outra matéria</option></select></div>
           <div class="field"><label for="idioma">Idioma da atividade</label><select id="idioma" name="idioma"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>
           <div class="two">
             <div class="field"><label for="ano">Ano escolar</label><select id="ano" name="ano"><option>Educação Infantil</option><option>1º Ano</option><option>2º Ano</option><option>3º Ano</option><option>4º Ano</option><option selected>5º Ano</option><option>6º Ano</option><option>7º Ano</option><option>8º Ano</option><option>9º Ano</option><option>Ensino Médio</option><option>Adultos</option></select></div>
             <div class="field"><label for="nivel">Dificuldade</label><select id="nivel" name="nivel"><option>Fácil</option><option selected>Médio</option><option>Difícil</option></select></div>
-          </div>
-          <div class="field">
-            <label id="quantidade-label" for="quantidade">Quantidade de questões</label>
-            <select id="quantidade" name="quantidade"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
-            <input id="quantidade-plus" name="quantidade" type="number" inputmode="numeric" min="1" max="20" step="1" value="10" aria-describedby="quantidade-hint" required hidden disabled>
-            <small id="quantidade-hint" hidden>Digite um número inteiro de 1 a 20.</small>
           </div>
           <div class="field topic-field">
             <label for="assunto">Assunto da atividade</label>
@@ -380,6 +351,7 @@
               <p id="topic-hint">Diga o que a turma deve praticar. Ex.: comparar frações com o mesmo denominador.</p>
               <span id="topic-count">0 / 2.000</span>
             </div>
+            <div id="topic-ideas" aria-label="Sugestões de assunto"></div>
             <p class="topic-privacy" id="topic-privacy">O OpenRouter recebe o tema e as opções da atividade. Não inclua nomes, notas nem outros dados pessoais.</p>
             <label class="backup-option"><input type="checkbox" id="allow-vireonix" aria-describedby="backup-notice" autocomplete="off"> Usar a Vireonix automaticamente se o OpenRouter atingir o limite ou falhar</label>
             <p class="topic-privacy" id="backup-notice">A escolha vale para as próximas atividades desta conta neste navegador. Desmarque para desativar. A Vireonix pode armazenar pedidos, respostas e registros da interação e usá-los para treinar modelos. Não envie dados pessoais. Consulte as <a href="https://vireonix.ai/terms" target="_blank" rel="noopener noreferrer">regras de uso</a>.</p>
@@ -395,12 +367,19 @@
               </ul>
             </details>
           </div>
+          <div class="creator-step"><span>3</span><div><h3>Escolha o formato</h3><p>Combine perguntas abertas e de múltipla escolha ou use apenas um tipo.</p></div></div>
+          <div class="field">
+            <label id="quantidade-label" for="quantidade">Quantidade de questões</label>
+            <select id="quantidade" name="quantidade"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+            <input id="quantidade-plus" name="quantidade" type="number" inputmode="numeric" min="1" max="20" step="1" value="10" aria-describedby="quantidade-hint" required hidden disabled>
+            <small id="quantidade-hint" hidden>Digite um número inteiro de 1 a 20.</small>
+          </div>
           <div class="field"><label for="tipo">Tipo de questões</label><select id="tipo" name="tipo"><option value="mistas">Variadas (marcar e responder)</option><option value="marcar">Somente múltipla escolha</option><option value="abertas">Somente para responder</option></select></div>
           <div class="field"><label for="gabarito">Gabarito</label><select id="gabarito" name="gabarito"><option value="sim">Incluir gabarito ao final</option><option value="nao">Não incluir gabarito</option></select></div>
+          <div class="creator-preview"><strong>Resumo da atividade</strong><p id="creator-summary" aria-live="polite"></p><small>Uma atividade concluída usa 1 unidade da cota. Editar e imprimir não consomem unidades extras.</small></div>
           <p id="generation-error" class="generation-error" role="alert" hidden></p>
           <button class="primary full" id="gerar" type="submit">✨ Gerar atividade</button>
         </form>
-        <div class="note">🔒 A chave da IA fica protegida no servidor e não é enviada para o navegador.</div>
       </section>
 
       <section class="panel result" aria-live="polite" aria-label="Resultado da atividade" hidden>
