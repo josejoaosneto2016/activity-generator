@@ -25,6 +25,47 @@ window.addEventListener('scroll', pinHeader, { passive: true });
 window.addEventListener('resize', measureHeader);
 measureHeader();
 
+// Track the section entering the reading area below the fixed header.
+for (const header of pageHeaders) {
+  const nav = header.querySelector('.header-nav');
+  const items = Array.from(nav.querySelectorAll('a[href^="#"]'), link => ({
+    link,
+    section: $(link.hash.slice(1)).closest('section')
+  }));
+  let current;
+  let frame;
+
+  function updateNavigation() {
+    frame = null;
+    if (!nav.offsetWidth) return;
+    const bottom = header.getBoundingClientRect().bottom;
+    const line = bottom + Math.min(180, (innerHeight - bottom) * 0.3);
+    const atEnd = scrollY + innerHeight >= root.scrollHeight - 2;
+    const active = atEnd ? items.at(-1) :
+      items.findLast(item => item.section.getBoundingClientRect().top <= line) || items[0];
+    const { link } = active;
+    if (current !== link) {
+      current?.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'location');
+      current = link;
+    }
+    nav.style.setProperty('--marker-x', link.offsetLeft + 'px');
+    nav.style.setProperty('--marker-width', link.offsetWidth + 'px');
+  }
+
+  function scheduleNavigation() {
+    if (!frame) frame = requestAnimationFrame(updateNavigation);
+  }
+  const observer = new ResizeObserver(scheduleNavigation);
+  observer.observe(header);
+  for (const { section, link } of items) {
+    observer.observe(section);
+    observer.observe(link);
+  }
+  window.addEventListener('scroll', scheduleNavigation, { passive: true });
+  window.addEventListener('resize', scheduleNavigation);
+}
+
 const landingTheme = $('landing-theme-toggle');
 const landingThemeKey = 'activity-generator-landing-theme';
 

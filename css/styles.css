@@ -2299,3 +2299,32 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   }
   .header-pinned :is(.landing-brand, .app .brand) img { transition: width .3s ease; }
 }
+
+@media screen {
+  .header-nav { position: relative; isolation: isolate; }
+  .header-nav::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto auto 0 0;
+    height: calc(100% - 6px);
+    width: var(--marker-width, 0px);
+    transform: translateX(var(--marker-x, 0px));
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ffedbc, var(--nav-highlight));
+    box-shadow: inset 0 -2px 0 #b36b1938, 0 3px 12px #150e4233;
+    pointer-events: none;
+  }
+  .header-pinned .header-nav::before { height: calc(100% - 3px); }
+  .header-nav a[aria-current="location"] { color: #292052; background: transparent; }
+  .header-nav a[aria-current="location"] svg { stroke: currentColor; }
+  @media (forced-colors: active) {
+    .header-nav a[aria-current="location"] { text-decoration: underline; }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .header-nav::before {
+    transition: transform .32s cubic-bezier(.22,.8,.3,1), width .32s ease;
+  }
+  .header-nav svg { transition: transform .25s ease, stroke .2s ease; }
+}
