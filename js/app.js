@@ -980,6 +980,16 @@ $('signup-form').addEventListener('submit', (event) => {
   }
 });
 
+$('footer-year').textContent = new Date().getFullYear();
+if ('IntersectionObserver' in window) {
+  const flightObserver = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('in-view');
+    observer.disconnect();
+  }, { threshold: 0.5 });
+  flightObserver.observe(document.querySelector('.footer-flight'));
+}
+
 $('privacy-open').addEventListener('click', () => {
   $('profile-preferences-open').hidden = $('landing-screen').hidden;
   $('privacy-dialog').showModal();
