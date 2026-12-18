@@ -52,7 +52,7 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 
 - `OPENROUTER_API_KEY`: segredo criado na conta OpenRouter do seu pai.
 - Configure um teto de gasto para essa chave na conta do OpenRouter para limitar o custo do projeto.
-- `OPENROUTER_MODEL`: identificador do modelo no OpenRouter. O padrão é `openai/gpt-6-luna`; pode ser trocado pela variável de ambiente.
+- `OPENROUTER_MODEL`: use `openrouter/free` para seleção automática ou um modelo com sufixo `:free`. Outros valores usam o roteador gratuito. A disponibilidade e os limites de requisições dependem do OpenRouter.
 - A função valida os campos, limita o assunto a 2.000 caracteres, pede uma resposta estruturada e confere o formato antes de devolver as questões.
 - A solicitação não pede nome, endereço ou outros dados pessoais. Mesmo assim, não digite informações pessoais no assunto.
 - No formulário, escolha português, inglês ou espanhol para definir o idioma dos enunciados, alternativas e respostas gerados.

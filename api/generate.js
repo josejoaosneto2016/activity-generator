@@ -188,7 +188,8 @@ module.exports = async (req, res) => {
         'X-Title': 'Activity Generator'
       },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || 'openai/gpt-6-luna',
+        model: process.env.OPENROUTER_MODEL?.trim().endsWith(':free')
+          ? process.env.OPENROUTER_MODEL.trim() : 'openrouter/free',
         messages: [
           { role: 'system', content: instruction },
           { role: 'user', content: input }
@@ -201,8 +202,8 @@ module.exports = async (req, res) => {
     if (!openRouterResponse.ok) {
       await release();
       console.error('OpenRouter API error:', openRouterResponse.status);
-      if (openRouterResponse.status === 429) return sendJson(res, 429, { error: 'Muitas atividades foram pedidas agora. Espere um pouco e tente de novo.' });
-      if (openRouterResponse.status === 402) return sendJson(res, 503, { error: 'O saldo do OpenRouter pode ter acabado. Peça a um adulto para conferir a conta.' });
+      if (openRouterResponse.status === 429) return sendJson(res, 429, { error: 'O OpenRouter está limitando os pedidos gratuitos. Tente novamente mais tarde.' });
+      if (openRouterResponse.status === 402) return sendJson(res, 503, { error: 'O OpenRouter não liberou a geração gratuita para esta conta. Avise o administrador.' });
       if (openRouterResponse.status === 401 || openRouterResponse.status === 403) return sendJson(res, 503, { error: 'A chave do OpenRouter não foi aceita. Peça a um adulto para conferir a configuração.' });
       return sendJson(res, 502, { error: 'A IA não conseguiu gerar a atividade agora. Tente novamente.' });
     }
