@@ -2483,3 +2483,25 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   #restricted-form input { transition: border-color .2s, background-color .2s, box-shadow .2s; }
   #restricted-error:not([hidden]) { animation: access-arrive .22s ease-out; }
 }
+
+:is(#subscriber-submit, #restricted-submit, .plan-whatsapp).show-spinner::before {
+  content: "";
+  position: static;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: .45em;
+  vertical-align: -.12em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  background: none;
+  opacity: 1;
+  clip-path: none;
+}
+.plan-whatsapp.show-spinner .plan-whatsapp-chat { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .show-spinner::before { animation: access-spinner .75s linear infinite; }
+  @keyframes access-spinner { to { transform: rotate(360deg); } }
+}

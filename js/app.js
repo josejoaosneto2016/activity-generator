@@ -786,6 +786,25 @@ restrictedForm.addEventListener('submit', (event) => {
   void submitOwnerLogin();
 });
 
+function showDelayedSpinner(control) {
+  const timer = setTimeout(() => control.classList.add('show-spinner'), 3000);
+  return () => {
+    clearTimeout(timer);
+    control.classList.remove('show-spinner');
+  };
+}
+
+for (const link of document.querySelectorAll('.plan-whatsapp')) {
+  let stopSpinner;
+  let resetTimer;
+  link.addEventListener('click', () => {
+    stopSpinner?.();
+    clearTimeout(resetTimer);
+    stopSpinner = showDelayedSpinner(link);
+    resetTimer = setTimeout(stopSpinner, 6000);
+  });
+}
+
 async function submitOwnerLogin() {
   const submit = $('restricted-submit');
   if (submit.disabled) return;
@@ -800,6 +819,7 @@ async function submitOwnerLogin() {
   const request = new AbortController();
   restrictedRequest = request;
   const body = Object.fromEntries(new FormData(restrictedForm));
+  const stopSpinner = showDelayedSpinner(submit);
   submit.textContent = 'Verificando…';
   submit.disabled = true;
   try {
@@ -824,6 +844,7 @@ async function submitOwnerLogin() {
       : failure.message;
     error.hidden = false;
   } finally {
+    stopSpinner();
     submit.textContent = 'Entrar no painel';
     submit.disabled = false;
   }
@@ -945,6 +966,7 @@ subscriberForm.addEventListener('submit', async (event) => {
   subscriberError.hidden = true;
   const { loginMethod, ...credentials } = Object.fromEntries(new FormData(subscriberForm));
   const action = loginMethod === 'code' ? (codeRequested ? 'verify-code' : 'request-code') : 'password';
+  const stopSpinner = showDelayedSpinner(submit);
   submit.textContent = action === 'request-code' ? 'Enviando…' : 'Entrando…';
   try {
     const response = await fetch(subscriberForm.action, {
@@ -981,6 +1003,7 @@ subscriberForm.addEventListener('submit', async (event) => {
       subscriberError.hidden = false;
     }
   } finally {
+    stopSpinner();
     submit.disabled = false;
     updateSubscriberMethod();
   }
