@@ -401,7 +401,6 @@
   border-top: .08em solid #f4b953; border-radius: 55%; transform: rotate(-1.4deg);
 }
 .landing .landing-hero-copy > p { margin-block: 28px 20px; max-width: 48ch; }
-.demo-jump { display: inline-block; margin-top: 18px; color: var(--landing-accent); font-weight: 700; text-underline-offset: 4px; font-size: .9rem; }
 .landing .landing-hero-features { max-width: none; margin-top: 25px; gap: 20px; }
 .landing .landing-hero-features li { padding: 0; border: none; background: transparent; }
 .landing .landing-hero-features li:last-child .landing-feature-icon { color: #145b4d; background: #bcf0dd; }
