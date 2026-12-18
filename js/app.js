@@ -48,8 +48,36 @@ function loadProfile() {
   }
   return profile;
 }
+const backupOption = $('allow-vireonix');
+function backupKey() {
+  return activeProfile?.storageKey ? 'activity:vireonix:v1:' + activeProfile.storageKey : null;
+}
+
+function restoreBackupOption() {
+  const key = backupKey();
+  backupOption.checked = false;
+  if (!key) return;
+  try { backupOption.checked = localStorage.getItem(key) === 'yes'; }
+  catch { /* Sem armazenamento, a escolha fica restrita à sessão. */ }
+}
+
+backupOption.addEventListener('change', () => {
+  const key = backupKey();
+  if (!key) return;
+  try {
+    if (backupOption.checked) localStorage.setItem(key, 'yes');
+    else localStorage.removeItem(key);
+  } catch {
+    showToast('O navegador não salvou a preferência. A alteração vale apenas nesta sessão.');
+  }
+});
+window.addEventListener('storage', event => {
+  if (event.key === null || event.key === backupKey()) restoreBackupOption();
+});
+
 function showProfile(profile) {
   activeProfile = profile;
+  restoreBackupOption();
   activePlan = null;
   applyWorkspaceTheme(null);
   $('activity-app').hidden = true;
@@ -856,8 +884,7 @@ async function generateActivity(event) {
 
   button.disabled = true;
   button.textContent = '⏳ Criando questões…';
-  const allowVireonix = $('allow-vireonix').checked;
-  $('allow-vireonix').checked = false;
+  const allowVireonix = backupOption.checked;
   const profile = activeProfile;
   try {
     const response = await fetch('/api/generate', {

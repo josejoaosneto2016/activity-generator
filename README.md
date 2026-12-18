@@ -50,7 +50,7 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 
 ## Configuração da IA
 
-O servidor tenta o OpenRouter e, se houver erro, demora excessiva ou questões inválidas, tenta a [Vireonix](https://vireonix.ai/docs) com o modelo `auto` apenas se `allowVireonix` for verdadeiro. A opção vem desmarcada e a autorização vale apenas para o pedido atual. O serviço gratuito tem limites por IP e dispensa cartão e chave. A Vireonix pode reter pedidos, respostas e registros da interação para treinamento. Não envie dados pessoais. Consulte os [termos](https://vireonix.ai/terms) e a [política de privacidade](https://vireonix.ai/privacy).
+O servidor tenta o OpenRouter e, se houver erro, demora excessiva ou questões inválidas, tenta a [Vireonix](https://vireonix.ai/docs) com o modelo `auto` apenas se `allowVireonix` for verdadeiro. A opção começa desmarcada. O navegador lembra a escolha por assinante entre atividades e acessos. Desmarcar a opção desativa o envio automático para os próximos pedidos. O serviço gratuito tem limites por IP e dispensa cartão e chave. A Vireonix pode reter pedidos, respostas e registros da interação para treinamento. Não envie dados pessoais. Consulte os [termos](https://vireonix.ai/terms) e a [política de privacidade](https://vireonix.ai/privacy).
 
 Para estados e regiões, o servidor consulta a lista pública de UFs do IBGE sem enviar o assunto nem os dados do assinante. O banco próprio em `lib/question-bank.js` inclui uma cópia local e modelos em português. Consulte **Temas disponíveis mesmo sem IA** no formulário. Cada atividade entregue conta uma vez no plano. Uma tentativa sem resultado libera a reserva.
 
