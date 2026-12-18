@@ -343,7 +343,9 @@ function openOwnerArea() {
   void manageSubscriberCards('list-subscribers');
 }
 
+const loginDescription = $('restricted-description').textContent;
 function openRestrictedDialog() {
+  $('restricted-description').textContent = loginDescription;
   restrictedForm.reset();
   restrictedForm.hidden = false;
   $('subscriber-management').hidden = true;
@@ -364,6 +366,8 @@ restrictedDialog.addEventListener('close', () => {
   subscriberManagement.reset();
   $('paid-registration-status').textContent = '';
   $('subscriber-cards-list').replaceChildren();
+  ownerSearch.value = '';
+  $('owner-results').textContent = '';
   setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
 });
 
@@ -568,6 +572,29 @@ $('subscription-form').addEventListener('submit', async event => {
   }
 });
 
+const ownerSearch = $('owner-search');
+for (const button of subscriberManagement.querySelectorAll('[data-jump]')) {
+  button.addEventListener('click', () => {
+    const target = $(button.dataset.jump);
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center' });
+  });
+}
+ownerSearch.addEventListener('keydown', event => {
+  if (event.key === 'Enter') event.preventDefault();
+});
+function filterSubscribers() {
+  const query = ownerSearch.value.trim().toLowerCase();
+  const cards = $('subscriber-cards-list').children;
+  let count = 0;
+  for (const card of cards) {
+    card.hidden = !card.dataset.search.includes(query);
+    if (!card.hidden) count++;
+  }
+  $('owner-results').textContent = cards.length ? (count ? count + ' de ' + cards.length + ' em exibição' : 'Nenhum resultado. Tente outro nome ou e-mail.') : '';
+}
+ownerSearch.addEventListener('input', filterSubscribers);
+
 function renderSubscriberCards(subscribers, updated) {
   const list = $('subscriber-cards-list');
   const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -576,6 +603,7 @@ function renderSubscriberCards(subscribers, updated) {
   for (const subscriber of subscribers) {
     const card = document.createElement('article');
     card.className = 'subscriber-list-card';
+    card.dataset.search = (subscriber.username + ' ' + (subscriber.email || '')).toLowerCase();
     const details = document.createElement('div');
     for (const [label, value] of [['Usuário', subscriber.username], ['E-mail', subscriber.email || 'Não informado']]) {
       const field = document.createElement('p');
@@ -636,6 +664,7 @@ function renderSubscriberCards(subscribers, updated) {
     list.append(card);
     if (updated?.userId === subscriber.user_id) (updated.subscription || expired ? edit : limit).focus();
   }
+  filterSubscribers();
 }
 
 async function manageSubscriberCards(action, data = {}, updated) {
@@ -662,6 +691,7 @@ async function manageSubscriberCards(action, data = {}, updated) {
       if (request.signal.aborted) return;
       if (action === 'register-subscriber') {
         subscriberManagement.reset();
+        ownerSearch.value = '';
         message = 'Assinante cadastrado. Defina a senha no cartão do assinante abaixo.';
       } else {
         message = 'Assinatura excluída. O acesso ao plano foi encerrado.';

@@ -1103,20 +1103,58 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
   --owner-border: #d8dfef;
   --owner-field: #f7f8fc;
   --owner-focus: #4544a4;
-  --owner-action: #ffda7c;
-  --owner-action-hover: #f5c961;
+  --owner-action: #473ec4;
+  --owner-action-hover: #352da2;
   width: min(100% - 28px, 500px);
   border-color: var(--owner-border);
   background: var(--owner-surface);
   color: var(--owner-ink);
 }
+.owner-brand {
+  display: inline-block;
+  color: #e3dfff;
+  font-size: .78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+#restricted-dialog .owner-dialog-icon {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 12px 0 0;
+}
+#restricted-title { margin: 16px 0 6px; letter-spacing: -.035em; }
+#restricted-description { margin: 0; line-height: 1.55; max-width: 58ch; }
+#restricted-form h3 { margin: 0; }
+.owner-guide { margin: 6px 0 18px; line-height: 1.5; color: var(--owner-muted); font-size: .92rem; }
+.owner-tools, .subscriber-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.owner-tools button { padding: 10px 12px; font-size: .9rem; }
+#owner-signout { margin-left: auto; }
+#subscriber-management .owner-tools [data-jump="paid-email"] { background: var(--owner-action); color: white; border-color: transparent; }
+#subscriber-management .owner-tools [data-jump="paid-email"]:hover { background: var(--owner-action-hover); }
+#subscriber-management .subscriber-card-delete { color: #b22541; }
+body:has(.landing-dark) #subscriber-management .subscriber-card-delete { color: #ffadbb; }
+#restricted-dialog .usage-panel, #restricted-dialog .subscriber-cards { border-top: 1px solid var(--owner-border); padding-top: 22px; }
+#restricted-dialog .usage-stat, #restricted-dialog .subscriber-list-card {
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--owner-focus) 6%, var(--owner-surface)), var(--owner-surface));
+}
+#restricted-dialog .subscriber-list-card { padding: 18px; }
+#restricted-dialog .usage-stat strong { letter-spacing: -.03em; }
+#restricted-dialog .subscriber-card-actions { margin-top: 14px; }
+#restricted-dialog .subscriber-card-actions button { margin: 0; font-size: .875rem; }
+@media (max-width: 520px) {
+  .owner-tools button, .subscriber-card-actions button { flex: 1 1 auto; }
+  .owner-brand { font-size: .67rem; letter-spacing: .06em; }
+  #restricted-dialog .owner-dialog-header { padding-right: 48px; }
+}
 .owner-dialog-header {
   position: relative;
   padding: clamp(20px, 5vw, 30px) clamp(18px, 5vw, 32px) 23px;
-  border-bottom: 3px solid #edc474;
+  border-bottom: 1px solid var(--owner-border);
   background:
     radial-gradient(circle, #eae6ff24 1px, transparent 1px) 0 0 / 16px 16px,
-    radial-gradient(ellipse at top right, #494783, transparent 78%),
+    radial-gradient(ellipse at top right, #6659de, transparent 80%),
     #202447;
 }
 .owner-dialog .owner-dialog-header h2 {
@@ -1172,7 +1210,7 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 .owner-dialog .password-toggle { color: var(--owner-muted); }
 .owner-dialog .password-toggle:is(:hover, :focus-visible) { background: var(--owner-surface); color: var(--owner-focus); }
 .owner-dialog-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
-.owner-dialog-actions .primary { background: var(--owner-action); color: #302414; box-shadow: 0 4px 12px #7e602326; }
+.owner-dialog-actions .primary { background: var(--owner-action); color: white; box-shadow: 0 4px 12px #7e602326; }
 .owner-dialog-actions .primary:enabled:hover { background: var(--owner-action-hover); }
 .owner-dialog :is(.owner-dialog-actions, #subscriber-management) .secondary { border-color: var(--owner-border); background: var(--owner-surface); color: var(--owner-muted); }
 .owner-dialog :is(.owner-dialog-actions, #subscriber-management) .secondary:hover { background: var(--owner-field); border-color: var(--owner-focus); }
@@ -1180,7 +1218,7 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 #subscriber-management p { margin: 0 0 16px; color: var(--owner-muted); overflow-wrap: anywhere; line-height: 1.55; }
 #subscriber-management h3 { margin: 0 0 8px; }
 #subscriber-management small { display: block; margin-top: 5px; color: var(--owner-muted); }
-.owner-dialog:has(#subscriber-management:not([hidden])) { width: min(100% - 28px, 720px); }
+.owner-dialog:has(#subscriber-management:not([hidden])) { width: min(100% - 28px, 900px); }
 .usage-panel { margin-block: 16px 22px; }
 .usage-heading { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 #subscriber-management .usage-heading h3 { margin: 0; }
@@ -1201,7 +1239,7 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 .subscriber-registration-intro {
   margin-bottom: 19px;
   padding: 13px 15px;
-  border-inline-start: 3px solid #d5a84e;
+  border-inline-start: 3px solid var(--owner-focus);
   border-radius: 10px;
   background: var(--owner-field);
 }

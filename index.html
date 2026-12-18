@@ -462,14 +462,19 @@
     <div class="owner-dialog-header">
       <span class="owner-dialog-icon" aria-hidden="true"></span>
       <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
+      <span class="owner-brand">Activity Generator</span>
       <h2 id="restricted-title">Área Restrita</h2>
-      <p id="restricted-description">Use o e-mail e a senha de administrador. Não é necessário ter assinatura.</p>
+      <p id="restricted-description">Entre como administrador para acompanhar o uso da IA e gerenciar assinaturas.</p>
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
-      <button class="secondary" id="owner-signout" type="button">Sair da Área Restrita</button>
+      <div class="owner-tools">
+        <button type="button" class="secondary" data-jump="paid-email">+ Cadastrar</button>
+        <button type="button" class="secondary" data-jump="owner-search">Buscar assinante</button>
+        <button class="secondary" id="owner-signout" type="button">Sair</button>
+      </div>
       <section class="usage-panel" aria-labelledby="usage-title">
         <div class="usage-heading">
-          <h3 id="usage-title">Geração de atividades</h3>
+          <h3 id="usage-title">Atividades e cotas de IA</h3>
           <button type="button" class="secondary" id="usage-refresh">Atualizar</button>
         </div>
         <div class="usage-grid">
@@ -497,7 +502,7 @@
       </section>
       <div class="subscriber-registration-intro">
         <h3>Cadastrar assinante</h3>
-        <p>Depois de confirmar o pagamento, preencha os dados abaixo. Depois de salvar, defina a senha no cartão do assinante abaixo.</p>
+        <p>Confirme o pagamento e salve os dados. Em seguida, localize o assinante na lista e selecione “Cadastrar ou redefinir senha” para liberar o acesso.</p>
       </div>
       <fieldset class="subscriber-registration-fields">
       <legend>Dados de acesso</legend>
@@ -517,13 +522,19 @@
       <section class="subscriber-cards" aria-labelledby="subscriber-cards-title">
         <h3 id="subscriber-cards-title">Assinaturas</h3>
         <p>A cota de cada assinante é contada de janeiro a dezembro, no horário de Brasília. Use o botão Atualizar no topo para consultar o saldo mais recente.</p>
+        <div class="field"><label for="owner-search">Buscar por nome de usuário ou e-mail</label>
+          <input type="search" id="owner-search" form="restricted-cancel" autocomplete="off" placeholder="Digite para filtrar as assinaturas">
+          <small role="status" id="owner-results"></small>
+        </div>
         <div id="subscriber-cards-list"></div>
       </section>
     </form>
     <form id="restricted-form" method="post" action="/api/restricted-login">
+      <h3>Acesso administrativo</h3>
+      <p class="owner-guide">Use suas credenciais de administrador. Você não precisa de uma assinatura.</p>
       <fieldset id="owner-fields">
       <div class="field">
-        <label for="restricted-email">E-mail</label>
+        <label for="restricted-email">E-mail do administrador</label>
         <input id="restricted-email" name="email" type="email" autocomplete="username" maxlength="254" required>
       </div>
       <div class="field">
