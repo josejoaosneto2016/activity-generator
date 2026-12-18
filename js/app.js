@@ -210,7 +210,7 @@ function openLanding() {
   lockProfile();
   $('signup-screen').hidden = true;
   $('landing-screen').hidden = false;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   $('landing-title').focus();
 }
 
@@ -773,7 +773,7 @@ function openWorkspace(profile, plan) {
   $('activity-app').hidden = false;
   $('activity-app').inert = false;
   $('subscriber-signout').hidden = !profile.storageKey;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
 
 const subscriberDialog = $('subscriber-dialog');
@@ -1160,7 +1160,7 @@ function renderHistory() {
       const item = recentActivities[Number(button.dataset.historyIndex)];
       if (!item) return;
       renderActivity(item.activity, item.settings);
-      document.querySelector('.result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('.result').scrollIntoView({ block: 'start' });
     });
   });
   $('historico').querySelectorAll('[data-history-remove]').forEach((button) => {

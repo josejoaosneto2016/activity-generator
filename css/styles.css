@@ -1,4 +1,10 @@
 :root{--red:#ff343b;--blue:#4c6fff;--ink:#20243a;--muted:#6d7488;--line:#e9ebf3;--soft:#f6f7ff;--shadow:0 14px 40px rgba(38,49,100,.09)}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html, #restricted-dialog { scroll-behavior: smooth; }
+}
+#personalize-titulo, #minhas-atividades, .app .result { scroll-margin-block-start: 28px; }
+#faq-title { scroll-margin-block-start: min(144px, 22vh); }
+
 .signup-screen {
   display: grid;
   place-items: center;
