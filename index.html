@@ -471,6 +471,34 @@
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
       <button class="secondary" id="owner-signout" type="button">Sair da Área Restrita</button>
+      <section class="usage-panel" aria-labelledby="usage-title">
+        <div class="usage-heading">
+          <h3 id="usage-title">Geração de atividades</h3>
+          <button type="button" class="secondary" id="usage-refresh">Atualizar</button>
+        </div>
+        <div class="usage-grid">
+          <div class="usage-stat">
+            <span>Geradas hoje</span>
+            <strong id="usage-today">—</strong>
+            <small>Atividades concluídas desde 0h de Brasília</small>
+          </div>
+          <div class="usage-stat">
+            <span>OpenRouter</span>
+            <strong id="usage-router">—</strong>
+            <small>Pedidos gratuitos restantes no dia da API</small>
+            <meter id="usage-router-bar" aria-label="Pedidos restantes do OpenRouter" hidden></meter>
+          </div>
+          <div class="usage-stat">
+            <span>Vireonix</span>
+            <strong id="usage-backup">—</strong>
+            <small>Cota horária restante</small>
+            <meter id="usage-backup-bar" min="0" max="100" aria-label="Percentual restante da Vireonix" hidden></meter>
+            <small id="usage-breakdown"></small>
+          </div>
+        </div>
+        <small id="usage-status" role="status"></small>
+        <small>A Vireonix mede o uso por IP. A cota pode variar entre servidores. Um pedido de IA nem sempre resulta em uma atividade.</small>
+      </section>
       <div class="subscriber-registration-intro">
         <h3>Cadastrar assinante</h3>
         <p>Depois de confirmar o pagamento, preencha os dados abaixo. Depois de salvar, defina a senha no cartão do assinante abaixo.</p>

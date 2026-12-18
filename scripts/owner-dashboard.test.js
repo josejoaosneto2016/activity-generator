@@ -1,0 +1,54 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const restricted = require('../api/restricted-login');
+
+async function consult(cookie = '') {
+  const res = {
+    setHeader(k,v) { this[k] = v; },
+    status(n) { this.code = n; return this; },
+    json(data) { this.data = data; }
+  };
+  await restricted({ method: 'POST', headers: { cookie, 'content-type':'application/json' },
+    body: { action:'dashboard' } }, res);
+  return res;
+}
+
+test('Painel exige sessão administrativa e só expõe os números necessários', async t => {
+  Object.assign(process.env, {
+    SUPABASE_URL:'https://example.test', SUPABASE_PUBLISHABLE_KEY:'test',
+    SUPABASE_SECRET_KEY:'sb_secret_test', OPENROUTER_API_KEY:'private-key',
+    RESTRICTED_EMAIL:'owner@example.test', RESTRICTED_PASSWORD_VERIFIER:'a'.repeat(32)+':'+'b'.repeat(64)
+  });
+  const cookie = 'activity_owner=' + 'A'.repeat(43);
+  let owner = false, failed = false;
+  const calls = [];
+  t.mock.method(global,'fetch',async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith('_owner_session')) return Response.json(owner);
+    calls.push([path,options.headers.Authorization]);
+    if (path.endsWith('_daily_total')) return Response.json(0);
+    if (path === '/api/v1/key') return failed ? Response.json({}, {status:429})
+      : Response.json({data:{label:'private',free_model_daily_requests:{used:50,remaining:0,limit:50}}});
+    if (path === '/api/limits') return Response.json({remaining:{
+      unit:'percent',input:96.2,output:35,overall:35,resets_at:'2026-12-18T14:00:00Z'
+    }});
+    throw new Error('Unexpected request');
+  });
+  assert.equal((await consult()).code,403);
+  assert.equal((await consult(cookie)).code,403);
+  assert.equal(calls.length,0);
+  owner = true;
+  const res = await consult(cookie);
+  assert.equal(res.code,200);
+  assert.equal(res['Cache-Control'],'no-store');
+  assert.equal(res.data.today,0);
+  assert.deepEqual(res.data.openrouter,{remaining:0,limit:50});
+  assert.deepEqual(res.data.vireonix,{input:96.2,output:35,overall:35,reset:Date.parse('2026-12-18T14:00:00Z')});
+  assert.doesNotMatch(JSON.stringify(res.data),/private/);
+  assert.deepEqual(calls.filter(([,auth])=>auth),[['/api/v1/key','Bearer private-key']]);
+  failed = true;
+  const partial = await consult(cookie);
+  assert.equal(partial.data.openrouter,null);
+  assert.equal(partial.data.today,0);
+  assert.equal(partial.data.vireonix.overall,35);
+});

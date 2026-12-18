@@ -1,6 +1,7 @@
 const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const { databaseConfigured, supabase } = require('./subscribers');
+const dashboard = require('../lib/owner-dashboard');
 const { securityRpc, fingerprint, clientAddress, allowAttempt } = require('../lib/security');
 
 const deriveHash = promisify(scrypt);
@@ -167,6 +168,10 @@ async function handleRestrictedLogin(req, res) {
   }
 
   const body = req.body || {};
+  if (body.action === 'dashboard') {
+    if (!owner) return res.status(403).json({ error: 'Entre na Área Restrita para consultar o painel.' });
+    return res.status(200).json(await dashboard(supabase));
+  }
   if (subscriberActions.has(body.action)) {
     if (!owner) return res.status(403).json({ error: 'Entre na Área Restrita para gerenciar assinantes.' });
     return manageSubscribers(body, res);

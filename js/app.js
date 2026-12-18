@@ -233,12 +233,68 @@ $('landing-quiz').addEventListener('change', () => {
 });
 document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
 
+let dashboardRequest;
+const dashboardTime = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+});
+
+function displayDashboard(data, status) {
+  const { today, openrouter, vireonix } = data;
+  const percent = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+  $('usage-today').textContent = today ?? '—';
+  $('usage-router').textContent = openrouter ? openrouter.remaining + ' de ' + openrouter.limit : '—';
+  $('usage-backup').textContent = vireonix ? percent(vireonix.overall) : '—';
+  $('usage-breakdown').textContent = vireonix
+    ? 'Entrada ' + percent(vireonix.input) + ' · Saída ' + percent(vireonix.output) +
+      (vireonix.reset ? ' · Renova em ' + dashboardTime.format(vireonix.reset) : '')
+    : '';
+  const routerBar = $('usage-router-bar');
+  routerBar.hidden = !openrouter?.limit;
+  if (openrouter?.limit) {
+    routerBar.max = openrouter.limit;
+    routerBar.value = openrouter.remaining;
+  }
+  $('usage-backup-bar').hidden = !vireonix;
+  if (vireonix) $('usage-backup-bar').value = vireonix.overall;
+  $('usage-status').textContent = status;
+}
+
+async function refreshDashboard() {
+  dashboardRequest?.abort();
+  const request = new AbortController();
+  dashboardRequest = request;
+  $('usage-refresh').disabled = true;
+  displayDashboard({}, 'Consultando as cotas…');
+  try {
+    const response = await fetch(restrictedForm.action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'dashboard' }), signal: request.signal
+    });
+    const data = await response.json();
+    if (request.signal.aborted || !restrictedDialog.open) return;
+    if (!response.ok) {
+      displayDashboard({}, data.error || 'Painel indisponível. Tente atualizar.');
+      return;
+    }
+    const missing = data.today == null || !data.openrouter || !data.vireonix;
+    displayDashboard(data, 'Consulta em ' + dashboardTime.format(data.checkedAt) + ' (Brasília).' +
+      (missing ? ' O traço indica um dado indisponível.' : ''));
+  } catch {
+    if (!request.signal.aborted) displayDashboard({}, 'Não foi possível consultar o painel. Tente atualizar.');
+  } finally {
+    if (dashboardRequest === request) $('usage-refresh').disabled = false;
+  }
+}
+$('usage-refresh').addEventListener('click', refreshDashboard);
+
 function openOwnerArea() {
   $('restricted-title').textContent = 'Área Restrita';
-  $('restricted-description').textContent = 'Gerencie as assinaturas do Activity Generator.';
+  $('restricted-description').textContent = 'Acompanhe as atividades, consulte as cotas e gerencie assinaturas.';
   restrictedForm.hidden = true;
   subscriberManagement.hidden = false;
-  $('paid-email').focus();
+  $('owner-signout').focus({ preventScroll: true });
+  restrictedDialog.scrollTop = 0;
+  void refreshDashboard();
   void manageSubscriberCards('list-subscribers');
 }
 
@@ -255,6 +311,8 @@ function openRestrictedDialog() {
 let restrictedRequest;
 let subscriberManagementRequest;
 restrictedDialog.addEventListener('close', () => {
+  dashboardRequest?.abort();
+  displayDashboard({}, '');
   restrictedRequest?.abort();
   subscriberManagementRequest?.abort();
   restrictedForm.reset();
