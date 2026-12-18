@@ -1059,6 +1059,10 @@ function renderQuestionImage(image) {
   return `<svg class="question-image" viewBox="0 0 360 160" role="img" aria-label="${escapeHtml(image.descricao)}">${shapes}</svg>`;
 }
 
+const editIcon = '<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg>';
+const copyIcon = '<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v12H9z M5 15H3V3h11v2"/></svg>';
+const printIcon = '<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6 M6 17H2V9h20v8h-4 M6 14h12v7H6z M18 12h.1"/></svg>';
+
 function renderActivity(activity, settings) {
   const labels = labelsFor(settings);
   currentActivityText = buildActivityText(activity, settings.gabarito === 'sim', settings);
@@ -1066,13 +1070,13 @@ function renderActivity(activity, settings) {
     const options = question.alternativas?.map((option, optionIndex) =>
       `<div class="option"><b>${String.fromCharCode(65 + optionIndex)})</b> <bdi>${escapeHtml(option)}</bdi></div>`
     ).join('') || `<div class="question-answer">${labels.answer}: __________________________________________________</div><div class="question-answer">___________________________________________________________</div>`;
-    return `<div class="question"><strong>${index + 1}. <bdi>${escapeHtml(question.enunciado)}</bdi></strong>${renderQuestionImage(question.ilustracao)}${options}<button class="secondary question-edit" type="button" data-question-index="${index}" aria-label="Editar questão ${index + 1}">Editar</button></div>`;
+    return `<div class="question"><strong>${index + 1}. <bdi>${escapeHtml(question.enunciado)}</bdi></strong>${renderQuestionImage(question.ilustracao)}${options}<button class="secondary question-edit" type="button" data-question-index="${index}" aria-label="Editar questão ${index + 1}">${editIcon}Editar</button></div>`;
   }).join('');
   const answerKey = settings.gabarito === 'sim'
     ? `<div class="answer-key"><b>${labels.key}</b><ol>${activity.questoes.map((question) => `<li><bdi>${escapeHtml(question.resposta)}</bdi></li>`).join('')}</ol></div>`
     : '';
   $('saida').innerHTML = `
-    <div class="result-top"><div><h3 tabindex="-1">${labels.generated}</h3><p>${escapeHtml(settings.materia)} · ${escapeHtml(settings.ano)} · ${labels.level} ${escapeHtml(settings.nivel.toLowerCase())}</p></div><div class="actions"><button class="copy" id="copiar" type="button">${labels.copy}</button><button class="secondary" id="imprimir" type="button">Imprimir folha do aluno</button>${answerKey ? '<button class="secondary" id="imprimir-professor" type="button">Imprimir com gabarito</button>' : ''}</div></div>
+    <div class="result-top"><div><h3 tabindex="-1">${labels.generated}</h3><p>${escapeHtml(settings.materia)} · ${escapeHtml(settings.ano)} · ${labels.level} ${escapeHtml(settings.nivel.toLowerCase())}</p></div><div class="actions"><button class="copy" id="copiar" type="button">${copyIcon}${labels.copy}</button><button class="secondary" id="imprimir" type="button">${printIcon}Imprimir folha do aluno</button>${answerKey ? `<button class="secondary" id="imprimir-professor" type="button">${printIcon}Imprimir com gabarito</button>` : ''}</div></div>
     <div id="conteudoAtividade"><div class="print-brand"><img src="/logo-activity-generator-transparent.png" alt="Activity Generator"><span>Crie. Aprenda. Compartilhe.</span></div><div class="worksheet-title"><h2>${labels.title} ${escapeHtml(settings.materia.toLocaleUpperCase())}</h2><div><b>${labels.subject}:</b> ${escapeHtml(settings.assunto)}</div><div class="student-line">${labels.name}: __________________________________________ &nbsp; ${labels.date}: ____/____/______</div><div class="student-line">${labels.class}: __________________________</div></div>${questions}${answerKey}</div>`;
   document.querySelector('.result').hidden = false;
   $('saida').hidden = false;
