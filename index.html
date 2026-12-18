@@ -363,7 +363,9 @@
               <p id="topic-hint">Diga o que a turma deve praticar. Ex.: comparar frações com o mesmo denominador.</p>
               <span id="topic-count">0 / 2.000</span>
             </div>
-            <p class="topic-privacy" id="topic-privacy">O assunto é enviado ao serviço de IA. Evite nomes, notas e outros dados pessoais de alunos.</p>
+            <p class="topic-privacy" id="topic-privacy">O OpenRouter recebe o tema e as opções da atividade. Não inclua nomes, notas nem outros dados pessoais.</p>
+            <label class="backup-option"><input type="checkbox" id="allow-vireonix" aria-describedby="backup-notice" autocomplete="off"> Autorizo enviar este pedido à Vireonix se o OpenRouter falhar</label>
+            <p class="topic-privacy" id="backup-notice">A Vireonix pode armazenar pedidos, respostas e registros da interação e usá-los para treinar modelos. Use apenas conteúdos autorizados e siga as <a href="https://vireonix.ai/terms" target="_blank" rel="noopener noreferrer">regras de uso</a>.</p>
             <details class="bank-topics">
               <summary>Temas disponíveis mesmo sem IA</summary>
               <p>Se as IAs falharem, o site tenta o banco de questões em português. Selecione a matéria e use um dos temas abaixo.</p>
@@ -584,7 +586,7 @@
       </section>
       <section>
         <h3>Geração com IA</h3>
-        <p>Enviamos o assunto e as opções ao OpenRouter. Se ele falhar, tentamos o AI Gateway da Vercel e, em seguida, o banco próprio de questões. Para estados e regiões, podemos consultar a lista pública do IBGE sem enviar os dados do pedido. Evite informar dados pessoais de alunos.</p>
+        <p>Enviamos o assunto e as opções ao OpenRouter. Se ele falhar e a opção estiver marcada, enviamos o pedido à Vireonix. Ela pode guardar pedidos, respostas e registros da interação para treinar e melhorar modelos, conforme sua <a href="https://vireonix.ai/privacy" target="_blank" rel="noopener noreferrer">política de privacidade</a>. Não inclua dados pessoais. Para estados e regiões, podemos consultar a lista pública do IBGE sem enviar os dados do pedido.</p>
       </section>
       <section>
         <h3>Perfil e histórico</h3>

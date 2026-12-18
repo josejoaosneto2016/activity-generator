@@ -6,10 +6,10 @@ subscribers.readSubscriber = async () => ({ userId: 'test', plan: 'standard' });
 security.securityRpc = async () => ({ allowed: true });
 security.allowAttempt = async () => true;
 const provider = process.argv[2];
-if (!['openrouter','vercel','ibge','bank'].includes(provider)) throw new Error('Informe a fonte do teste.');
+if (!['openrouter','vireonix','ibge','bank'].includes(provider)) throw new Error('Informe a fonte do teste.');
 if (provider !== 'openrouter') delete process.env.OPENROUTER_API_KEY;
-if (provider !== 'vercel') delete process.env.VERCEL_OIDC_TOKEN;
 const body = {
+  allowVireonix: provider === 'vireonix',
   idioma: 'pt', materia: 'Matemática', ano: '5º Ano', nivel: 'Fácil', tipo: 'marcar',
   quantidade: 5, gabarito: 'sim', assunto: 'Adição de números naturais'
 };

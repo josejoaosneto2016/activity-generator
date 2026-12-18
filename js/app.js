@@ -856,12 +856,14 @@ async function generateActivity(event) {
 
   button.disabled = true;
   button.textContent = '⏳ Criando questões…';
+  const allowVireonix = $('allow-vireonix').checked;
+  $('allow-vireonix').checked = false;
   const profile = activeProfile;
   try {
     const response = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(settings)
+      body: JSON.stringify({ ...settings, allowVireonix })
     });
     const payload = await response.json();
     if (activeProfile === profile && payload.usage) updateActivityUsage(payload.usage);

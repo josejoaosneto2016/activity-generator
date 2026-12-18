@@ -186,19 +186,19 @@ module.exports = async (req, res) => {
       response_format: format, max_completion_tokens: withImages ? 14000 : 7000
     };
     let activity, source;
-    for (const [provider, token] of [
+    for (const [provider, enabled] of [
       ['openrouter', process.env.OPENROUTER_API_KEY],
-      ['vercel', process.env.VERCEL_OIDC_TOKEN || (process.env.VERCEL === '1' && req.headers['x-vercel-oidc-token'])]
+      ['vireonix', req.body.allowVireonix === true]
     ]) {
-      if (!token) continue;
+      if (!enabled) continue;
       try {
-        const candidate = await freeAI.generate(provider, token, request);
+        const candidate = await freeAI.generate(provider, request);
         if (!validateActivity(candidate, settings)) throw new Error('invalid');
         activity = candidate;
         source = provider;
         break;
       } catch (error) {
-        console.warn('Generation unavailable:', provider, /^([0-9]{3}|invalid|pricing|catalog|empty)$/.test(error.message) ? error.message : error.name);
+        console.warn('Generation unavailable:', provider, /^([0-9]{3}|invalid|empty)$/.test(error.message) ? error.message : error.name);
       }
     }
     if (!activity) {
