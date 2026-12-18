@@ -2,16 +2,42 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const restricted = require('../api/restricted-login');
 
-async function consult(cookie = '', action = 'dashboard') {
+async function consult(cookie = '', action = 'dashboard', values = {}) {
   const res = {
     setHeader(k,v) { this[k] = v; },
     status(n) { this.code = n; return this; },
     json(data) { this.data = data; }
   };
   await restricted({ method: 'POST', headers: { cookie, 'content-type':'application/json' },
-    body: { action } }, res);
+    body: { action, ...values } }, res);
   return res;
 }
+
+test('Alteração individual exige administrador, valida limite e rejeita edição desatualizada', async t => {
+  Object.assign(process.env, {
+    SUPABASE_URL:'https://example.test', SUPABASE_PUBLISHABLE_KEY:'test',
+    SUPABASE_SECRET_KEY:'sb_secret_test', RESTRICTED_EMAIL:'owner@example.test',
+    RESTRICTED_PASSWORD_VERIFIER:'a'.repeat(32)+':'+'b'.repeat(64)
+  });
+  const changes = [];
+  t.mock.method(global,'fetch',async (url, options) => {
+    if (url.pathname.endsWith('_owner_session')) return Response.json(true);
+    assert.equal(url.pathname,'/rest/v1/rpc/activity_generator_set_limit');
+    const data = JSON.parse(options.body);
+    changes.push(data);
+    return Response.json(data.p_previous === 300);
+  });
+  const userId = '11111111-2222-4333-8444-555555555555';
+  const change = (limit,previous = 300,cookie = 'activity_owner='+'A'.repeat(43)) =>
+    consult(cookie,'set-subscriber-limit',{userId,limit,previous,plan:'standard'});
+  assert.equal((await change(450,300,'')).code,403);
+  for (const invalid of [-1, 2.5, null, '450', 2147483648]) assert.equal((await change(invalid)).code,400);
+  assert.equal(changes.length,0);
+  assert.equal((await change(450)).code,200);
+  assert.deepEqual(changes[0],{p_user:userId,p_limit:450,p_previous:300,p_plan:'standard'});
+  assert.equal((await change(0)).code,200);
+  assert.equal((await change(500,100)).code,409);
+});
 
 test('Consumo por assinante exige sessão de administrador e inclui todas as páginas', async t => {
   Object.assign(process.env, {

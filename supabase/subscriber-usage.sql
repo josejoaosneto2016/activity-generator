@@ -7,7 +7,7 @@ language sql stable security invoker set search_path = '' as $$
   with page as (
     select s.user_id, s.username, s.email, s.active_until, s.plan,
       extract(year from now() at time zone 'America/Sao_Paulo')::integer as usage_year,
-      case s.plan when 'plus' then 600 when 'standard' then 300 end as quota
+      coalesce(s.annual_limit, case s.plan when 'plus' then 600 when 'standard' then 300 end) as quota
     from public.activity_generator_subscribers s
     where s.active_until > now()
     order by s.username, s.user_id

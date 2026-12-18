@@ -28,6 +28,24 @@ create table if not exists activity_generator_private.owner_sessions (
 
 grant select, insert, update, delete on all tables in schema activity_generator_private to service_role;
 
+alter table public.activity_generator_subscribers
+  add column if not exists annual_limit integer check (annual_limit >= 0);
+
+create or replace function public.activity_generator_set_limit(
+  p_user uuid, p_limit integer, p_plan text, p_previous integer
+) returns boolean language plpgsql security invoker set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('activity-generator:' || p_user::text, 0));
+  update public.activity_generator_subscribers
+    set annual_limit = nullif(p_limit, case plan when 'plus' then 600 else 300 end)
+    where user_id = p_user and active_until > now() and plan = p_plan
+      and coalesce(annual_limit, case plan when 'plus' then 600 else 300 end) = p_previous;
+  return found;
+end;
+$$;
+revoke execute on function public.activity_generator_set_limit(uuid,integer,text,integer) from public, anon, authenticated;
+grant execute on function public.activity_generator_set_limit(uuid,integer,text,integer) to service_role;
+
 create or replace function public.activity_generator_usage(
   p_user uuid, p_reservation uuid default null, p_release boolean default false,
   p_complete boolean default false
@@ -52,7 +70,7 @@ begin
     delete from activity_generator_private.generations
       where user_id = p_user and not completed and created_at <= now() - interval '2 minutes';
   end if;
-  select case plan when 'plus' then 600 when 'standard' then 300 end
+  select coalesce(annual_limit, case plan when 'plus' then 600 when 'standard' then 300 end)
     into quota from public.activity_generator_subscribers
     where user_id = p_user and active_until > now();
   if quota is null then

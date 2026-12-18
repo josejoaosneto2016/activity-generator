@@ -13,7 +13,7 @@ function cookie(req, name, token, maxAge, path) {
   return `${name}=${token}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Strict${secure}`;
 }
 
-const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'save-subscriber-password']);
+const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'save-subscriber-password', 'set-subscriber-limit']);
 const subscribersTable = '/rest/v1/activity_generator_subscribers';
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const saoPauloDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -42,6 +42,16 @@ async function manageSubscribers(body, res) {
     return res.status(400).json({ error: 'Assinatura inválida.' });
   }
   try {
+    if (body.action === 'set-subscriber-limit') {
+      if (!plans.has(body.plan) || ![body.limit, body.previous].every(n => Number.isInteger(n) && n >= 0 && n <= 2147483647)) {
+        return res.status(400).json({ error: 'Informe um limite anual inteiro a partir de zero.' });
+      }
+      const saved = await securityRpc(supabase, 'set_limit', {
+        p_user: body.userId, p_limit: body.limit, p_plan: body.plan, p_previous: body.previous
+      });
+      if (!saved) return res.status(409).json({ error: 'A assinatura mudou ou venceu. Feche esta janela e atualize o painel.' });
+      return res.status(200).json({ saved: true });
+    }
     if (body.action === 'save-subscriber-password') {
       if (typeof body.password !== 'string' || body.password.trim().length < 12 || body.password.length > 256 ||
           typeof body.email !== 'string' || !body.email.trim()) {

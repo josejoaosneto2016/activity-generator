@@ -376,6 +376,72 @@ passwordForm.addEventListener('submit', async event => {
   }
 });
 
+const limitDialog = $('limit-dialog');
+const limitInput = $('limit-input');
+let limitTarget;
+
+function previewLimit() {
+  const available = Math.max(0, limitInput.valueAsNumber - limitTarget.completed - limitTarget.pending);
+  $('limit-preview').textContent = !limitInput.validity.valid ? 'Digite um número inteiro a partir de zero.'
+    : available ? 'Saldo após a alteração: ' + available + ' atividades.'
+    : 'Saldo zero. O assinante não poderá iniciar novas atividades com este saldo.';
+}
+
+function editLimit(subscriber) {
+  limitTarget = subscriber;
+  $('limit-account').textContent = subscriber.username + ' · ' + subscriber.email;
+  $('limit-current').textContent = 'Limite atual: ' + subscriber.quota + '. Geradas: ' + subscriber.completed +
+    '. Em andamento: ' + subscriber.pending + '.';
+  limitInput.value = subscriber.quota;
+  $('limit-default').textContent = 'Usar padrão do plano (' + planLimits[subscriber.plan] + ')';
+  $('limit-error').textContent = '';
+  previewLimit();
+  limitDialog.showModal();
+  limitInput.focus();
+  limitInput.select();
+}
+
+limitInput.addEventListener('input', previewLimit);
+$('limit-default').addEventListener('click', () => {
+  limitInput.value = planLimits[limitTarget.plan];
+  previewLimit();
+});
+$('limit-cancel').addEventListener('click', () => limitDialog.close());
+limitDialog.addEventListener('cancel', event => {
+  if ($('limit-save').disabled) event.preventDefault();
+});
+$('limit-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const save = $('limit-save');
+  if (save.disabled || !limitTarget) return;
+  const { user_id: userId, plan, quota: previous } = limitTarget;
+  const limit = limitInput.valueAsNumber;
+  if (limit === previous) return limitDialog.close();
+  if (subscriberManagementRequest && !subscriberManagementRequest.signal.aborted) {
+    $('limit-error').textContent = 'Aguarde a atualização da lista e salve novamente.';
+    return;
+  }
+  save.disabled = limitInput.disabled = $('limit-cancel').disabled = $('limit-default').disabled = true;
+  $('limit-error').textContent = 'Salvando…';
+  try {
+    const response = await fetch(subscriberManagement.action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'set-subscriber-limit', userId, plan, previous, limit })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.saved) {
+      $('limit-error').textContent = result.error || 'Não foi possível salvar o limite.';
+      return;
+    }
+    limitDialog.close();
+    await manageSubscriberCards('list-subscribers', {}, { userId, limit });
+  } catch {
+    $('limit-error').textContent = 'Não foi possível confirmar a alteração. Atualize o painel.';
+  } finally {
+    save.disabled = limitInput.disabled = $('limit-cancel').disabled = $('limit-default').disabled = false;
+  }
+});
+
 function subscriberUsage(subscriber) {
   const usage = document.createElement('section');
   usage.className = 'subscriber-usage';
@@ -391,7 +457,8 @@ function subscriberUsage(subscriber) {
     counts.append(stat);
   }
   const bar = document.createElement('progress');
-  bar.max = subscriber.quota;
+  bar.max = subscriber.quota || 1;
+  bar.hidden = subscriber.quota === 0;
   bar.value = Math.min(subscriber.completed, subscriber.quota);
   bar.setAttribute('aria-label', 'Atividades geradas por ' + subscriber.username);
   usage.append(title, counts, bar);
@@ -403,7 +470,7 @@ function subscriberUsage(subscriber) {
   return usage;
 }
 
-function renderSubscriberCards(subscribers) {
+function renderSubscriberCards(subscribers, updated) {
   const list = $('subscriber-cards-list');
   const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
   list.replaceChildren();
@@ -434,6 +501,9 @@ function renderSubscriberCards(subscribers) {
     const actions = document.createElement('div');
     const feedback = document.createElement('p');
     feedback.setAttribute('role', 'status');
+    if (updated && updated.userId === subscriber.user_id && updated.limit === subscriber.quota) {
+      feedback.textContent = 'Limite anual atualizado para ' + subscriber.quota + '.';
+    }
     const password = document.createElement('button');
     password.type = 'button';
     password.className = 'secondary';
@@ -447,13 +517,20 @@ function renderSubscriberCards(subscribers) {
       $('new-subscriber-password').focus();
     });
     actions.className = 'subscriber-card-actions';
-    actions.append(password, remove);
+    const limit = document.createElement('button');
+    limit.type = 'button';
+    limit.className = 'secondary';
+    limit.textContent = 'Alterar limite';
+    limit.setAttribute('aria-label', 'Alterar limite de ' + subscriber.username);
+    limit.addEventListener('click', () => editLimit(subscriber));
+    actions.append(limit, password, remove);
     card.append(details, expiry, subscriberUsage(subscriber), actions, feedback);
     list.append(card);
+    if (updated?.userId === subscriber.user_id) limit.focus();
   }
 }
 
-async function manageSubscriberCards(action, data = {}) {
+async function manageSubscriberCards(action, data = {}, updated) {
   const button = $('paid-registration-submit');
   const status = $('paid-registration-status');
   if (subscriberManagementRequest && !subscriberManagementRequest.signal.aborted) return;
@@ -484,7 +561,7 @@ async function manageSubscriberCards(action, data = {}) {
     }
     const { subscribers } = await send('list-subscribers');
     if (request.signal.aborted) return;
-    renderSubscriberCards(subscribers);
+    renderSubscriberCards(subscribers, updated);
     status.textContent = message;
   } catch (error) {
     if (!request.signal.aborted) {
@@ -704,11 +781,11 @@ function restoreEntry() {
 restoreEntry();
 
 function updateActivityUsage({ used, limit }) {
-  $('activity-usage').textContent = `${used} de ${limit} atividades usadas neste ano.`;
+  $('activity-usage').textContent = `${used} atividades usadas neste ano. Limite: ${limit}. Disponíveis: ${Math.max(0, limit - used)}.`;
   const meter = $('activity-usage-meter');
-  meter.max = limit;
+  meter.max = limit || 1;
   meter.value = Math.min(used, limit);
-  meter.hidden = false;
+  meter.hidden = limit === 0;
 }
 
 async function refreshActivityUsage(profile) {

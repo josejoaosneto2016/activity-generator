@@ -552,6 +552,27 @@
     </form>
     <form id="restricted-cancel" method="dialog" hidden></form>
   </dialog>
+  <dialog id="limit-dialog" class="restricted-dialog owner-dialog" aria-labelledby="limit-title">
+    <div class="owner-dialog-header">
+      <h2 id="limit-title">Alterar limite anual</h2>
+      <p id="limit-account"></p>
+    </div>
+    <form id="limit-form" method="post" action="/api/restricted-login">
+      <p id="limit-current"></p>
+      <div class="field">
+        <label for="limit-input">Novo total de atividades por ano</label>
+        <input id="limit-input" type="number" inputmode="numeric" min="0" max="2147483647" step="1" required aria-describedby="limit-preview">
+      </div>
+      <button class="secondary" type="button" id="limit-default"></button>
+      <p id="limit-preview" role="status"></p>
+      <small>O limite vale para os próximos anos até ser alterado. Reduzir o total não apaga atividades nem cancela gerações em andamento.</small>
+      <p id="limit-error" role="alert"></p>
+      <div class="subscriber-actions owner-dialog-actions">
+        <button class="secondary" type="button" id="limit-cancel">Cancelar</button>
+        <button class="primary" type="submit" id="limit-save">Salvar limite</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="password-dialog" class="restricted-dialog owner-dialog" aria-labelledby="password-title">
     <div class="owner-dialog-header">
       <h2 id="password-title">Cadastrar ou redefinir senha</h2>

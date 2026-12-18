@@ -50,6 +50,8 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 
 ## Configuração da IA
 
+Para habilitar **Alterar limite**, aplique as versões atualizadas de `supabase/security.sql` e depois `supabase/subscriber-usage.sql`. O limite anual personalizado acompanha a assinatura até ser alterado ou restaurado ao padrão do plano. Zero bloqueia novas gerações. O histórico de consumo continua intacto.
+
 Para mostrar o consumo individual no painel, aplique `supabase/subscriber-usage.sql` depois de `supabase/security.sql`. O botão **Atualizar** recarrega também os cartões dos assinantes. A cota é anual, de janeiro a dezembro no horário de Brasília. Reservas de geração com menos de dois minutos reduzem o saldo enquanto estão em andamento.
 
 Aplique `supabase/owner-dashboard.sql` depois de `supabase/security.sql`. Ao entrar na Área Restrita ou clicar em **Atualizar**, o painel consulta as conclusões de hoje em Brasília, a cota diária de pedidos gratuitos da conta OpenRouter e a cota horária da Vireonix para o IP de saída do servidor. Atividades anteriores à instalação do painel usam a data de início da geração. Falhas de consulta aparecem como traços.
