@@ -1110,13 +1110,6 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
   background: var(--owner-surface);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--owner-focus) 19%, transparent);
 }
-.owner-field-help {
-  display: block;
-  margin-block-start: 7px;
-  color: var(--owner-muted);
-  font-size: .875rem;
-  line-height: 1.45;
-}
 .owner-dialog .password-toggle { color: var(--owner-muted); }
 .owner-dialog .password-toggle:is(:hover, :focus-visible) { background: var(--owner-surface); color: var(--owner-focus); }
 .owner-dialog-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
@@ -1787,5 +1780,3 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 }
 @page{size:A4;margin:12mm}
 @media print{body{background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.app{max-width:none;padding:0}.app>header,.hero,.section-head,.workspace>.panel:first-child,.result-top,.history,footer,.toast,.empty{display:none!important}.workspace{display:block}.panel{border:0;box-shadow:none;padding:0}.result{min-height:0}#saida[hidden]{display:none!important}#conteudoAtividade{display:block!important}.print-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #d8dbe5;padding-bottom:10px;margin-bottom:18px}.print-brand img{display:block;width:155px;height:auto;object-fit:contain}.print-brand span{font-size:9pt;color:#555}.worksheet-title{text-align:left;margin:0 0 18px;break-after:avoid}.worksheet-title h2{font-size:17pt;margin:0 0 8px}.worksheet-title>div{line-height:1.5}.student-line{font-size:10pt;color:#222;margin:10px 0}.question{padding:10px 0;border-bottom:1px solid #ddd;break-inside:avoid;page-break-inside:avoid}.question strong{line-height:1.4;margin-bottom:6px}.option,.question-answer{font-size:10.5pt;color:#111;line-height:1.4}.option{margin:5px 0}.answer-key{background:#f4f4f4;color:#111;border:1px solid #ccc;border-radius:0;padding:10px;margin-top:16px;break-inside:avoid;page-break-inside:avoid}.answer-key li{margin:5px 0}.answer-key small{color:#333}}
-
-#owner-code-field[hidden], #owner-resend[hidden] { display: none; }

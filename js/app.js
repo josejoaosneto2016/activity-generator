@@ -224,7 +224,7 @@ function openRestrictedDialog() {
   $('subscriber-management').hidden = true;
   setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
   $('restricted-title').textContent = 'Entrar na Área Restrita';
-  showOwnerCode(false);
+  $('restricted-description').textContent = 'Informe seu e-mail e sua senha.';
   $('restricted-error').hidden = true;
   if (!restrictedDialog.open) restrictedDialog.showModal();
   $('restricted-email').focus();
@@ -326,30 +326,12 @@ async function manageSubscriberCards(action, data = {}) {
   }
 }
 
-function showOwnerCode(sent) {
-  $('restricted-code').disabled = !sent;
-  $('restricted-code').value = '';
-  $('owner-code-field').hidden = !sent;
-  $('owner-resend').hidden = !sent;
-  $('restricted-submit').textContent = sent ? 'Entrar' : 'Enviar código';
-  $('restricted-description').textContent = sent
-    ? 'Enviamos um código para seu e-mail. Digite o código mais recente.'
-    : 'Informe seu e-mail e sua senha para receber um código por e-mail.';
-  if (sent) $('restricted-code').focus();
-}
-
-$('owner-resend').addEventListener('click', () => {
-  if ($('restricted-email').reportValidity() && $('restricted-password').reportValidity()) {
-    void submitOwnerLogin(true);
-  }
-});
-
 restrictedForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  void submitOwnerLogin($('restricted-code').disabled);
+  void submitOwnerLogin();
 });
 
-async function submitOwnerLogin(sending) {
+async function submitOwnerLogin() {
   const submit = $('restricted-submit');
   if (submit.disabled) return;
   const error = $('restricted-error');
@@ -363,9 +345,6 @@ async function submitOwnerLogin(sending) {
   const request = new AbortController();
   restrictedRequest = request;
   const body = Object.fromEntries(new FormData(restrictedForm));
-  if (sending) delete body.code;
-  body.action = sending ? 'request-code' : 'verify-code';
-  $('owner-resend').disabled = true;
   submit.disabled = true;
   try {
     const response = await fetch(restrictedForm.action, {
@@ -376,10 +355,6 @@ async function submitOwnerLogin(sending) {
     });
     const result = await response.json();
     if (request.signal.aborted || !restrictedDialog.open) return;
-    if (response.ok && result.codeRequested === true) {
-      showOwnerCode(true);
-      return;
-    }
     if (!response.ok || result.authorized !== true || result.owner !== true) {
       throw new Error(result.error || 'Não foi possível verificar o acesso.');
     }
@@ -393,7 +368,6 @@ async function submitOwnerLogin(sending) {
       : failure.message;
     error.hidden = false;
   } finally {
-    $('owner-resend').disabled = false;
     submit.disabled = false;
   }
 }

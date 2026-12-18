@@ -453,7 +453,7 @@
       <span class="owner-dialog-icon" aria-hidden="true"></span>
       <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
       <h2 id="restricted-title">Entrar na Área Restrita</h2>
-      <p id="restricted-description">Informe seu e-mail e sua senha para receber um código por e-mail.</p>
+      <p id="restricted-description">Informe seu e-mail e sua senha.</p>
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
       <button class="secondary" id="owner-signout" type="button">Sair da Área Restrita</button>
@@ -500,17 +500,11 @@
           </button>
         </div>
       </div>
-      <div class="field" id="owner-code-field" hidden>
-        <label for="restricted-code">Código recebido por e-mail</label>
-        <input id="restricted-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled aria-describedby="restricted-code-help" required>
-        <small class="owner-field-help" id="restricted-code-help">Confira também a pasta de spam.</small>
-      </div>
       </fieldset>
-      <button type="button" class="secondary" id="owner-resend" hidden>Reenviar código</button>
       <p id="restricted-error" role="alert" hidden></p>
       <div class="subscriber-actions owner-dialog-actions">
         <button class="secondary" type="submit" form="restricted-cancel"><span aria-hidden="true">←</span> Voltar</button>
-        <button class="primary" id="restricted-submit" type="submit">Enviar código</button>
+        <button class="primary" id="restricted-submit" type="submit">Entrar</button>
       </div>
     </form>
     <form id="restricted-cancel" method="dialog" hidden></form>

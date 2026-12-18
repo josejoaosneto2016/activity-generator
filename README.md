@@ -8,7 +8,7 @@ Aplicação web que cria atividades escolares com questões geradas por IA. O si
 Navegador (HTML/CSS/JS) → /api/generate (Vercel) → OpenRouter → modelo de IA
 ```
 
-Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar como assinante**, informe o nome de usuário e o e-mail e entre com um código ou com a senha da conta. O Supabase Auth autentica o assinante e o servidor confere o plano e a validade. Para abrir a Área Restrita, acrescente `?area=proprietario` ao endereço e informe e-mail, senha e o código enviado por e-mail.
+Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A assinatura começa pelo WhatsApp. Em **Entrar como assinante**, informe o nome de usuário e o e-mail e entre com um código ou com a senha da conta. O Supabase Auth autentica o assinante e o servidor confere o plano e a validade. Para abrir a Área Restrita, acrescente `?area=proprietario` ao endereço e informe e-mail e senha.
 
 ## Cadastrar assinantes
 
@@ -44,8 +44,7 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 1. Um adulto cria um repositório no GitHub e envia este projeto para ele.
 2. Na Vercel, escolha **Add New → Project**, conecte o repositório e importe o projeto. Não é preciso escolher um framework.
 3. Configure as variáveis de ambiente indicadas em `.env.example` e aplique os arquivos SQL mencionados na seção de assinantes antes de publicar.
-4. Confirme o endereço de RESTRICTED_EMAIL no Supabase Auth e configure o modelo Magic Link com {{ .Token }} conforme a seção de assinantes. O envio exige a senha administrativa e não cria usuários.
-5. Publique e confira o login do assinante, a geração de uma atividade e a entrada e saída da Área Restrita.
+4. Publique e confira o login do assinante, a geração de uma atividade e a entrada e saída da Área Restrita.
 
 ## Configuração da IA
 

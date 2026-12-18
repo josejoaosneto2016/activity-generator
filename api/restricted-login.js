@@ -128,7 +128,7 @@ async function handleRestrictedLogin(req, res) {
   const ready = databaseConfigured() && expectedEmail && /^[a-f0-9]{32}:[a-f0-9]{64}$/.test(verifier || '');
   const token = req.headers.cookie?.split(';').map((item) => item.trim())
     .find((item) => item.startsWith(ownerCookie + '='))?.slice(ownerCookie.length + 1);
-  const sessionHash = (value) => fingerprint([expectedEmail, verifier, 'email-otp-v1', value].join(':'));
+  const sessionHash = (value) => fingerprint([expectedEmail, verifier, 'password-v1', value].join(':'));
   const hash = ready && /^[\w-]{43}$/.test(token || '') ? sessionHash(token) : null;
   if (req.method === 'DELETE') {
     if (hash) await securityRpc(supabase, 'owner_session', { p_hash: hash, p_action: 'delete' });
@@ -154,11 +154,10 @@ async function handleRestrictedLogin(req, res) {
     if (!owner) return res.status(403).json({ error: 'Entre na Área Restrita para gerenciar assinantes.' });
     return manageSubscribers(body, res);
   }
-  const { email, password, code } = body;
-  const sending = body.action === 'request-code';
-  if (typeof email !== 'string' || typeof password !== 'string' || email.length > 254 ||
-      password.length > 256 || !password || (!sending && (body.action !== 'verify-code' || typeof code !== 'string' || !/^\d{6,10}$/.test(code)))) {
-    return res.status(400).json({ error: 'Confira os dados de acesso e o código recebido por e-mail.' });
+  const { email, password } = body;
+  if (body.action !== undefined || typeof email !== 'string' || !email.trim() || email.length > 254 ||
+      typeof password !== 'string' || !password || password.length > 256) {
+    return res.status(400).json({ error: 'Informe seu e-mail e sua senha.' });
   }
 
   const [byAddress, byAccount] = await Promise.all([
@@ -174,28 +173,6 @@ async function handleRestrictedLogin(req, res) {
   const validPassword = timingSafeEqual(passwordHash, Buffer.from(expectedHash, 'hex'));
   if (!validPassword || email.trim().toLowerCase() !== expectedEmail) {
     return res.status(401).json({ error: 'Confira o e-mail e a senha.' });
-  }
-  if (sending && !await allowAttempt(supabase, 'owner-send:' + expectedEmail, 1, 60)) {
-    return res.status(429).json({ error: 'Aguarde um minuto antes de pedir outro código.' });
-  }
-  const auth = await supabase(sending ? '/auth/v1/otp' : '/auth/v1/verify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(sending
-      ? { email: expectedEmail, create_user: false }
-      : { email: expectedEmail, token: code, type: 'email' })
-  });
-  if (auth.status === 429) {
-    return res.status(429).json({ error: 'Limite do serviço de e-mail atingido. Aguarde e tente novamente.' });
-  }
-  if (sending) {
-    if (!auth.ok) return res.status(503).json({ error: 'Não foi possível enviar o código por e-mail.' });
-    return res.status(200).json({ codeRequested: true });
-  }
-  if (auth.status >= 500) throw new Error('Falha ao verificar o código');
-  const verified = auth.ok ? await auth.json() : null;
-  if (!verified?.access_token || verified.user?.email?.toLowerCase() !== expectedEmail) {
-    return res.status(401).json({ error: 'Código inválido ou expirado. Confira o último e-mail recebido.' });
   }
   const session = randomBytes(32).toString('base64url');
   if (hash) await securityRpc(supabase, 'owner_session', { p_hash: hash, p_action: 'delete' });
