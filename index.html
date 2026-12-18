@@ -468,7 +468,7 @@
       <form id="subscriber-form" action="/api/subscribers" method="post">
         <button class="subscriber-close" type="submit" form="subscriber-cancel" aria-label="Fechar login">×</button>
         <h3>Acesse sua conta</h3>
-        <p class="subscriber-form-guide">Informe o usuário e o e-mail cadastrados na assinatura.</p>
+        <p class="subscriber-form-guide">Use o nome de usuário e o e-mail da sua assinatura. Depois, escolha como entrar.</p>
         <div class="field">
           <label for="subscriber-username">Nome de usuário</label>
           <input id="subscriber-username" placeholder="Ex.: prof.maria" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required autofocus>
@@ -480,19 +480,19 @@
         <fieldset id="subscriber-method">
           <legend>Como você quer entrar?</legend>
           <div class="login-options">
-            <label><input type="radio" name="loginMethod" value="password" checked>Senha</label>
-            <label><input type="radio" name="loginMethod" value="code">Código por e-mail</label>
+            <label><input type="radio" name="loginMethod" value="password" checked><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 12a5 5 0 1 0-3-3L3 17v4h4v-3h3v-3z M17 7h.1"/></svg>Senha</label>
+            <label><input type="radio" name="loginMethod" value="code"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>Código por e-mail</label>
           </div>
           <p id="login-instructions" aria-live="polite"></p>
         </fieldset>
         <div class="field" id="subscriber-code-field" hidden>
           <label for="subscriber-code">Código recebido por e-mail</label>
-          <input id="subscriber-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled>
+          <input id="subscriber-code" placeholder="6 a 10 dígitos" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled>
         </div>
         <div class="field" id="subscriber-password-field" hidden>
           <label id="subscriber-password-label" for="subscriber-password">Senha</label>
           <div class="password-field">
-            <input id="subscriber-password" name="password" type="password" autocomplete="current-password" maxlength="256" disabled>
+            <input id="subscriber-password" placeholder="Digite sua senha" name="password" type="password" autocomplete="current-password" maxlength="256" disabled>
             <button id="subscriber-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="subscriber-password">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
@@ -508,12 +508,26 @@
           <button class="secondary" type="submit" form="subscriber-cancel">Cancelar</button>
           <button id="subscriber-submit" class="primary" type="submit">Entrar</button>
         </div>
-        <details class="login-help">
-          <summary>Precisa de ajuda para entrar?</summary>
-          <p>Se esqueceu a senha, escolha “Código por e-mail”. Confira também a pasta de spam. Para recuperar o usuário ou redefinir a senha, fale com o administrador da assinatura.</p>
+        <details class="login-help" id="login-help">
+          <summary><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3l-1 1v1 M12 17h.1"/></svg>Precisa de ajuda para entrar?<span aria-hidden="true"></span></summary>
+          <div class="help-answers">
+            <strong>Esqueceu a senha?</strong>
+            <p>Entre com um código temporário enviado ao e-mail da assinatura.</p>
+            <button type="button" id="login-use-code">Usar código por e-mail <span aria-hidden="true">→</span></button>
+            <strong>O código não chegou?</strong>
+            <p>Confira o usuário, o e-mail e a pasta de spam. O envio depende de uma assinatura ativa.</p>
+            <strong>Esqueceu o usuário ou precisa de uma nova senha?</strong>
+            <p>Fale com o administrador da assinatura pelo <a href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>.</p>
+          </div>
         </details>
-        <a class="admin-login-link" href="?area=proprietario">Entrar como administrador</a>
       </form>
+      <div class="admin-access">
+        <a class="admin-login-link" href="?area=proprietario">
+          <svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5z M8 11l3 3 5-5"/></svg>
+          <span>Entrar como administrador<small>Gerencie assinaturas e cotas</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
     <form id="subscriber-cancel" method="dialog" hidden></form>
   </dialog>

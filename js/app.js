@@ -875,6 +875,19 @@ function resetSubscriberCode() {
   updateSubscriberMethod();
 }
 
+$('login-help').addEventListener('toggle', event => {
+  if (event.target.open) event.target.scrollIntoView({ block: 'nearest' });
+});
+
+$('login-use-code').addEventListener('click', () => {
+  const codeOption = subscriberMethod.querySelector('input[value="code"]');
+  if (!codeOption.checked) codeOption.click();
+  $('login-help').open = false;
+  const next = subscriberForm.querySelector('input:enabled:invalid') || $('subscriber-submit');
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: 'center' });
+});
+
 subscriberMethod.addEventListener('change', () => {
   $('subscriber-password').value = '';
   setPasswordVisibility($('subscriber-password'), $('subscriber-password-toggle'), false);
@@ -892,6 +905,7 @@ $('subscriber-open').addEventListener('click', () => {
 });
 subscriberDialog.addEventListener('close', () => {
   subscriberRequest?.abort();
+  $('login-help').open = false;
   subscriberForm.reset();
   resetSubscriberCode();
   setPasswordVisibility($('subscriber-password'), $('subscriber-password-toggle'), false);

@@ -1102,9 +1102,92 @@
 .login-options label:has(:checked) { background: var(--login-action); color: var(--login-action-ink); box-shadow: 0 3px 8px #25196822; }
 .login-options label:has(:focus-visible) { outline: 2px solid var(--login-accent); outline-offset: 2px; }
 #login-instructions, .login-help p { font-size: .865rem; color: var(--login-muted); line-height: 1.5; margin: 8px 0 14px; }
-.login-help { border-top: 1px solid var(--login-border); margin-top: 18px; padding-top: 14px; }
-.login-help summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--login-accent); }
-#subscriber-form .admin-login-link { color: var(--login-muted); font-size: .82rem; }
+.subscriber-layout { grid-template-rows: 1fr auto; }
+#subscriber-form { grid-column: 2; grid-row: 1 / 3; }
+.subscriber-header { padding-bottom: 18px; }
+.access-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+.login-options label { gap: 7px; }
+.login-options .access-icon { width: 17px; }
+.login-help {
+  margin-top: 16px;
+  border: 1px solid var(--login-border);
+  background: var(--login-field);
+  border-radius: 15px;
+}
+.login-help summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  cursor: pointer;
+  font-size: .91rem;
+  font-weight: 700;
+  color: var(--login-accent);
+  border-radius: inherit;
+}
+.login-help summary::-webkit-details-marker { display: none; }
+.login-help summary span { width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -4px 4px 0; }
+.login-help[open] summary span { transform: translateY(4px) rotate(225deg); }
+.login-help:is([open],:hover) { border-color: var(--login-accent); }
+.login-help :focus-visible { outline: 2px solid var(--login-accent); outline-offset: 2px; }
+.help-answers { padding: 0 16px 14px; font-size: .9rem; line-height: 1.45; }
+.help-answers strong { display: block; border-top: 1px solid var(--login-border); padding-top: 12px; }
+.help-answers p { margin: 4px 0 12px; }
+.help-answers p:last-child { margin-bottom: 0; }
+.help-answers a { color: var(--login-accent); font-weight: 700; }
+#login-use-code { min-height: 44px; margin-bottom: 14px; padding: 8px 14px; border: none; border-radius: 12px; color: var(--login-action-ink); background: var(--login-action); font-weight: 700; }
+.admin-access { background: #25204f; padding: 16px clamp(16px, 3vw, 28px) 26px; }
+.admin-login-link {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 15px;
+  border-radius: 17px;
+  background: #ffffff10;
+  border: 1px solid #ffffff42;
+  text-decoration: none;
+  color: white;
+  font-weight: 700;
+  font-size: .93rem;
+  line-height: 1.35;
+}
+.admin-login-link small { display: block; margin-top: 4px; color: #e0dafa; font-size: .81rem; font-weight: 400; }
+.admin-login-link .access-icon { color: #ffdf96; width: 26px; height: 26px; }
+.admin-login-link > span:last-child { margin-left: auto; color: #ffdf96; font-size: 1.25rem; }
+.admin-login-link:is(:hover,:focus-visible) { border-color: #ffdf96; background: #ffffff21; }
+.admin-login-link:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .subscriber-layout { grid-template-rows: auto; }
+  #subscriber-form { grid-area: auto; }
+  .admin-access { padding: 14px 18px; }
+}
+@media (max-width: 380px) {
+  .login-options .access-icon { display: none; }
+  .admin-login-link { padding: 12px; gap: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #subscriber-dialog[open] { animation: access-arrive .28s ease-out; }
+  .subscriber-benefits li { animation: access-arrive .4s backwards; }
+  .subscriber-benefits li:nth-child(2) { animation-delay: .1s; }
+  .subscriber-benefits li:last-child { animation-delay: .2s; }
+  #subscriber-code-field:not([hidden]), #subscriber-password-field:not([hidden]), .login-help[open] .help-answers { animation: access-arrive .25s ease-out; }
+  @keyframes access-arrive { from { opacity: 0; transform: translateY(9px); } }
+  .admin-login-link, .admin-login-link > span:last-child, .login-help summary span { transition: transform .3s, background-color .25s, border-color .25s; }
+  .admin-login-link:is(:hover,:focus-visible) > span:last-child { transform: translateX(4px); }
+  .admin-login-link:hover { transform: translateY(-2px); }
+  .login-options label:has(:checked) .access-icon { animation: access-select .35s ease-out; }
+  @keyframes access-select { 50% { transform: scale(1.18) rotate(-10deg); } }
+}
 #subscriber-code { letter-spacing: .18em; font-weight: 700; }
 .quota-cycle, .plan-expiry { display: block; font-size: .84rem; line-height: 1.5; margin-top: 8px; color: #ebe7ff; }
 .plan-expiry { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ffffff40; }
@@ -1161,13 +1244,6 @@
 .subscriber-actions .primary:enabled:hover { background: #3046be; }
 .subscriber-actions .secondary { border-color: #cdd8f0; color: #334366; }
 .subscriber-actions .secondary:hover { background: #f0f4ff; }
-.admin-login-link {
-  display: block;
-  margin-top: 16px;
-  text-align: center;
-  color: var(--login-accent);
-  font-weight: 600;
-}
 .subscriber-actions button:focus-visible { outline: 2px solid #3046be; outline-offset: 2px; }
 #subscriber-form { min-width: 0; padding: 26px clamp(18px, 4vw, 32px) 24px; }
 .subscriber-form-guide {
