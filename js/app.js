@@ -269,7 +269,35 @@ function renderSubscriberCards(subscribers) {
         void manageSubscriberCards('delete-subscriber', { userId: subscriber.user_id });
       }
     });
-    card.append(details, expiry, remove);
+    const actions = document.createElement('div');
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    const password = document.createElement('button');
+    password.type = 'button';
+    password.className = 'secondary';
+    password.textContent = 'Cadastrar ou redefinir senha';
+    password.addEventListener('click', async () => {
+      if (!window.confirm('Enviar um código para ' + subscriber.email + ' para que o assinante escolha uma nova senha?')) return;
+      password.disabled = true;
+      feedback.textContent = 'Enviando código…';
+      try {
+        const response = await fetch(subscriberManagement.action, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'send-password-code', userId: subscriber.user_id })
+        });
+        const result = await response.json();
+        feedback.textContent = response.ok && result.codeRequested
+          ? 'Código enviado. Em “Entrar como assinante”, escolha “Cadastrar ou redefinir senha” e informe o código e a nova senha.'
+          : result.error || 'Não foi possível enviar o código.';
+      } catch {
+        feedback.textContent = 'Não foi possível confirmar o envio. Confira a conexão.';
+      } finally {
+        password.disabled = false;
+      }
+    });
+    actions.className = 'subscriber-card-actions';
+    actions.append(password, remove);
+    card.append(details, expiry, actions, feedback);
     list.append(card);
   }
 }
@@ -390,7 +418,14 @@ let codeRequested = false;
 
 function updateSubscriberMethod() {
   const withCode = subscriberMethod.value === 'code';
-  const showCode = withCode && codeRequested;
+  const setting = subscriberMethod.value === 'set-password';
+  const showCode = setting || (withCode && codeRequested);
+  $('subscriber-password').autocomplete = setting ? 'new-password' : 'current-password';
+  $('subscriber-password').minLength = setting ? 12 : 1;
+  $('subscriber-password-label').textContent = setting ? 'Nova senha (mínimo de 12 caracteres)' : 'Senha';
+  $('subscriber-confirm-field').hidden = !setting;
+  $('subscriber-confirm').disabled = !setting;
+  $('subscriber-confirm').required = setting;
   $('subscriber-password-field').hidden = withCode;
   $('subscriber-password').disabled = withCode;
   $('subscriber-password').required = !withCode;
@@ -398,7 +433,8 @@ function updateSubscriberMethod() {
   $('subscriber-code').disabled = !showCode;
   $('subscriber-code').required = showCode;
   subscriberCodeStatus.hidden = !showCode;
-  $('subscriber-submit').textContent = withCode && !showCode ? 'Enviar código' : 'Entrar';
+  if (setting) subscriberCodeStatus.textContent = 'Use o código enviado pelo administrador. Para receber outro, selecione “Código por e-mail”, solicite o envio e volte a esta opção.';
+  $('subscriber-submit').textContent = setting ? 'Salvar senha e entrar' : withCode && !showCode ? 'Enviar código' : 'Entrar';
 }
 
 function resetSubscriberCode() {
@@ -409,7 +445,12 @@ function resetSubscriberCode() {
   updateSubscriberMethod();
 }
 
-subscriberMethod.addEventListener('change', resetSubscriberCode);
+subscriberMethod.addEventListener('change', () => {
+  $('subscriber-password').value = '';
+  $('subscriber-confirm').value = '';
+  setPasswordVisibility($('subscriber-password'), $('subscriber-password-toggle'), false);
+  resetSubscriberCode();
+});
 for (const id of ['subscriber-username', 'subscriber-email']) $(id).addEventListener('input', resetSubscriberCode);
 
 $('subscriber-open').addEventListener('click', () => {
@@ -444,8 +485,13 @@ subscriberForm.addEventListener('submit', async (event) => {
   subscriberRequest = request;
   submit.disabled = true;
   subscriberError.hidden = true;
-  const action = subscriberMethod.value === 'password' ? 'password' : codeRequested ? 'verify-code' : 'request-code';
+  const action = subscriberMethod.value === 'code' ? (codeRequested ? 'verify-code' : 'request-code') : subscriberMethod.value;
   try {
+    if (action === 'set-password' && $('subscriber-confirm').value !== $('subscriber-password').value) {
+      subscriberError.textContent = 'As senhas não coincidem.';
+      subscriberError.hidden = false;
+      return;
+    }
     const response = await fetch(subscriberForm.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

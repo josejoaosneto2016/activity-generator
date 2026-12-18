@@ -12,7 +12,7 @@ function cookie(req, name, token, maxAge, path) {
   return `${name}=${token}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Strict${secure}`;
 }
 
-const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber']);
+const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'send-password-code']);
 const subscribersTable = '/rest/v1/activity_generator_subscribers';
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const saoPauloDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -37,10 +37,29 @@ async function manageSubscribers(body, res) {
   }
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (body.action === 'register-subscriber') return registerSubscriber(body, res, headers);
-  if (body.action === 'delete-subscriber' && (typeof body.userId !== 'string' || !uuidPattern.test(body.userId))) {
+  if (body.action !== 'list-subscribers' && (typeof body.userId !== 'string' || !uuidPattern.test(body.userId))) {
     return res.status(400).json({ error: 'Assinatura inválida.' });
   }
   try {
+    if (body.action === 'send-password-code') {
+      const query = new URLSearchParams({ select: 'email', user_id: 'eq.' + body.userId,
+        active_until: 'gt.' + new Date().toISOString(), limit: '1' });
+      const result = await supabase(subscribersTable + '?' + query, { headers });
+      if (!result.ok) throw new Error('Falha ao consultar');
+      const [row] = await result.json();
+      if (!row?.email) return res.status(404).json({ error: 'Assinatura ativa com e-mail não encontrada.' });
+      const email = row.email.trim().toLowerCase();
+      if (!await allowAttempt(supabase, 'subscriber-code:account:' + email, 4, 600)) {
+        return res.status(429).json({ error: 'Limite de envios atingido. Aguarde dez minutos.' });
+      }
+      const sent = await supabase('/auth/v1/otp', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, create_user: false })
+      });
+      if (sent.status === 429) return res.status(429).json({ error: 'Aguarde antes de enviar outro código.' });
+      if (!sent.ok) return res.status(503).json({ error: 'Não foi possível enviar o código. Confira o serviço de e-mail.' });
+      return res.status(200).json({ codeRequested: true });
+    }
     if (body.action === 'delete-subscriber') {
       const query = new URLSearchParams({ user_id: 'eq.' + body.userId });
       const deleted = await supabase(subscribersTable + '?' + query, { method: 'DELETE', headers });

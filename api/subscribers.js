@@ -97,7 +97,11 @@ module.exports = async function subscribers(req, res) {
       }
       return res.status(200).json({ codeRequested: true });
     }
-    const withCode = action === 'verify-code';
+    const settingPassword = action === 'set-password';
+    if (settingPassword && (typeof password !== 'string' || password.trim().length < 12 || password.length > 256)) {
+      return res.status(400).json({ error: 'Escolha uma senha de 12 a 256 caracteres.' });
+    }
+    const withCode = action === 'verify-code' || settingPassword;
     if (withCode ? (typeof code !== 'string' || !/^\d{6,10}$/.test(code)) :
         (typeof password !== 'string' || !password.length || password.length > 256)) {
       return res.status(400).json({ error: withCode ? 'Informe o código recebido por e-mail.' : 'Informe a senha.' });
@@ -109,7 +113,7 @@ module.exports = async function subscribers(req, res) {
     });
     if (auth.status === 429) return res.status(429).json({ error: 'Muitas tentativas. Aguarde e tente novamente.' });
     if (auth.status >= 500) throw new Error('Falha na autenticação');
-    const invalid = { error: withCode ? 'Confira o código, os dados e se a assinatura está ativa.' : 'Confira os dados de acesso e se sua assinatura está ativa.' };
+    const invalid = { error: withCode ? 'Confira o código, os dados e se a assinatura está ativa.' : 'Confira o usuário, o e-mail e a senha. Se ainda não tem senha, use “Código por e-mail” ou solicite o cadastro de senha ao administrador.' };
     if (!auth.ok) return res.status(401).json(invalid);
 
     const session = await auth.json();
@@ -119,6 +123,14 @@ module.exports = async function subscribers(req, res) {
     if (!access || access.username !== login) return res.status(401).json(invalid);
     const maxAge = Math.floor(Math.min(Number(session.expires_in), (access.expiresAt - Date.now()) / 1000));
     if (!(maxAge > 0)) return res.status(401).json(invalid);
+    if (settingPassword) {
+      if (!session.user?.id || session.user.id !== access.userId) return res.status(401).json(invalid);
+      const updated = await supabase('/auth/v1/user', {
+        method: 'PUT', headers: { ...jsonHeaders, Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ password })
+      });
+      if (!updated.ok) return res.status(400).json({ error: 'Não foi possível salvar a senha. Solicite outro código e escolha uma senha diferente.' });
+    }
     res.setHeader('Set-Cookie', `${cookieName}=${token}; Max-Age=${maxAge}; Path=/api; HttpOnly; SameSite=Strict${secure}`);
     return res.status(200).json({ access });
   } catch {

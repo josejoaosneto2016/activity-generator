@@ -1158,7 +1158,8 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 .subscriber-list-card { padding: 12px; border: 1px solid var(--owner-border); border-radius: 12px; background: var(--owner-field); }
 .subscriber-list-card > div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 #subscriber-management .subscriber-list-card p { margin: 0; font-size: .875rem; }
-.subscriber-list-card .subscriber-card-delete { min-height: 44px; margin-top: 9px; padding: 8px 12px; }
+.subscriber-card-actions button { min-height: 44px; margin-top: 9px; padding: 8px 12px; }
+.subscriber-card-actions + [role="status"]:not(:empty) { padding-top: 10px; }
 body:has(.landing-dark) .owner-dialog {
   --owner-surface: #1a243a;
   --owner-ink: #eef1ff;

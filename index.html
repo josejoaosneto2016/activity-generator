@@ -419,14 +419,14 @@
         </div>
         <div class="field">
           <label for="subscriber-method">Como você quer entrar?</label>
-          <select id="subscriber-method"><option value="code">Código por e-mail</option><option value="password">Senha da conta</option></select>
+          <select id="subscriber-method"><option value="code">Código por e-mail</option><option value="password">Senha da conta</option><option value="set-password">Cadastrar ou redefinir senha</option></select>
         </div>
         <div class="field" id="subscriber-code-field" hidden>
           <label for="subscriber-code">Código recebido por e-mail</label>
           <input id="subscriber-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled>
         </div>
         <div class="field" id="subscriber-password-field" hidden>
-          <label for="subscriber-password">Senha</label>
+          <label id="subscriber-password-label" for="subscriber-password">Senha</label>
           <div class="password-field">
             <input id="subscriber-password" name="password" type="password" autocomplete="current-password" maxlength="256" disabled>
             <button id="subscriber-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="subscriber-password">
@@ -437,6 +437,10 @@
               </svg>
             </button>
           </div>
+        </div>
+        <div class="field" id="subscriber-confirm-field" hidden>
+          <label for="subscriber-confirm">Confirme a nova senha</label>
+          <input id="subscriber-confirm" type="password" autocomplete="new-password" maxlength="256" disabled>
         </div>
         <p id="subscriber-error" role="alert" hidden></p>
         <p id="subscriber-code-status" class="subscriber-code-status" role="status" hidden></p>
@@ -479,6 +483,7 @@
       </div>
       <section class="subscriber-cards" aria-labelledby="subscriber-cards-title">
         <h3 id="subscriber-cards-title">Assinantes ativos</h3>
+        <p>Para cadastrar ou redefinir uma senha, envie um código ao e-mail do assinante. Ele escolhe a senha no próprio login.</p>
         <div id="subscriber-cards-list"></div>
       </section>
     </form>

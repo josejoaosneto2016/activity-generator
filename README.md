@@ -14,7 +14,9 @@ Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A
 
 Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. Em **Entrar como assinante**, a pessoa informa o nome de usuário e o e-mail e escolhe **Enviar código**. Quem já tem senha pode continuar usando-a.
 
-Para enviar códigos a assinantes, configure o SMTP do projeto e, no modelo de autenticação **Magic Link** do Supabase, inclua `{{ .Token }}` no corpo do e-mail. Veja o [guia de login por código do Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp).
+Em **Área Restrita → Assinantes ativos**, clique em **Cadastrar ou redefinir senha** no cartão do assinante e confirme o envio. O assinante deve abrir **Entrar como assinante**, informar usuário e e-mail, escolher **Cadastrar ou redefinir senha**, digitar o código recebido e confirmar a nova senha de pelo menos 12 caracteres. O envio do código por si só não altera a senha. Nunca peça ao assinante que compartilhe a senha ou o código.
+
+Para enviar códigos a assinantes, configure o SMTP do projeto e inclua `{{ .Token }}` no corpo dos modelos de autenticação **Magic Link** e **Confirm signup** do Supabase. Veja o [guia de login por código do Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp).
 
 O acesso termina no início do dia do aniversário da assinatura, no horário de São Paulo. Por exemplo, um pagamento em 3 de setembro de 2026 libera o acesso até o início de 3 de setembro de 2027. Após o vencimento, o cartão sai da lista de assinantes ativos e o login é bloqueado. **Excluir** encerra o acesso imediatamente.
 
