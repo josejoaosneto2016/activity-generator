@@ -928,14 +928,16 @@ subscriberMethod.addEventListener('change', () => {
 });
 for (const id of ['subscriber-username', 'subscriber-email']) $(id).addEventListener('input', resetSubscriberCode);
 
-$('subscriber-open').addEventListener('click', () => {
+function openSubscriberLogin() {
   profileAccessVersion += 1;
   subscriberError.hidden = true;
   $('subscriber-email').value = loadProfile()?.email || '';
   resetSubscriberCode();
   subscriberDialog.showModal();
   subscriberDialog.scrollTop = 0;
-});
+}
+$('subscriber-open').addEventListener('click', openSubscriberLogin);
+$('signup-guide-login').addEventListener('click', openSubscriberLogin);
 subscriberDialog.addEventListener('close', () => {
   subscriberRequest?.abort();
   $('login-help').open = false;
@@ -1111,7 +1113,7 @@ if ('IntersectionObserver' in window) {
       observer.unobserve(entry.target);
     }
   }, { threshold: 0.2 });
-  document.querySelectorAll('.landing-step, .plan-card, .plans-comparison').forEach(section => sectionObserver.observe(section));
+  document.querySelectorAll('.landing-step, .plan-card, .plans-comparison, .plans-signup-step').forEach(section => sectionObserver.observe(section));
 }
 
 $('privacy-open').addEventListener('click', () => {

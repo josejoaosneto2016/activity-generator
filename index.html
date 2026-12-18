@@ -230,7 +230,7 @@
             </a>
           </article>
         </div>
-        <div class="plans-comparison">
+        <div class="plans-comparison" id="plans-compare">
           <table>
             <caption>Compare os planos lado a lado</caption>
             <thead><tr><th scope="col">Recurso</th><th scope="col">Padrão</th><th scope="col">Plus</th></tr></thead>
@@ -244,36 +244,33 @@
           <p><strong>Nos dois planos</strong>, você pode editar questões, incluir gabarito, copiar o texto e imprimir a folha do aluno ou a versão do professor com gabarito.</p>
         </div>
         <section class="plans-signup-note" aria-labelledby="plans-signup-title">
-          <h3 id="plans-signup-title">Como Assinar?</h3>
+          <div class="plans-signup-heading">
+            <h3 id="plans-signup-title">Como Assinar?</h3>
+            <p>Escolha o plano, combine o pagamento e use os dados da assinatura para entrar no gerador.</p>
+          </div>
           <ol class="plans-signup-steps" role="list">
             <li class="plans-signup-step">
               <span class="plans-signup-number" aria-hidden="true">1</span>
               <div>
-                <h4>Escolha o plano</h4>
-                <ul class="plans-signup-details">
-                  <li><strong>Compare os planos.</strong> Veja o preço anual, o limite de atividades e os recursos de cada opção.</li>
-                  <li><strong>Abra a conversa.</strong> Clique em <strong>Assinar pelo WhatsApp</strong> no cartão escolhido e diga à equipe qual plano você quer assinar.</li>
-                </ul>
+                <h4>Escolha seu plano</h4>
+                <p>Compare o preço anual, a cota e os recursos do Padrão e do Plus. No cartão escolhido, clique em <strong>Assinar pelo WhatsApp</strong> e diga à equipe qual plano você quer.</p>
+                <a class="site-action signup-guide-action" href="#plans-compare">Comparar os planos <span aria-hidden="true">↑</span></a>
               </div>
             </li>
             <li class="plans-signup-step plans-signup-payment">
               <span class="plans-signup-number" aria-hidden="true">2</span>
               <div>
-                <h4>Combine o pagamento</h4>
-                <ul class="plans-signup-details">
-                  <li><strong>Confirme o valor anual.</strong> Na conversa do WhatsApp, confira o preço do plano escolhido e combine a forma de pagamento com a equipe.</li>
-                  <li><strong>Aguarde a liberação.</strong> A equipe confirma o pagamento e libera o acesso ao seu plano.</li>
-                </ul>
+                <h4>Confirme o pagamento</h4>
+                <p>Combine a forma de pagamento e confirme o valor anual na conversa. Após pagar, aguarde a confirmação da equipe e a liberação da assinatura.</p>
+                <p class="signup-guide-note">Antes de entrar, confirme seu nome de usuário e qual e-mail ficou cadastrado na assinatura.</p>
               </div>
             </li>
             <li class="plans-signup-step plans-signup-access">
               <span class="plans-signup-number" aria-hidden="true">3</span>
               <div>
-                <h4>Entre na sua conta</h4>
-                <ul class="plans-signup-details">
-                  <li><strong>Abra o login.</strong> Quando o acesso estiver liberado, toque em <strong>Entrar como assinante</strong> no topo da página.</li>
-                  <li><strong>Use os dados da assinatura.</strong> Informe seu nome de usuário e e-mail. Peça um código por e-mail ou entre com sua senha, se já tiver uma.</li>
-                </ul>
+                <h4>Faça seu primeiro acesso</h4>
+                <p>Informe o usuário e o e-mail cadastrados. Se já tiver uma senha, use-a. Se preferir, selecione <strong>Código por e-mail</strong>, clique em <strong>Enviar código</strong> e digite o código que receber.</p>
+                <button class="site-action signup-guide-action" type="button" id="signup-guide-login" aria-haspopup="dialog" aria-controls="subscriber-dialog">Entrar como assinante <span aria-hidden="true">→</span></button>
               </div>
             </li>
           </ol>

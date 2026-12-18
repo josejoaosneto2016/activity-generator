@@ -188,75 +188,84 @@
   transform: skewY(-30deg);
 }
 .plan-whatsapp-arrow { font-size: 1rem; line-height: 1; }
-.plans-signup-note {
-  padding: clamp(15px, 2.2vw, 25px);
-  border: 1px solid var(--landing-line);
-  border-radius: 18px;
-  background: var(--landing-paper);
+.plans-signup-note { --signup-gap: 16px; }
+.plans-signup-heading {
+  margin-bottom: var(--signup-gap);
+  padding: clamp(20px, 4vw, 36px);
+  border-radius: 24px;
+  color: white;
+  background: radial-gradient(circle,#ffffff1c 1px,transparent 1px) 0 0 / 18px 18px,
+    radial-gradient(ellipse at top right,#6254d0,transparent 74%),#292361;
 }
-.plans-signup-note h3 {
-  margin: 0 0 18px;
-  padding-inline-start: 11px;
-  border-inline-start: 4px solid var(--landing-accent);
-  color: var(--landing-accent);
-  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -.035em;
+.plans-signup-heading h3 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  letter-spacing: -.04em;
 }
+.plans-signup-heading p { color: #f1efff; margin: 8px 0 0; line-height: 1.55; }
 .plans-signup-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(12px, 1.6vw, 18px);
-  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--signup-gap);
   padding: 0;
+  margin: 0;
   list-style: none;
 }
 .plans-signup-step {
   --signup-step-accent: var(--landing-accent);
   --signup-step-tint: var(--landing-selection);
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(12px, 1.8vw, 20px);
-  padding: clamp(15px, 2.4vw, 26px);
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 24px);
   border: 1px solid var(--landing-line);
-  border-inline-start: 4px solid var(--signup-step-accent);
-  border-radius: 16px;
-  background: linear-gradient(125deg, var(--signup-step-tint), transparent 52%), var(--landing-paper);
+  border-block-start: 3px solid var(--signup-step-accent);
+  border-radius: 20px;
+  background: linear-gradient(155deg, var(--signup-step-tint), transparent 65%), var(--landing-paper);
+  box-shadow: 0 10px 24px #20243a0b;
 }
 .plans-signup-payment { --signup-step-accent: #795018; --signup-step-tint: #fff2d9; }
 .plans-signup-access { --signup-step-accent: #1d654b; --signup-step-tint: #e5f4ee; }
 .plans-signup-number {
   display: grid;
   place-items: center;
-  flex: none;
-  width: clamp(36px, 4.2vw, 48px);
-  height: clamp(36px, 4.2vw, 48px);
-  border: 1px solid var(--signup-step-accent);
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
   background: var(--signup-step-tint);
   color: var(--signup-step-accent);
+  border: 1px solid currentColor;
   font-size: 1.125rem;
   font-weight: 800;
 }
-.plans-signup-step h4 { margin: 2px 0 9px; font-size: clamp(1.15rem, 2.1vw, 1.45rem); line-height: 1.25; }
-.plans-signup-details {
-  max-width: 73ch;
-  margin: 0;
-  padding-inline-start: 1.2em;
-  color: var(--landing-copy);
-  font-size: clamp(1rem, 1.45vw, 1.0625rem);
-  line-height: 1.5;
-  list-style: disc;
+.plans-signup-step h4 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.25; }
+.plans-signup-step p { color: var(--landing-copy); margin: 8px 0 0; line-height: 1.55; }
+.plans-signup-step .signup-guide-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--signup-step-tint);
+  color: var(--signup-step-accent);
+  font-size: .9rem;
 }
-.plans-signup-details li + li { margin-top: 6px; }
-.plans-signup-details li::marker { color: var(--signup-step-accent); }
-.plans-signup-details strong { color: var(--signup-step-accent); }
-@media (max-width: 480px) {
-  .plans-signup-step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-  .plans-signup-step > div { display: contents; }
-  .plans-signup-step h4 { margin: 0; }
-  .plans-signup-details { grid-column: 1 / -1; }
+.plans-signup-step .signup-guide-action {
+  margin-top: 14px;
+  background: var(--signup-step-tint);
+  color: var(--signup-step-accent);
+  border: 1px solid var(--landing-line);
+  text-align: start;
+}
+.plans-signup-step .signup-guide-action:hover { border-color: var(--signup-step-accent); }
+.plans-signup-step .signup-guide-action:focus-visible { outline: 2px solid var(--signup-step-accent); outline-offset: 3px; }
+#plans-compare, #plans-signup-title { scroll-margin-block-start: 24px; }
+@media (max-width: 800px) {
+  .plans-signup-steps { grid-template-columns: minmax(0, 1fr); }
+  .plans-signup-step { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plans-signup-step.in-view { animation: step-reveal .5s ease-out; }
+  .plans-signup-step.in-view .plans-signup-number { animation: signup-number-arrive .52s ease-out; }
+  @keyframes signup-number-arrive { 45% { transform: scale(1.13); } }
 }
 @media (max-width: 680px) {
   .plans-grid { grid-template-columns: minmax(0, 1fr); }
