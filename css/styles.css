@@ -797,6 +797,7 @@
 }
 .landing-dark .subscriber-entry-arrow { background: #201d4924; }
 .landing-header .restricted-entry {
+  text-decoration: none;
   border-color: var(--landing-line);
   background: var(--landing-paper);
   color: var(--landing-accent);
@@ -985,6 +986,13 @@
 .subscriber-actions .primary:enabled:hover { background: #3046be; }
 .subscriber-actions .secondary { border-color: #cdd8f0; color: #334366; }
 .subscriber-actions .secondary:hover { background: #f0f4ff; }
+.admin-login-link {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  color: var(--login-accent);
+  font-weight: 600;
+}
 .subscriber-actions button:focus-visible { outline: 2px solid #3046be; outline-offset: 2px; }
 #subscriber-form { min-width: 0; padding: 26px clamp(18px, 4vw, 32px) 24px; }
 .subscriber-form-guide {

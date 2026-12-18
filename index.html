@@ -34,7 +34,7 @@
           <span>Entrar como assinante</span>
           <span class="subscriber-entry-arrow" aria-hidden="true">→</span>
         </button>
-        <button class="secondary subscriber-entry restricted-entry" id="restricted-open" type="button" aria-haspopup="dialog" aria-controls="restricted-dialog">Área Restrita</button>
+        <a class="secondary subscriber-entry restricted-entry" id="restricted-open" href="?area=proprietario">Área Restrita</a>
       </div>
     </header>
     <section class="landing-hero">
@@ -444,6 +444,7 @@
           <button class="secondary" type="submit" form="subscriber-cancel">Cancelar</button>
           <button id="subscriber-submit" class="primary" type="submit">Enviar código</button>
         </div>
+        <a class="admin-login-link" href="?area=proprietario">Entrar como administrador</a>
       </form>
     </div>
     <form id="subscriber-cancel" method="dialog" hidden></form>
@@ -452,8 +453,8 @@
     <div class="owner-dialog-header">
       <span class="owner-dialog-icon" aria-hidden="true"></span>
       <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
-      <h2 id="restricted-title">Entrar na Área Restrita</h2>
-      <p id="restricted-description">Informe seu e-mail e sua senha.</p>
+      <h2 id="restricted-title">Área Restrita</h2>
+      <p id="restricted-description">Use o e-mail e a senha de administrador. Não é necessário ter assinatura.</p>
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
       <button class="secondary" id="owner-signout" type="button">Sair da Área Restrita</button>

@@ -204,10 +204,6 @@ $('landing-quiz').addEventListener('change', () => {
   delete feedback.dataset.result;
 });
 document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
-$('restricted-open').addEventListener('click', () => {
-  profileAccessVersion += 1;
-  openRestrictedDialog();
-});
 
 function openOwnerArea() {
   $('restricted-title').textContent = 'Área Restrita';
@@ -223,8 +219,6 @@ function openRestrictedDialog() {
   restrictedForm.hidden = false;
   $('subscriber-management').hidden = true;
   setPasswordVisibility($('restricted-password'), $('restricted-password-toggle'), false);
-  $('restricted-title').textContent = 'Entrar na Área Restrita';
-  $('restricted-description').textContent = 'Informe seu e-mail e sua senha.';
   $('restricted-error').hidden = true;
   if (!restrictedDialog.open) restrictedDialog.showModal();
   $('restricted-email').focus();
