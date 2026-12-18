@@ -16,7 +16,7 @@
     <header class="landing-header">
       <div class="landing-brand">
         <img src="./logo-activity-generator-transparent.png" alt="Activity Generator" width="150">
-        <p class="landing-tagline">Crie. Aprenda. <span>Compartilhe.</span></p>
+        <p class="landing-tagline">Crie. Aprenda. <span>Compartilhe.<svg class="brand-stroke" viewBox="0 0 144 18" aria-hidden="true"><path pathLength="1" d="M3 14Q54 0 123 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path fill="currentColor" d="M134 0Q135 8 144 9Q135 10 134 18Q133 10 124 9Q133 8 134 0"/></svg></span></p>
       </div>
       <div class="landing-header-actions">
         <button class="theme-toggle" id="landing-theme-toggle" type="button" aria-label="Tema escuro" aria-pressed="false">
@@ -36,6 +36,12 @@
         </button>
         <a class="secondary subscriber-entry restricted-entry" id="restricted-open" href="?area=proprietario"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg>Área Restrita</a>
       </div>
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#demo-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M10 8l6 4-6 4z"/></svg>Experimentar</a>
+        <a href="#landing-how-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1"/></svg>Como funciona</a>
+        <a href="#plans-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9l10 10-8 8L3 11z M8 8h.2"/></svg>Planos</a>
+        <a href="#faq-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v14H9l-6 4z M9 9a3 3 0 1 1 4 3l-1 1 M12 15h.1"/></svg>Dúvidas</a>
+      </nav>
     </header>
     <section class="landing-hero">
       <div class="landing-hero-copy">
@@ -309,7 +315,7 @@
     <header>
       <div class="brand">
         <img id="workspace-logo" src="./logo-activity-generator-transparent.png" alt="Activity Generator">
-        <div class="brand-copy">Crie. Aprenda. Compartilhe.</div>
+        <div class="brand-copy">Crie. Aprenda. <span>Compartilhe.<svg class="brand-stroke" viewBox="0 0 144 18" aria-hidden="true"><path pathLength="1" d="M3 14Q54 0 123 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path fill="currentColor" d="M134 0Q135 8 144 9Q135 10 134 18Q133 10 124 9Q133 8 134 0"/></svg></span></div>
       </div>
       <div class="workspace-account">
         <div class="account-profile" id="welcome-user" tabindex="-1">
@@ -326,6 +332,10 @@
           Sair
         </button>
       </div>
+      <nav class="header-nav" aria-label="Atalhos do gerador">
+        <a href="#personalize-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/></svg>Criar atividade</a>
+        <a href="#minhas-atividades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a9 9 0 1 1 0 6 M4 4v5h5 M12 7v5l4 2"/></svg>Minhas atividades</a>
+      </nav>
     </header>
 
     <section class="hero creator-banner">
@@ -401,7 +411,7 @@
       </section>
     </main>
 
-    <section class="history">
+    <section class="history" id="minhas-atividades">
       <div class="section-head">
         <div><h2>Minhas atividades</h2><p>Atividades criadas neste navegador.</p></div>
         <button class="secondary" id="limpar" type="button"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7"/></svg>Limpar lista</button>
