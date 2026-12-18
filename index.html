@@ -520,11 +520,29 @@
       <p>A nova senha substitui a anterior e encerra as sessões abertas com ela. Nenhum código será enviado.</p>
       <div class="field">
         <label for="new-subscriber-password">Nova senha (mínimo de 12 caracteres)</label>
-        <input type="password" id="new-subscriber-password" autocomplete="new-password" minlength="12" maxlength="256" required>
+        <div class="password-field">
+          <input type="password" id="new-subscriber-password" autocomplete="new-password" minlength="12" maxlength="256" required>
+          <button id="new-subscriber-password-toggle" class="password-toggle" type="button" data-label="nova senha" aria-label="Mostrar nova senha" aria-controls="new-subscriber-password">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.5"/>
+              <path class="password-slash" d="m3 3 18 18"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="field">
         <label for="confirm-subscriber-password">Confirme a nova senha</label>
-        <input type="password" id="confirm-subscriber-password" autocomplete="new-password" minlength="12" maxlength="256" required>
+        <div class="password-field">
+          <input type="password" id="confirm-subscriber-password" autocomplete="new-password" minlength="12" maxlength="256" required>
+          <button id="confirm-subscriber-password-toggle" class="password-toggle" type="button" data-label="confirmação da senha" aria-label="Mostrar confirmação da senha" aria-controls="confirm-subscriber-password">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.5"/>
+              <path class="password-slash" d="m3 3 18 18"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <p id="owner-password-error" role="alert"></p>
       <div class="subscriber-actions owner-dialog-actions">

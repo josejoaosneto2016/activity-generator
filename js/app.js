@@ -147,7 +147,7 @@ function prepareProfileAccess() {
 
 function setPasswordVisibility(input, button, visible) {
   input.type = visible ? 'text' : 'password';
-  button.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
+  button.setAttribute('aria-label', (visible ? 'Ocultar ' : 'Mostrar ') + (button.dataset.label || 'senha'));
 }
 
 function lockProfile() {
@@ -247,6 +247,9 @@ let passwordTarget;
 $('cancel-password').addEventListener('click', () => passwordDialog.close());
 passwordDialog.addEventListener('close', () => {
   passwordForm.reset();
+  for (const button of passwordForm.querySelectorAll('.password-toggle')) {
+    setPasswordVisibility($(button.getAttribute('aria-controls')), button, false);
+  }
   passwordTarget = null;
 });
 passwordDialog.addEventListener('cancel', event => {
