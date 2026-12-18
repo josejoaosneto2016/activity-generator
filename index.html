@@ -536,8 +536,14 @@
       <span class="owner-dialog-icon" aria-hidden="true"></span>
       <button class="subscriber-close" type="submit" form="restricted-cancel" aria-label="Fechar Área Restrita">×</button>
       <span class="owner-brand">Activity Generator</span>
+      <span class="subscriber-brand owner-login-only"><img src="./logo-activity-generator-transparent.png" alt="Activity Generator"></span>
       <h2 id="restricted-title">Área Restrita</h2>
-      <p id="restricted-description">Entre como administrador para acompanhar o uso da IA e gerenciar assinaturas.</p>
+      <p id="restricted-description">Acompanhe o uso da IA e gerencie as assinaturas em um só lugar.</p>
+      <ul class="subscriber-benefits owner-login-only" role="list">
+        <li>Consulte as atividades geradas hoje</li>
+        <li>Cadastre e localize assinantes</li>
+        <li>Ajuste planos, vencimentos e cotas</li>
+      </ul>
     </div>
     <form id="subscriber-management" action="/api/restricted-login" method="post" hidden>
       <div class="owner-tools">
@@ -603,17 +609,18 @@
       </section>
     </form>
     <form id="restricted-form" method="post" action="/api/restricted-login">
-      <h3>Acesso administrativo</h3>
-      <p class="owner-guide">Use suas credenciais de administrador. Você não precisa de uma assinatura.</p>
+      <div class="owner-badge"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5z M8 11l3 3 5-5"/></svg>Acesso administrativo</div>
+      <h3>Entre no painel</h3>
+      <p class="owner-guide">Informe o e-mail e a senha da conta de administrador. Não é preciso ter uma assinatura.</p>
       <fieldset id="owner-fields">
       <div class="field">
         <label for="restricted-email">E-mail do administrador</label>
-        <input id="restricted-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        <input id="restricted-email" placeholder="admin@exemplo.com" name="email" type="email" autocomplete="username" maxlength="254" required>
       </div>
       <div class="field">
         <label for="restricted-password">Senha</label>
         <div class="password-field">
-          <input id="restricted-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+          <input id="restricted-password" placeholder="Digite sua senha" name="password" type="password" autocomplete="current-password" maxlength="256" required>
           <button id="restricted-password-toggle" class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="restricted-password">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
@@ -627,9 +634,25 @@
       <p id="restricted-error" role="alert" hidden></p>
       <div class="subscriber-actions owner-dialog-actions">
         <button class="secondary" type="submit" form="restricted-cancel"><span aria-hidden="true">←</span> Voltar</button>
-        <button class="primary" id="restricted-submit" type="submit">Entrar</button>
+        <button class="primary" id="restricted-submit" type="submit">Entrar no painel</button>
       </div>
+      <details class="login-help" id="owner-login-help">
+        <summary><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3l-1 1v1 M12 17h.1"/></svg>Precisa de ajuda para entrar?<span aria-hidden="true"></span></summary>
+        <div class="help-answers">
+          <strong>O painel não abriu?</strong>
+          <p>Confira se usou o e-mail de administrador. Verifique a tecla Caps Lock e use o ícone de olho para conferir a senha em um local privado.</p>
+          <strong>Esqueceu a senha?</strong>
+          <p>Entre em contato com o responsável pela configuração do site. Nunca envie sua senha por mensagem.</p>
+        </div>
+      </details>
     </form>
+    <div class="admin-access owner-login-only">
+      <button id="owner-to-subscriber" class="admin-login-link" type="button">
+        <svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1z M12 6v14"/></svg>
+        <span>Entrar como assinante<small>Crie e imprima atividades</small></span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
     <form id="restricted-cancel" method="dialog" hidden></form>
   </dialog>
   <dialog id="subscription-dialog" class="restricted-dialog owner-dialog" aria-labelledby="subscription-title">

@@ -256,7 +256,6 @@ function lockProfile() {
 const restrictedDialog = $('restricted-dialog');
 const restrictedForm = $('restricted-form');
 const subscriberManagement = $('subscriber-management');
-const ownerPage = new URLSearchParams(location.search).get('area') === 'proprietario';
 function openProfileAccess() {
   profileAccessVersion += 1;
   $('landing-screen').hidden = true;
@@ -429,6 +428,7 @@ restrictedDialog.addEventListener('close', () => {
   displayDashboard({}, '');
   restrictedRequest?.abort();
   subscriberManagementRequest?.abort();
+  $('owner-login-help').open = false;
   restrictedForm.reset();
   subscriberManagement.reset();
   $('paid-registration-status').textContent = '';
@@ -800,6 +800,7 @@ async function submitOwnerLogin() {
   const request = new AbortController();
   restrictedRequest = request;
   const body = Object.fromEntries(new FormData(restrictedForm));
+  submit.textContent = 'Verificando…';
   submit.disabled = true;
   try {
     const response = await fetch(restrictedForm.action, {
@@ -823,6 +824,7 @@ async function submitOwnerLogin() {
       : failure.message;
     error.hidden = false;
   } finally {
+    submit.textContent = 'Entrar no painel';
     submit.disabled = false;
   }
 }
@@ -875,8 +877,18 @@ function resetSubscriberCode() {
   updateSubscriberMethod();
 }
 
-$('login-help').addEventListener('toggle', event => {
-  if (event.target.open) event.target.scrollIntoView({ block: 'nearest' });
+for (const help of document.querySelectorAll('.login-help')) {
+  help.addEventListener('toggle', () => {
+    if (help.open) help.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+$('owner-to-subscriber').addEventListener('click', () => {
+  restrictedDialog.close();
+  const url = new URL(location.href);
+  url.searchParams.delete('area');
+  history.replaceState(history.state, '', url);
+  $('subscriber-open').click();
 });
 
 $('login-use-code').addEventListener('click', () => {
@@ -1001,7 +1013,7 @@ $('subscriber-signout').addEventListener('click', async () => {
   }
 });
 function restoreEntry() {
-  if (ownerPage) {
+  if (new URLSearchParams(location.search).get('area') === 'proprietario') {
     openRestrictedDialog();
     return;
   }

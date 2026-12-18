@@ -2404,3 +2404,82 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   }
   .header-nav svg { transition: transform .25s ease, stroke .2s ease; }
 }
+
+/* The login shares the subscriber design. The management panel keeps its own layout. */
+#restricted-dialog:has(#restricted-form[hidden]) .owner-login-only { display: none; }
+#restricted-dialog[open]:has(#restricted-form:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-rows: 1fr auto;
+  width: min(100% - 28px, 900px);
+  --login-field: var(--owner-field);
+  --login-muted: var(--owner-muted);
+  --login-accent: var(--owner-focus);
+  --login-border: var(--owner-border);
+}
+#restricted-dialog:has(#restricted-form:not([hidden])) .owner-dialog-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(22px, 3vw, 36px);
+  border-bottom: none;
+  background: radial-gradient(circle,#ffffff17 1px,transparent 1px) 0 0/18px 18px,
+    radial-gradient(ellipse at top right,#6252c2,transparent 78%),#25204f;
+}
+#restricted-dialog:has(#restricted-form:not([hidden])) :is(.owner-dialog-icon,.owner-brand) { display: none; }
+#restricted-dialog:has(#restricted-form:not([hidden])) #restricted-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  color: #ffdf96;
+}
+#restricted-dialog .subscriber-benefits { color: white; }
+@media (min-width: 701px) {
+  #restricted-dialog:has(#restricted-form:not([hidden])) .owner-dialog-header { position: static; }
+  #restricted-dialog:has(#restricted-form:not([hidden])) .subscriber-close {
+    background: var(--owner-field);
+    border-color: var(--owner-border);
+    color: var(--owner-focus);
+    outline-color: var(--owner-focus);
+  }
+  #restricted-dialog:has(#restricted-form:not([hidden])) .subscriber-close:hover { border-color: var(--owner-focus); }
+  .owner-badge { max-width: calc(100% - 46px); }
+}
+#owner-to-subscriber { width: 100%; text-align: left; }
+#restricted-form { grid-area: 1 / 2 / 3 / 3; min-width: 0; }
+#restricted-form h3 { font-size: 1.55rem; letter-spacing: -.035em; }
+#restricted-form .field input { min-height: 48px; }
+.owner-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 8px 12px;
+  margin: 0 0 14px;
+  border-radius: 20px;
+  background: var(--owner-field);
+  color: var(--owner-focus);
+  font-weight: 750;
+  font-size: .82rem;
+}
+#restricted-submit:disabled { cursor: wait; }
+@media (max-width: 700px) {
+  #restricted-dialog[open]:has(#restricted-form:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  #restricted-form { grid-area: auto; padding-block: 15px; }
+  #restricted-form .owner-badge { margin-bottom: 8px; padding: 4px 8px; }
+  #restricted-form .owner-guide { margin-bottom: 12px; font-size: .875rem; }
+  #restricted-form .field { margin-bottom: 10px; }
+  #restricted-form .login-help { margin-top: 10px; }
+  #restricted-form .login-help summary { padding: 10px; }
+  #restricted-dialog .subscriber-brand { margin-bottom: 12px; }
+  #restricted-dialog:has(#restricted-form:not([hidden])) .owner-dialog-header { padding: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #restricted-dialog[open]:has(#restricted-form:not([hidden])) { animation: access-arrive .28s ease-out; }
+  .owner-badge svg { animation: access-select .5s .2s ease-out; }
+  #restricted-form input { transition: border-color .2s, background-color .2s, box-shadow .2s; }
+  #restricted-error:not([hidden]) { animation: access-arrive .22s ease-out; }
+}
