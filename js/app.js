@@ -1104,6 +1104,14 @@ if ('IntersectionObserver' in window) {
     observer.disconnect();
   }, { threshold: 0.5 });
   flightObserver.observe(document.querySelector('.footer-flight'));
+  const stepObserver = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in-view');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.landing-step').forEach(step => stepObserver.observe(step));
 }
 
 $('privacy-open').addEventListener('click', () => {

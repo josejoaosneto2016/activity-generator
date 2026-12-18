@@ -107,8 +107,10 @@
       </figure>
     </section>
     <section class="landing-how" aria-labelledby="landing-how-title">
-      <h2 id="landing-how-title">Do tema à impressão em três passos</h2>
-      <p class="landing-how-intro">Acompanhe uma atividade de Matemática, da escolha do tema à folha pronta para a turma.</p>
+      <div class="landing-how-heading">
+        <h2 id="landing-how-title">Do tema à impressão em três passos</h2>
+        <p class="landing-how-intro">Veja como uma aula sobre frações vira uma atividade para o 5º ano, com folha do aluno e gabarito do professor.</p>
+      </div>
       <ol class="landing-steps" role="list">
         <li class="landing-step">
           <div class="landing-step-copy">
@@ -143,7 +145,8 @@
             </ul>
           </div>
           <div class="landing-step-example">
-            <h4>Questão aberta</h4>
+            <h4>Exemplo de questão gerada</h4>
+            <p class="step-format">Questão aberta · O aluno explica o raciocínio</p>
             <strong>Ana comeu 2/8 de uma pizza e Leo comeu 3/8. Quem comeu mais?</strong>
             <div class="landing-step-bars" aria-hidden="true">
               <div><span>Ana</span><span class="landing-step-bar landing-step-bar-two"></span></div>
@@ -163,10 +166,18 @@
             </ul>
           </div>
           <div class="landing-step-example">
-            <h4>Gabarito comentado</h4>
-            <strong>Leo comeu mais.</strong>
-            <p class="landing-step-comparison"><span role="img" aria-label="Três oitavos é maior que dois oitavos">3/8 &gt; 2/8</span></p>
-            <p>Como as fatias têm o mesmo tamanho, basta comparar os numeradores. Três fatias são mais que duas.</p>
+            <h4>Compare as versões para impressão</h4>
+            <details class="step-print" name="how-print" open>
+              <summary>Folha do aluno</summary>
+              <div><strong>Frações no dia a dia</strong>
+              <p>Ana comeu 2/8 de uma pizza e Leo comeu 3/8. Quem comeu mais? Explique.</p>
+              <span class="step-answer-line" aria-hidden="true"></span></div>
+            </details>
+            <details class="step-print" name="how-print">
+              <summary>Versão do professor</summary>
+              <div><strong>Gabarito · Leo comeu mais.</strong>
+              <p>Como o denominador é igual, compare os numeradores. Três fatias são mais que duas.</p></div>
+            </details>
           </div>
         </li>
       </ol>
