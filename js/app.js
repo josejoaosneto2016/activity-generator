@@ -1326,7 +1326,8 @@ async function generateActivity(event) {
   }
 
   button.disabled = true;
-  button.textContent = '⏳ Criando questões…';
+  const stopSpinner = showDelayedSpinner(button);
+  button.textContent = 'Criando questões…';
   const allowVireonix = backupOption.checked;
   const profile = activeProfile;
   try {
@@ -1353,6 +1354,7 @@ async function generateActivity(event) {
       generationError.hidden = false;
     }
   } finally {
+    stopSpinner();
     button.disabled = false;
     button.textContent = '✨ Gerar atividade';
   }

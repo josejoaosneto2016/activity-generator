@@ -2484,7 +2484,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   #restricted-error:not([hidden]) { animation: access-arrive .22s ease-out; }
 }
 
-:is(#subscriber-submit, #restricted-submit, .plan-whatsapp).show-spinner::before {
+:is(#subscriber-submit, #restricted-submit, #gerar, .plan-whatsapp).show-spinner::before {
   content: "";
   position: static;
   display: inline-block;
