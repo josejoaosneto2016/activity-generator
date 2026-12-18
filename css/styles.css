@@ -24,7 +24,7 @@
   margin-bottom: clamp(22px, 3vw, 36px);
 }
 .plans-content { width: min(100%, 1040px); }
-.plans-content > h2 {
+.plans-heading h2 {
   margin: 0;
   scroll-margin-block-start: 24px;
   text-align: center;
@@ -32,15 +32,14 @@
   line-height: 1.05;
   letter-spacing: -.055em;
 }
-.plans-content > h2::after {
-  content: "";
-  display: block;
-  width: 54px;
-  height: 4px;
-  margin: 12px auto 0;
-  border-radius: 4px;
-  background: var(--landing-accent);
+.plans-heading {
+  padding: clamp(24px, 5vw, 48px) 18px;
+  border-radius: 26px;
+  color: white;
+  background: radial-gradient(circle,#ffffff20 1px,transparent 1px) 0 0 / 18px 18px,
+    radial-gradient(ellipse at top right,#6254d0,transparent 74%),#292361;
 }
+.plans-heading .plans-intro { color: #f1efff; }
 .plans-intro { max-width: 58ch; margin: 12px auto 0; text-align: center; color: var(--landing-copy); line-height: 1.6; }
 .plans-grid {
   display: grid;
@@ -2524,4 +2523,27 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   .step-print[open] > div { animation: step-reveal .28s ease-out; }
   @keyframes step-reveal { from { opacity: .45; transform: translateY(8px); } }
   @keyframes step-bar-fill { from { transform: scaleX(.12); } }
+}
+
+.plans-comparison {
+  padding: clamp(12px, 3vw, 28px);
+  margin-block: 26px;
+  border: 1px solid var(--landing-line);
+  border-radius: 24px;
+  background: var(--landing-paper);
+  box-shadow: 0 12px 26px #20243a10;
+}
+.plans-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
+.plans-comparison caption { font-size: clamp(1.2rem, 3vw, 1.7rem); font-weight: 800; text-align: start; margin-bottom: 16px; letter-spacing: -.025em; }
+.plans-comparison :is(th,td) { padding: clamp(6px, 1.5vw, 15px); text-align: start; overflow-wrap: break-word; }
+.plans-comparison thead th:first-child { width: 42%; }
+.plans-comparison thead th { color: var(--landing-accent); background: var(--landing-selection); }
+.plans-comparison :is(th,td):last-child { background: color-mix(in srgb, #fbba4f 16%, var(--landing-paper)); font-weight: 750; }
+.plans-comparison tbody tr { border-bottom: 1px solid var(--landing-line); }
+.plans-comparison > p { color: var(--landing-copy); line-height: 1.55; margin-bottom: 0; }
+@media (max-width: 480px) { .plans-comparison table { font-size: .84rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .plans-comparison.in-view table, .plan-card.in-view .plan-summary { animation: step-reveal .5s ease-out; }
+  .plan-card:hover .plan-brand { transform: translateY(-3px); }
+  .plan-brand { transition: transform .25s ease-out; }
 }

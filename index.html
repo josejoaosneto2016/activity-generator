@@ -184,8 +184,10 @@
     </section>
     <section class="plans-screen" id="plans-screen" aria-labelledby="plans-title">
       <div class="plans-content">
-        <h2 id="plans-title" tabindex="-1">Escolha seu plano</h2>
-        <p class="plans-intro">Para revisões e tarefas semanais, o plano padrão oferece 300 atividades por ano. Para várias turmas ou questões com ilustrações, o Plus oferece 600.</p>
+        <div class="plans-heading">
+          <h2 id="plans-title" tabindex="-1">Escolha seu plano</h2>
+          <p class="plans-intro">Compare o preço anual, a cota de atividades e os recursos de cada plano antes de assinar.</p>
+        </div>
         <div class="plans-grid">
           <article class="plan-card" aria-labelledby="plan-standard-title">
             <div class="plan-card-heading">
@@ -197,12 +199,9 @@
               <div class="plan-price"><dt>Assinatura</dt><dd><strong>R$ 95,88</strong> <span>por ano</span></dd></div>
               <div class="plan-limit"><dt>Limite de geração</dt><dd><strong>300</strong> <span>atividades por ano</span></dd></div>
             </dl>
-            <h4>Recursos do plano</h4>
             <ul class="plan-features" role="list">
-              <li><div><strong>Tipos de questão</strong><span>Questões abertas, de múltipla escolha ou dos dois tipos.</span></div></li>
-              <li><div><strong>Questões por atividade</strong><span>Escolha 5, 10, 15 ou 20 questões.</span></div></li>
-              <li><div><strong>Edição e gabarito</strong><span>Revise as questões e inclua o gabarito se quiser.</span></div></li>
-              <li><div><strong>Cópia e impressão</strong><span>Copie o texto ou imprima a folha do aluno e a versão com gabarito.</span></div></li>
+              <li>5, 10, 15 ou 20 questões por atividade</li>
+              <li>Questões abertas, de múltipla escolha ou mistas</li>
             </ul>
             <a class="primary plan-whatsapp" data-plan="standard" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer" aria-label="Assinar Activity Generator pelo WhatsApp">
               <span class="plan-whatsapp-chat" aria-hidden="true"></span>
@@ -220,12 +219,9 @@
               <div class="plan-price"><dt>Assinatura</dt><dd><strong>R$ 143,88</strong> <span>por ano</span></dd></div>
               <div class="plan-limit"><dt>Limite de geração</dt><dd><strong>600</strong> <span>atividades por ano</span></dd></div>
             </dl>
-            <h4>Recursos do plano</h4>
             <ul class="plan-features" role="list">
-              <li><div><strong>Tipos de questão</strong><span>Questões abertas e de múltipla escolha, com <strong class="plan-feature-highlight">opção de ilustrações</strong>.</span></div></li>
-              <li><div><strong>Questões por atividade</strong><span>Escolha de <strong class="plan-feature-highlight">1 a 20 questões</strong>.</span></div></li>
-              <li><div><strong>Edição e gabarito</strong><span>Revise as questões e inclua o gabarito se quiser.</span></div></li>
-              <li><div><strong>Cópia e impressão</strong><span>Copie o texto ou imprima a folha do aluno e a versão com gabarito.</span></div></li>
+              <li>De 1 a 20 questões por atividade</li>
+              <li>Questões com ilustrações opcionais</li>
             </ul>
             <a class="primary plan-whatsapp" data-plan="plus" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer" aria-label="Assinar Activity Generator Plus pelo WhatsApp">
               <span class="plan-whatsapp-chat" aria-hidden="true"></span>
@@ -233,6 +229,19 @@
               <span class="plan-whatsapp-arrow" aria-hidden="true">↗</span>
             </a>
           </article>
+        </div>
+        <div class="plans-comparison">
+          <table>
+            <caption>Compare os planos lado a lado</caption>
+            <thead><tr><th scope="col">Recurso</th><th scope="col">Padrão</th><th scope="col">Plus</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Assinatura anual</th><td>R$ 95,88</td><td>R$ 143,88</td></tr>
+              <tr><th scope="row">Atividades por ano</th><td>300</td><td>600</td></tr>
+              <tr><th scope="row">Questões por atividade</th><td>5, 10, 15 ou 20</td><td>De 1 a 20</td></tr>
+              <tr><th scope="row">Ilustrações nas questões</th><td>Indisponíveis</td><td>Opcionais</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Nos dois planos</strong>, você pode editar questões, incluir gabarito, copiar o texto e imprimir a folha do aluno ou a versão do professor com gabarito.</p>
         </div>
         <section class="plans-signup-note" aria-labelledby="plans-signup-title">
           <h3 id="plans-signup-title">Como Assinar?</h3>
