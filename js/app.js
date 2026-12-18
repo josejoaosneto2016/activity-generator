@@ -1,4 +1,30 @@
 const $ = (id) => document.getElementById(id);
+// Reserve the original header space so pinning never moves the page content.
+const pageHeaders = document.querySelectorAll('.landing-header, .app > header');
+const root = document.documentElement;
+function pinHeader() {
+  root.classList.toggle('header-pinned', window.scrollY >= 24);
+}
+function measureHeader() {
+  root.classList.remove('header-pinned');
+  const header = Array.from(pageHeaders).find(item => item.offsetHeight);
+  root.style.setProperty('--header-space', (header?.offsetHeight || 0) + 'px');
+  pinHeader();
+}
+const headerObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    if (!target.offsetHeight) continue;
+    if (!root.classList.contains('header-pinned')) {
+      root.style.setProperty('--header-space', target.offsetHeight + 'px');
+    }
+    root.style.setProperty('--header-height', target.offsetHeight + 'px');
+  }
+});
+pageHeaders.forEach(header => headerObserver.observe(header));
+window.addEventListener('scroll', pinHeader, { passive: true });
+window.addEventListener('resize', measureHeader);
+measureHeader();
+
 const landingTheme = $('landing-theme-toggle');
 const landingThemeKey = 'activity-generator-landing-theme';
 
