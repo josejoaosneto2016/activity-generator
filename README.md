@@ -50,6 +50,12 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 
 ## Configuração da IA
 
+O servidor tenta o OpenRouter e, se houver erro, demora excessiva ou questões inválidas, tenta o Vercel AI Gateway com a identidade OIDC do projeto. A segunda API só usa `nvidia/nemotron-3.5-lightning-free` quando o catálogo informa preço zero para entrada e saída. A Vercel pode exigir a verificação da conta com cartão mesmo para o modelo gratuito. Sem acesso, a geração segue para as fontes locais.
+
+Para estados e regiões, o servidor consulta a lista pública de UFs do IBGE sem enviar o assunto nem os dados do assinante. O banco próprio em `lib/question-bank.js` inclui uma cópia local e modelos em português. Consulte **Temas disponíveis mesmo sem IA** no formulário. Cada atividade entregue conta uma vez no plano. Uma tentativa sem resultado libera a reserva.
+
+Execute `node --test scripts/*.test.js` e `node scripts/free-smoke.js bank` para testes locais. Para testes reais, substitua `bank` por `ibge`, `openrouter` ou `vercel` em um ambiente com as credenciais da fonte escolhida. Esses testes não acessam o cadastro nem descontam atividades de assinantes.
+
 - `OPENROUTER_API_KEY`: segredo criado na conta OpenRouter do seu pai.
 - Configure um teto de gasto para essa chave na conta do OpenRouter para limitar o custo do projeto.
 - `OPENROUTER_MODEL`: use `openrouter/free` para seleção automática ou um modelo com sufixo `:free`. Outros valores usam o roteador gratuito. A disponibilidade e os limites de requisições dependem do OpenRouter.

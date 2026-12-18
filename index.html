@@ -364,6 +364,17 @@
               <span id="topic-count">0 / 2.000</span>
             </div>
             <p class="topic-privacy" id="topic-privacy">O assunto é enviado ao serviço de IA. Evite nomes, notas e outros dados pessoais de alunos.</p>
+            <details class="bank-topics">
+              <summary>Temas disponíveis mesmo sem IA</summary>
+              <p>Se as IAs falharem, o site tenta o banco de questões em português. Selecione a matéria e use um dos temas abaixo.</p>
+              <ul>
+                <li><strong>Matemática</strong> — Adição, Subtração, Multiplicação, Divisão, Quatro operações, Tabuada do 7 ou Frações. Para ilustrações, use Frações.</li>
+                <li><strong>Português</strong> — Antônimos ou Plural.</li>
+                <li><strong>Geografia</strong> — Capitais do Brasil, Estados do Brasil, Regiões do Brasil ou Siglas dos estados.</li>
+                <li><strong>Ciências</strong> — Vertebrados ou Tabela periódica.</li>
+                <li><strong>Inglês</strong> — Animais.</li>
+              </ul>
+            </details>
           </div>
           <div class="field"><label for="tipo">Tipo de questões</label><select id="tipo" name="tipo"><option value="mistas">Variadas (marcar e responder)</option><option value="marcar">Somente múltipla escolha</option><option value="abertas">Somente para responder</option></select></div>
           <div class="field"><label for="gabarito">Gabarito</label><select id="gabarito" name="gabarito"><option value="sim">Incluir gabarito ao final</option><option value="nao">Não incluir gabarito</option></select></div>
@@ -573,7 +584,7 @@
       </section>
       <section>
         <h3>Geração com IA</h3>
-        <p>O assunto e as opções da atividade são enviados ao OpenRouter para gerar as questões. Use temas genéricos e evite enviar informações pessoais de alunos.</p>
+        <p>Enviamos o assunto e as opções ao OpenRouter. Se ele falhar, tentamos o AI Gateway da Vercel e, em seguida, o banco próprio de questões. Para estados e regiões, podemos consultar a lista pública do IBGE sem enviar os dados do pedido. Evite informar dados pessoais de alunos.</p>
       </section>
       <section>
         <h3>Perfil e histórico</h3>

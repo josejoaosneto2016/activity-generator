@@ -3,6 +3,9 @@ const { readSubscriber, supabase } = require('./subscribers');
 const { allowAttempt, securityRpc } = require('../lib/security');
 const { languages, subjects, grades, questionTypes } = require('../js/activity-options');
 
+const freeAI = require('../lib/free-ai');
+const questionBank = require('../lib/question-bank');
+
 const shapes = ['retangulo', 'elipse', 'linha', 'texto'];
 const colors = ['azul', 'verde', 'vermelho', 'amarelo', 'cinza'];
 
@@ -136,7 +139,6 @@ module.exports = async (req, res) => {
     return sendJson(res, 400, { error: 'Escolha um ano escolar disponível no seu plano.' });
   }
   const language = languages.plus[req.body.idioma];
-  if (!process.env.OPENROUTER_API_KEY) return sendJson(res, 503, { error: 'O servidor ainda não está configurado com a chave do OpenRouter.' });
 
   const settings = { ...req.body, quantidade, tipo, withImages, assunto: req.body.assunto.trim() };
   const format = {
@@ -179,42 +181,46 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const openRouterResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      signal: AbortSignal.timeout(45_000),
-      headers: {
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'X-Title': 'Activity Generator'
-      },
-      body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL?.trim().endsWith(':free')
-          ? process.env.OPENROUTER_MODEL.trim() : 'openrouter/free',
-        messages: [
-          { role: 'system', content: instruction },
-          { role: 'user', content: input }
-        ],
-        response_format: format,
-        reasoning_effort: 'low',
-        max_completion_tokens: withImages ? 14000 : 7000
-      })
-    });
-    if (!openRouterResponse.ok) {
-      await release();
-      console.error('OpenRouter API error:', openRouterResponse.status);
-      if (openRouterResponse.status === 429) return sendJson(res, 429, { error: 'O OpenRouter está limitando os pedidos gratuitos. Tente novamente mais tarde.' });
-      if (openRouterResponse.status === 402) return sendJson(res, 503, { error: 'O OpenRouter não liberou a geração gratuita para esta conta. Avise o administrador.' });
-      if (openRouterResponse.status === 401 || openRouterResponse.status === 403) return sendJson(res, 503, { error: 'A chave do OpenRouter não foi aceita. Peça a um adulto para conferir a configuração.' });
-      return sendJson(res, 502, { error: 'A IA não conseguiu gerar a atividade agora. Tente novamente.' });
+    const request = {
+      messages: [{ role: 'system', content: instruction }, { role: 'user', content: input }],
+      response_format: format, max_completion_tokens: withImages ? 14000 : 7000
+    };
+    let activity, source;
+    for (const [provider, token] of [
+      ['openrouter', process.env.OPENROUTER_API_KEY],
+      ['vercel', process.env.VERCEL_OIDC_TOKEN || (process.env.VERCEL === '1' && req.headers['x-vercel-oidc-token'])]
+    ]) {
+      if (!token) continue;
+      try {
+        const candidate = await freeAI.generate(provider, token, request);
+        if (!validateActivity(candidate, settings)) throw new Error('invalid');
+        activity = candidate;
+        source = provider;
+        break;
+      } catch (error) {
+        console.warn('Generation unavailable:', provider, /^([0-9]{3}|invalid|pricing|catalog|empty)$/.test(error.message) ? error.message : error.name);
+      }
     }
-    const result = await openRouterResponse.json();
-    const outputText = result.choices?.[0]?.message?.content;
-    if (typeof outputText !== 'string') throw new Error('A resposta do OpenRouter veio vazia.');
-    const activity = JSON.parse(outputText);
-    if (!validateActivity(activity, settings)) throw new Error('A resposta da IA não passou pela validação.');
+    if (!activity) {
+      try {
+        const regional = await questionBank.fromIBGE(settings);
+        if (validateActivity(regional, settings)) {
+          activity = regional;
+          source = 'ibge';
+        }
+      } catch { console.warn('IBGE unavailable'); }
+    }
+    if (!activity) {
+      activity = questionBank.create(settings);
+      source = 'bank';
+      if (!validateActivity(activity, settings)) {
+        await release();
+        return sendJson(res, 503, { error: 'As IAs gratuitas estão indisponíveis e o banco não tem questões suficientes para este pedido. Tente mais tarde ou escolha outro tema. Sua cota não foi descontada.' });
+      }
+    }
     usage = await securityRpc(supabase, 'usage', { ...reservation, p_complete: true });
     if (!usage) return sendJson(res, 403, { error: 'Não foi possível concluir a atividade com esta assinatura.' });
-    return sendJson(res, 200, { atividade: activity, usage });
+    return sendJson(res, 200, { atividade: activity, usage, source });
   } catch (error) {
     await release();
     console.error('Activity generation failed:', error.name);

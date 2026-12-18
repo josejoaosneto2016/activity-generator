@@ -1416,6 +1416,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#20243a;color:white;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:5;max-width:min(90vw,500px)}
 .toast.visible { display: block; }
 .topic-privacy { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.bank-topics { font-size: .875rem; line-height: 1.5; margin-block: 10px; }
+.bank-topics summary { cursor: pointer; font-weight: 700; }
+.bank-topics ul { padding-inline-start: 20px; margin-block: 8px; }
+.bank-topics li + li { margin-top: 5px; }
 @media(max-width:800px){.app{padding:16px}.hero{grid-template-columns:1fr;padding:25px}.hero-art{display:none}.workspace{grid-template-columns:1fr}.brand-copy{display:none}.result-top{flex-direction:column}.two{grid-template-columns:1fr 1fr}}
 @media(max-width:440px){.two{grid-template-columns:1fr}}
 

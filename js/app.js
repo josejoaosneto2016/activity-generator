@@ -873,7 +873,8 @@ async function generateActivity(event) {
     saveRecentActivities();
     renderHistory();
     $('saida').querySelector('.result-top h3').focus();
-    showToast('Atividade criada! Confira as questões antes de usar.');
+    const notice = { bank: 'Atividade montada com o banco de questões.', ibge: 'Atividade criada com dados do IBGE.' };
+    showToast((notice[payload.source] || 'Atividade criada!') + ' Confira as questões antes de usar.');
   } catch (error) {
     if (activeProfile === profile) {
       generationError.textContent = error.message || 'Não foi possível conectar ao servidor. Tente novamente.';
