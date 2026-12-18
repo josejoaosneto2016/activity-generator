@@ -1105,9 +1105,12 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 }
 .owner-dialog-header .subscriber-close:hover { background: #ffffff29; }
 .owner-dialog-header .subscriber-close:focus-visible { outline-color: #ffe199; }
-.owner-dialog :is(#restricted-form, #subscriber-management, #owner-password-form, #limit-form) { padding: 20px clamp(18px, 5vw, 32px) 24px; }
-#limit-account { overflow-wrap: anywhere; }
-#limit-form { line-height: 1.5; }
+.owner-dialog :is(#restricted-form, #subscriber-management, #owner-password-form, #limit-form, #subscription-form) { padding: 20px clamp(18px, 5vw, 32px) 24px; }
+#limit-account, #subscription-account { overflow-wrap: anywhere; }
+#limit-form, #subscription-form { line-height: 1.5; }
+#subscription-form .field:first-child { margin-top: 0; }
+#subscription-status { color: var(--owner-focus); font-weight: 700; }
+#subscription-form small { color: var(--owner-muted); }
 #limit-current { margin-top: 0; }
 #limit-default { color: var(--owner-focus); background: var(--owner-field); border-color: var(--owner-border); }
 #limit-preview { font-weight: 700; color: var(--owner-focus); }

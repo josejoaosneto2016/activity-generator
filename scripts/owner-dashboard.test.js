@@ -13,6 +13,34 @@ async function consult(cookie = '', action = 'dashboard', values = {}) {
   return res;
 }
 
+test('Plano e vencimento exigem sessão, data válida e versão atual da assinatura', async t => {
+  Object.assign(process.env, {
+    SUPABASE_URL:'https://example.test', SUPABASE_PUBLISHABLE_KEY:'test',
+    SUPABASE_SECRET_KEY:'sb_secret_test', RESTRICTED_EMAIL:'owner@example.test',
+    RESTRICTED_PASSWORD_VERIFIER:'a'.repeat(32)+':'+'b'.repeat(64)
+  });
+  const changes = [];
+  t.mock.method(global,'fetch',async (url, options) => {
+    if (url.pathname.endsWith('_owner_session')) return Response.json(true);
+    assert.equal(url.pathname,'/rest/v1/rpc/activity_generator_edit_subscription');
+    changes.push(JSON.parse(options.body));
+    return Response.json(changes.length === 1);
+  });
+  const values = {userId:'11111111-2222-4333-8444-555555555555',plan:'plus',expiry:'2028-02-29',
+    previousPlan:'standard',previousExpiry:'2027-12-18T03:00:00+00:00'};
+  const edit = (overrides, cookie = 'activity_owner='+'A'.repeat(43)) =>
+    consult(cookie,'edit-subscription',{...values,...overrides});
+  assert.equal((await edit({},'')).code,403);
+  for (const invalid of [{plan:'other'},{expiry:'2027-02-29'},{expiry:'2028-13-01'},{userId:''},{previousExpiry:null}]) {
+    assert.equal((await edit(invalid)).code,400);
+  }
+  assert.equal(changes.length,0);
+  assert.equal((await edit({})).code,200);
+  assert.deepEqual(changes[0],{p_user:values.userId,p_plan:'plus',p_expiry:'2028-02-29',
+    p_previous_plan:'standard',p_previous_expiry:values.previousExpiry});
+  assert.equal((await edit({})).code,409);
+});
+
 test('Alteração individual exige administrador, valida limite e rejeita edição desatualizada', async t => {
   Object.assign(process.env, {
     SUPABASE_URL:'https://example.test', SUPABASE_PUBLISHABLE_KEY:'test',

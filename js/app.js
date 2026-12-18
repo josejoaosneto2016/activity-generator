@@ -470,11 +470,67 @@ function subscriberUsage(subscriber) {
   return usage;
 }
 
+const subscriptionDialog = $('subscription-dialog');
+const subscriptionDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
+let subscriptionTarget;
+
+function editSubscription(subscriber) {
+  subscriptionTarget = subscriber;
+  $('subscription-account').textContent = subscriber.username + ' · ' + subscriber.email;
+  $('subscription-plan').value = subscriber.plan;
+  $('subscription-expiry').value = subscriptionDate.format(new Date(subscriber.active_until));
+  $('subscription-status').textContent = '';
+  subscriptionDialog.showModal();
+  $('subscription-plan').focus();
+}
+
+$('subscription-cancel').addEventListener('click', () => subscriptionDialog.close());
+subscriptionDialog.addEventListener('cancel', event => {
+  if ($('subscription-save').disabled) event.preventDefault();
+});
+$('subscription-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const save = $('subscription-save');
+  if (save.disabled || !subscriptionTarget) return;
+  const status = $('subscription-status');
+  if (subscriberManagementRequest && !subscriberManagementRequest.signal.aborted) {
+    status.textContent = 'Aguarde a atualização da lista e salve novamente.';
+    return;
+  }
+  const { user_id: userId, plan: previousPlan, active_until: previousExpiry } = subscriptionTarget;
+  const plan = $('subscription-plan').value;
+  const expiry = $('subscription-expiry').value;
+  const changedDate = expiry !== subscriptionDate.format(new Date(previousExpiry));
+  if (!changedDate && plan === previousPlan) return subscriptionDialog.close();
+  if (changedDate && expiry <= subscriptionDate.format(new Date()) &&
+      !window.confirm('Essa data deixa a assinatura vencida e impede o acesso ao gerador. Deseja continuar?')) return;
+  const fields = Array.from(event.currentTarget.elements);
+  fields.forEach(field => { field.disabled = true; });
+  status.textContent = 'Salvando…';
+  try {
+    const response = await fetch(subscriberManagement.action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action:'edit-subscription', userId, plan, expiry, previousPlan, previousExpiry })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.saved) {
+      status.textContent = result.error || 'Não foi possível salvar a assinatura.';
+      return;
+    }
+    subscriptionDialog.close();
+    await manageSubscriberCards('list-subscribers', {}, { userId, subscription: true });
+  } catch {
+    status.textContent = 'Não foi possível confirmar a alteração. Atualize o painel.';
+  } finally {
+    fields.forEach(field => { field.disabled = false; });
+  }
+});
+
 function renderSubscriberCards(subscribers, updated) {
   const list = $('subscriber-cards-list');
   const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
   list.replaceChildren();
-  if (!subscribers.length) list.textContent = 'Nenhum assinante ativo.';
+  if (!subscribers.length) list.textContent = 'Nenhuma assinatura cadastrada.';
   for (const subscriber of subscribers) {
     const card = document.createElement('article');
     card.className = 'subscriber-list-card';
@@ -487,7 +543,8 @@ function renderSubscriberCards(subscribers, updated) {
       details.append(field);
     }
     const expiry = document.createElement('small');
-    expiry.textContent = 'Vence em ' + date.format(new Date(subscriber.active_until));
+    const expired = Date.parse(subscriber.active_until) <= Date.now();
+    expiry.textContent = (expired ? 'Vencida em ' : 'Vence em ') + date.format(new Date(subscriber.active_until));
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'secondary subscriber-card-delete';
@@ -523,10 +580,19 @@ function renderSubscriberCards(subscribers, updated) {
     limit.textContent = 'Alterar limite';
     limit.setAttribute('aria-label', 'Alterar limite de ' + subscriber.username);
     limit.addEventListener('click', () => editLimit(subscriber));
-    actions.append(limit, password, remove);
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'secondary';
+    edit.textContent = 'Alterar plano e vencimento';
+    edit.setAttribute('aria-label', 'Alterar plano e vencimento de ' + subscriber.username);
+    edit.addEventListener('click', () => editSubscription(subscriber));
+    actions.append(edit);
+    if (!expired) actions.append(limit, password);
+    actions.append(remove);
+    if (updated?.subscription && updated.userId === subscriber.user_id) feedback.textContent = 'Assinatura atualizada.';
     card.append(details, expiry, subscriberUsage(subscriber), actions, feedback);
     list.append(card);
-    if (updated?.userId === subscriber.user_id) limit.focus();
+    if (updated?.userId === subscriber.user_id) (updated.subscription || expired ? edit : limit).focus();
   }
 }
 

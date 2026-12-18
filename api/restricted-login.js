@@ -13,7 +13,7 @@ function cookie(req, name, token, maxAge, path) {
   return `${name}=${token}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Strict${secure}`;
 }
 
-const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'save-subscriber-password', 'set-subscriber-limit']);
+const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'save-subscriber-password', 'set-subscriber-limit', 'edit-subscription']);
 const subscribersTable = '/rest/v1/activity_generator_subscribers';
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const saoPauloDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -42,6 +42,21 @@ async function manageSubscribers(body, res) {
     return res.status(400).json({ error: 'Assinatura inválida.' });
   }
   try {
+    if (body.action === 'edit-subscription') {
+      const { plan, expiry, previousPlan, previousExpiry } = body;
+      if (!plans.has(plan) || !plans.has(previousPlan) ||
+          typeof previousExpiry !== 'string' || !Number.isFinite(Date.parse(previousExpiry)) ||
+          typeof expiry !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(expiry) ||
+          !Number.isFinite(Date.parse(expiry)) || new Date(expiry).toISOString().slice(0,10) !== expiry) {
+        return res.status(400).json({ error: 'Confira o plano e a data de vencimento.' });
+      }
+      const saved = await securityRpc(supabase, 'edit_subscription', {
+        p_user: body.userId, p_plan: plan, p_expiry: expiry,
+        p_previous_plan: previousPlan, p_previous_expiry: previousExpiry
+      });
+      if (!saved) return res.status(409).json({ error: 'Esta assinatura foi alterada ou excluída. Atualize o painel antes de editar.' });
+      return res.status(200).json({ saved: true });
+    }
     if (body.action === 'set-subscriber-limit') {
       if (!plans.has(body.plan) || ![body.limit, body.previous].every(n => Number.isInteger(n) && n >= 0 && n <= 2147483647)) {
         return res.status(400).json({ error: 'Informe um limite anual inteiro a partir de zero.' });

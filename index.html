@@ -519,7 +519,7 @@
         <button class="primary" id="paid-registration-submit" type="submit">Salvar</button>
       </div>
       <section class="subscriber-cards" aria-labelledby="subscriber-cards-title">
-        <h3 id="subscriber-cards-title">Assinantes ativos</h3>
+        <h3 id="subscriber-cards-title">Assinaturas</h3>
         <p>A cota de cada assinante é contada de janeiro a dezembro, no horário de Brasília. Use o botão Atualizar no topo para consultar o saldo mais recente.</p>
         <div id="subscriber-cards-list"></div>
       </section>
@@ -551,6 +551,31 @@
       </div>
     </form>
     <form id="restricted-cancel" method="dialog" hidden></form>
+  </dialog>
+  <dialog id="subscription-dialog" class="restricted-dialog owner-dialog" aria-labelledby="subscription-title">
+    <div class="owner-dialog-header">
+      <h2 id="subscription-title">Plano e vencimento</h2>
+      <p id="subscription-account"></p>
+    </div>
+    <form id="subscription-form" method="post" action="/api/restricted-login">
+      <div class="field">
+        <label for="subscription-plan">Plano</label>
+        <select id="subscription-plan" required>
+          <option value="standard">Activity Generator (Padrão)</option>
+          <option value="plus">Activity Generator+ (Plus)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="subscription-expiry">Data de vencimento</label>
+        <input type="date" id="subscription-expiry" min="1000-01-01" max="9999-12-31" required aria-describedby="subscription-help">
+      </div>
+      <small id="subscription-help">O acesso termina às 0h da data escolhida, no horário de Brasília. Para renovar, escolha uma data futura. A troca de plano preserva as atividades já geradas e o limite personalizado, se houver.</small>
+      <p id="subscription-status" role="status"></p>
+      <div class="subscriber-actions owner-dialog-actions">
+        <button class="secondary" type="button" id="subscription-cancel">Cancelar</button>
+        <button class="primary" type="submit" id="subscription-save">Salvar alterações</button>
+      </div>
+    </form>
   </dialog>
   <dialog id="limit-dialog" class="restricted-dialog owner-dialog" aria-labelledby="limit-title">
     <div class="owner-dialog-header">
