@@ -39,31 +39,35 @@
     </header>
     <section class="landing-hero">
       <div class="landing-hero-copy">
-        <h1 id="landing-title" tabindex="-1">Do tema da aula à <span>atividade pronta.</span></h1>
-        <p>Crie exercícios com IA para sua turma ou para estudar em casa. Escolha o assunto e o ano escolar. Depois, revise as questões e copie ou imprima a atividade.</p>
+        <div class="hero-kicker">✦ &nbsp; Atividades escolares com IA</div>
+        <h1 id="landing-title" tabindex="-1">Sua aula, <span>suas questões.</span></h1>
+        <p>Escolha a matéria, o ano escolar e o que a turma precisa praticar. Gere até 20 questões, ajuste o nível de dificuldade e prepare uma folha para imprimir.</p>
         <div class="landing-actions">
           <button class="primary landing-cta" id="landing-plans" type="button">Ver planos <span class="landing-action-arrow" aria-hidden="true">→</span></button>
           <a href="#landing-how-title">Como funciona? <span class="landing-action-arrow" aria-hidden="true">↓</span></a>
         </div>
-        <div class="landing-actions landing-contact">
-          <a href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Entre em contato com a gente <span class="landing-action-arrow" aria-hidden="true">↗</span></a>
-        </div>
+        <a class="demo-jump" href="#demo-title">Experimentar uma questão sem cadastro ↓</a>
         <ul class="landing-hero-features" role="list" aria-label="Recursos do gerador">
           <li>
-            <strong><span class="landing-feature-icon" aria-hidden="true">≡</span> Tipos de questão</strong>
-            <p>Combine questões abertas e de múltipla escolha na mesma atividade.</p>
+            <strong><span class="landing-feature-icon" aria-hidden="true">✎</span> Edição livre</strong>
+            <p>Combine questões abertas e de múltipla escolha. Edite os textos e as alternativas.</p>
           </li>
           <li>
             <strong><span class="landing-feature-icon" aria-hidden="true">✓</span> Gabarito opcional</strong>
-            <p>Inclua as respostas para facilitar a correção.</p>
+            <p>Imprima a folha da turma sem respostas e guarde o gabarito para a correção.</p>
           </li>
         </ul>
       </div>
       <figure class="landing-example">
-        <figcaption><span class="landing-example-icon" aria-hidden="true">✦</span> Experimente uma questão</figcaption>
+        <figcaption id="demo-title"><span class="landing-example-icon" aria-hidden="true">✦</span> Experimente uma questão</figcaption>
+        <div class="demo-tabs" role="group" aria-label="Escolha a matéria do exemplo">
+          <button type="button" aria-pressed="true">Matemática</button>
+          <button type="button" aria-pressed="false">Português</button>
+          <button type="button" aria-pressed="false">Ciências</button>
+        </div>
         <div class="landing-worksheet">
           <p class="landing-subject">Matemática <span aria-hidden="true">·</span> 5º ano</p>
-          <h2>Frações no dia a dia</h2>
+          <h2 aria-live="polite">Frações no dia a dia</h2>
           <form id="landing-quiz">
             <fieldset>
               <legend>Uma pizza foi cortada em 8 fatias iguais. Que fração corresponde a 3 fatias?</legend>
@@ -74,6 +78,7 @@
                   <span>Demais fatias</span>
                 </div>
               </div>
+              <div class="demo-clue" hidden></div>
               <p class="landing-answers-instruction" id="landing-answers-instruction">Selecione uma alternativa</p>
               <div class="landing-answers" role="group" aria-labelledby="landing-answers-instruction">
                 <label>
@@ -97,7 +102,7 @@
       </figure>
     </section>
     <section class="landing-how" aria-labelledby="landing-how-title">
-      <h2 id="landing-how-title">Como funciona?</h2>
+      <h2 id="landing-how-title">Do tema à impressão em três passos</h2>
       <p class="landing-how-intro">Acompanhe uma atividade de Matemática, da escolha do tema à folha pronta para a turma.</p>
       <ol class="landing-steps" role="list">
         <li class="landing-step">
@@ -164,7 +169,7 @@
     <section class="plans-screen" id="plans-screen" aria-labelledby="plans-title">
       <div class="plans-content">
         <h2 id="plans-title" tabindex="-1">Escolha seu plano</h2>
-        <p class="plans-intro">Veja quanto custa cada plano e quantas atividades você pode criar por ano. Os dois permitem editar, copiar e imprimir as questões.</p>
+        <p class="plans-intro">Para revisões e tarefas semanais, o plano padrão oferece 300 atividades por ano. Para várias turmas ou questões com ilustrações, o Plus oferece 600.</p>
         <div class="plans-grid">
           <article class="plan-card" aria-labelledby="plan-standard-title">
             <div class="plan-card-heading">
@@ -248,6 +253,18 @@
             </li>
           </ol>
         </section>
+      </div>
+    </section>
+    <section class="home-faq" aria-labelledby="faq-title">
+      <div><h2 id="faq-title">Dúvidas frequentes</h2>
+        <a href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp ↗</a>
+      </div>
+      <div>
+        <details><summary>O que conta como uma atividade?</summary><p>Uma folha gerada com 5 ou 20 questões usa uma unidade do plano. Editar, copiar ou imprimir a mesma folha não consome outra unidade.</p></details>
+        <details><summary>Posso escolher quantas questões incluir?</summary><p>No plano padrão, escolha 5, 10, 15 ou 20 questões. No Plus, escolha qualquer quantidade de 1 a 20 e, se quiser, inclua ilustrações.</p></details>
+        <details><summary>Como preparo uma avaliação sem mostrar as respostas?</summary><p>Revise as perguntas e o gabarito, pois a IA pode errar. Use a opção de imprimir a folha do aluno para entregar apenas as questões.</p></details>
+        <details><summary>E se a IA estiver indisponível?</summary><p>O gerador tenta o banco de questões para temas compatíveis, como frações, antônimos e capitais do Brasil. Se nenhuma atividade for entregue, o pedido não desconta a cota.</p></details>
+        <details><summary>Já assinei. Como entro?</summary><p>Toque em “Entrar como assinante” no topo da página e informe o usuário e o e-mail cadastrados. Use a senha da conta ou solicite um código por e-mail.</p></details>
       </div>
     </section>
   </main>

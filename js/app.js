@@ -216,15 +216,57 @@ function openLanding() {
 
 lockProfile();
 $('landing-plans').addEventListener('click', openPlans);
-$('landing-quiz').addEventListener('submit', (event) => {
+const demo = $('landing-quiz');
+const demoButtons = document.querySelectorAll('.demo-tabs button');
+const demoQuestions = [
+  { title: 'Frações no dia a dia', prompt: demo.querySelector('legend').textContent,
+    options: ['3/8','5/8','8/3'], answer: '3/8', why: 'São 3 fatias de um total de 8.',
+    hint: 'O número de baixo indica o total de fatias.' },
+  { title: 'Verbos em ação', prompt: 'Qual palavra indica a ação realizada pela turma?',
+    clue: '“A turma plantou uma árvore no jardim.”', options: ['turma','plantou','jardim'],
+    answer: 'plantou', why: '“Plantou” é o verbo que mostra o que a turma fez.',
+    hint: 'Pergunte a si mesmo: o que a turma fez?' },
+  { title: 'O ciclo da água', prompt: 'Em que estado físico está a água depois de virar gelo?',
+    clue: 'Água líquida  →  Congelador  →  Gelo', options: ['Líquido','Gasoso','Sólido'],
+    answer: 'Sólido', why: 'Ao congelar, a água passa do estado líquido para o sólido.',
+    hint: 'Pense no estado em que a água mantém sua forma fora do recipiente.' }
+];
+let currentDemo = demoQuestions[0];
+demoButtons.forEach((button, index) => button.addEventListener('click', () => {
+  currentDemo = demoQuestions[index];
+  demoButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  document.querySelector('.landing-subject').textContent = button.textContent + ' · 5º ano';
+  document.querySelector('.landing-worksheet h2').textContent = currentDemo.title;
+  demo.querySelector('legend').textContent = currentDemo.prompt;
+  demo.querySelector('.landing-fraction').hidden = index !== 0;
+  const clue = demo.querySelector('.demo-clue');
+  clue.hidden = index === 0;
+  clue.textContent = currentDemo.clue || '';
+  demo.querySelectorAll('input').forEach((input, i) => {
+    const value = currentDemo.options[i];
+    input.checked = false;
+    input.value = value;
+    input.setAttribute('aria-label', value.replace('/', ' sobre '));
+    const label = input.nextElementSibling;
+    label.className = index === 0 ? 'landing-answer-fraction' : 'demo-word';
+    label.textContent = '';
+    for (const part of value.split('/')) {
+      const span = document.createElement('span');
+      span.textContent = part;
+      label.append(span);
+    }
+  });
+  demo.dispatchEvent(new Event('change'));
+}));
+demo.addEventListener('submit', (event) => {
   event.preventDefault();
   const answer = new FormData(event.currentTarget).get('fraction');
   const feedback = $('landing-quiz-feedback');
-  const correct = answer === '3/8';
+  const correct = answer === currentDemo.answer;
   feedback.dataset.result = correct ? 'correct' : 'retry';
   feedback.textContent = correct
-    ? 'Correto! São 3 fatias de um total de 8.'
-    : 'Tente de novo. Pense em quantas fatias foram escolhidas e quantas há ao todo.';
+    ? 'Correto! ' + currentDemo.why
+    : 'Tente de novo. ' + currentDemo.hint;
 });
 $('landing-quiz').addEventListener('change', () => {
   const feedback = $('landing-quiz-feedback');
