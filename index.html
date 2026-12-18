@@ -323,8 +323,10 @@
         <p>Escolha um modelo ou monte a atividade do seu jeito. Depois de gerar, revise as questões, edite e imprima a folha do aluno.</p>
       </div>
       <div class="usage-summary">
-          <strong>Sua cota anual</strong><p id="activity-usage" aria-live="polite"></p>
+          <strong>Sua cota anual de atividades</strong><p id="activity-usage" aria-live="polite"></p>
           <meter id="activity-usage-meter" min="0" max="600" value="0" aria-label="Atividades disponíveis no ano" hidden></meter>
+          <small class="quota-cycle">A contagem recomeça em 1º de janeiro.</small>
+          <div class="plan-expiry">Vencimento da assinatura <strong id="plan-expiry"></strong></div>
         </div>
     </section>
     <main class="workspace" id="criador">
@@ -413,23 +415,33 @@
       <div class="subscriber-header">
         <span class="subscriber-brand"><img src="./logo-activity-generator-transparent.png" alt="Activity Generator"></span>
         <h2 id="subscriber-title">Área do <span>assinante</span></h2>
-        <p id="subscriber-intro">Entre para acessar o gerador e o seu plano.</p>
+        <p id="subscriber-intro">Crie atividades para a sua turma e acompanhe o saldo do seu plano.</p>
+        <ul class="subscriber-benefits" role="list">
+          <li>Escolha um modelo ou crie do zero</li>
+          <li>Revise as questões e o gabarito</li>
+          <li>Imprima a folha do aluno</li>
+        </ul>
       </div>
       <form id="subscriber-form" action="/api/subscribers" method="post">
         <button class="subscriber-close" type="submit" form="subscriber-cancel" aria-label="Fechar login">×</button>
-        <p class="subscriber-form-guide">Use os dados cadastrados na assinatura. Você pode receber um código por e-mail ou usar a senha da sua conta.</p>
+        <h3>Acesse sua conta</h3>
+        <p class="subscriber-form-guide">Informe o usuário e o e-mail cadastrados na assinatura.</p>
         <div class="field">
           <label for="subscriber-username">Nome de usuário</label>
-          <input id="subscriber-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required autofocus>
+          <input id="subscriber-username" placeholder="Ex.: prof.maria" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required autofocus>
         </div>
         <div class="field">
           <label for="subscriber-email">E-mail de login</label>
-          <input id="subscriber-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <input id="subscriber-email" placeholder="voce@exemplo.com" name="email" type="email" autocomplete="email" maxlength="254" required>
         </div>
-        <div class="field">
-          <label for="subscriber-method">Como você quer entrar?</label>
-          <select id="subscriber-method"><option value="password">Senha da conta</option><option value="code">Código por e-mail</option></select>
-        </div>
+        <fieldset id="subscriber-method">
+          <legend>Como você quer entrar?</legend>
+          <div class="login-options">
+            <label><input type="radio" name="loginMethod" value="password" checked>Senha</label>
+            <label><input type="radio" name="loginMethod" value="code">Código por e-mail</label>
+          </div>
+          <p id="login-instructions" aria-live="polite"></p>
+        </fieldset>
         <div class="field" id="subscriber-code-field" hidden>
           <label for="subscriber-code">Código recebido por e-mail</label>
           <input id="subscriber-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled>
@@ -453,6 +465,10 @@
           <button class="secondary" type="submit" form="subscriber-cancel">Cancelar</button>
           <button id="subscriber-submit" class="primary" type="submit">Entrar</button>
         </div>
+        <details class="login-help">
+          <summary>Precisa de ajuda para entrar?</summary>
+          <p>Se esqueceu a senha, escolha “Código por e-mail”. Confira também a pasta de spam. Para recuperar o usuário ou redefinir a senha, fale com o administrador da assinatura.</p>
+        </details>
         <a class="admin-login-link" href="?area=proprietario">Entrar como administrador</a>
       </form>
     </div>

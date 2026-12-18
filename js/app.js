@@ -785,8 +785,11 @@ let subscriberRequest;
 let codeRequested = false;
 
 function updateSubscriberMethod() {
-  const withCode = subscriberMethod.value === 'code';
+  const withCode = subscriberForm.elements.loginMethod.value === 'code';
   const showCode = withCode && codeRequested;
+  $('login-instructions').textContent = withCode
+    ? (showCode ? 'Digite o código recebido para concluir o acesso.' : 'Selecione “Enviar código” para receber um código no e-mail cadastrado.')
+    : 'Use a senha fornecida pelo administrador.';
   $('subscriber-password-field').hidden = withCode;
   $('subscriber-password').disabled = withCode;
   $('subscriber-password').required = !withCode;
@@ -818,6 +821,7 @@ $('subscriber-open').addEventListener('click', () => {
   $('subscriber-email').value = loadProfile()?.email || '';
   resetSubscriberCode();
   subscriberDialog.showModal();
+  subscriberDialog.scrollTop = 0;
 });
 subscriberDialog.addEventListener('close', () => {
   subscriberRequest?.abort();
@@ -828,6 +832,7 @@ subscriberDialog.addEventListener('close', () => {
 
 function openSubscriber(access) {
   if (!access?.userId || !Object.hasOwn(planLimits, access.plan) || !(access.expiresAt > Date.now())) return false;
+  $('plan-expiry').textContent = new Date(access.expiresAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   openWorkspace({ name: access.name, storageKey: access.userId }, access.plan);
   return true;
 }
@@ -845,12 +850,14 @@ subscriberForm.addEventListener('submit', async (event) => {
   subscriberRequest = request;
   submit.disabled = true;
   subscriberError.hidden = true;
-  const action = subscriberMethod.value === 'code' ? (codeRequested ? 'verify-code' : 'request-code') : subscriberMethod.value;
+  const { loginMethod, ...credentials } = Object.fromEntries(new FormData(subscriberForm));
+  const action = loginMethod === 'code' ? (codeRequested ? 'verify-code' : 'request-code') : 'password';
+  submit.textContent = action === 'request-code' ? 'Enviando…' : 'Entrando…';
   try {
     const response = await fetch(subscriberForm.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...Object.fromEntries(new FormData(subscriberForm)), action }),
+      body: JSON.stringify({ ...credentials, action }),
       signal: request.signal
     });
     if (request.signal.aborted || !subscriberDialog.open) return;
@@ -882,6 +889,7 @@ subscriberForm.addEventListener('submit', async (event) => {
     }
   } finally {
     submit.disabled = false;
+    updateSubscriberMethod();
   }
 });
 

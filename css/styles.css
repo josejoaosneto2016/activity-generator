@@ -939,7 +939,7 @@
   --login-action: #4238b0;
   --login-action-hover: #342b94;
   --login-action-ink: #fff;
-  width: min(100% - 28px, 760px);
+  width: min(100% - 28px, 900px);
   border-color: var(--login-border);
   background: var(--login-surface);
   color: var(--login-ink);
@@ -975,7 +975,64 @@
   line-height: 1.02;
   letter-spacing: -.045em;
 }
-.subscriber-header h2 span { color: #e1d7ff; }
+.subscriber-header h2 span { color: #ffdf96; }
+.subscriber-benefits {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  padding: 24px 0 0;
+  border-top: 1px solid #ffffff38;
+  margin: 24px 0 0;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+.subscriber-benefits li { display: flex; align-items: center; gap: 10px; }
+.subscriber-benefits li::before {
+  content: "✓";
+  flex: 0 0 25px;
+  text-align: center;
+  line-height: 25px;
+  border-radius: 50%;
+  color: #ffdf96;
+  background: #ffffff1c;
+  font-weight: bold;
+}
+#subscriber-form h3 { margin: 0 42px 6px 0; font-size: 1.45rem; letter-spacing: -.03em; }
+#subscriber-method legend { font-weight: 700; font-size: .875rem; padding: 0; }
+.login-options {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  margin-top: 8px;
+  gap: 5px;
+  background: var(--login-field);
+  border: 1px solid var(--login-border);
+  border-radius: 15px;
+  padding: 4px;
+}
+.login-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px;
+  font-size: .86rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  color: var(--login-muted);
+  border-radius: 11px;
+}
+.login-options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.login-options label:has(:checked) { background: var(--login-action); color: var(--login-action-ink); box-shadow: 0 3px 8px #25196822; }
+.login-options label:has(:focus-visible) { outline: 2px solid var(--login-accent); outline-offset: 2px; }
+#login-instructions, .login-help p { font-size: .865rem; color: var(--login-muted); line-height: 1.5; margin: 8px 0 14px; }
+.login-help { border-top: 1px solid var(--login-border); margin-top: 18px; padding-top: 14px; }
+.login-help summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--login-accent); }
+#subscriber-form .admin-login-link { color: var(--login-muted); font-size: .82rem; }
+#subscriber-code { letter-spacing: .18em; font-weight: 700; }
+.quota-cycle, .plan-expiry { display: block; font-size: .84rem; line-height: 1.5; margin-top: 8px; color: #ebe7ff; }
+.plan-expiry { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ffffff40; }
+#activity-app .usage-summary #plan-expiry { color: #ffdf96; }
 .subscriber-header p {
   max-width: 30ch;
   margin: 15px 0 0;
@@ -1038,7 +1095,6 @@
 .subscriber-actions button:focus-visible { outline: 2px solid #3046be; outline-offset: 2px; }
 #subscriber-form { min-width: 0; padding: 26px clamp(18px, 4vw, 32px) 24px; }
 .subscriber-form-guide {
-  max-width: 31ch;
   margin: 0 42px 18px 0;
   color: var(--login-muted);
   font-size: .875rem;
@@ -1087,7 +1143,8 @@ body:has(.landing-dark) .subscriber-dialog {
   color-scheme: dark;
 }
 body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #a97894; color: #ffd4e1; }
-@media (max-width: 620px) {
+@media (max-width: 700px) {
+  .subscriber-benefits { display: none; }
   .subscriber-layout { grid-template-columns: minmax(0, 1fr); }
   .subscriber-header { padding: 16px 18px; }
   .subscriber-brand { margin-bottom: 10px; }
