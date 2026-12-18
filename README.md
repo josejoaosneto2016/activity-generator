@@ -14,7 +14,7 @@ Na primeira abertura, o site apresenta o gerador e permite comparar os planos. A
 
 Depois de confirmar o pagamento, entre na **Área Restrita** e use **Cadastrar assinante**. Preencha o e-mail, o nome de usuário e o plano. Informe a data real do pagamento ou deixe o campo em branco para usar a data de hoje. Clique em **Salvar** para liberar o plano. Em **Entrar como assinante**, a pessoa informa o nome de usuário e o e-mail e escolhe **Enviar código**. Quem já tem senha pode continuar usando-a.
 
-Em **Área Restrita → Assinantes ativos**, clique em **Cadastrar ou redefinir senha** no cartão do assinante e confirme o envio. O assinante deve abrir **Entrar como assinante**, informar usuário e e-mail, escolher **Cadastrar ou redefinir senha**, digitar o código recebido e confirmar a nova senha de pelo menos 12 caracteres. O envio do código por si só não altera a senha. Nunca peça ao assinante que compartilhe a senha ou o código.
+Aplique também `supabase/subscriber-passwords.sql` após `supabase/security.sql`. Em **Área Restrita → Assinantes ativos**, escolha **Cadastrar ou redefinir senha**, informe a nova senha duas vezes (mínimo de 12 caracteres) e salve. O assinante entra com usuário, e-mail e senha. A senha do gerador substitui o login por senha anterior no aplicativo e não altera credenciais de outros serviços. A redefinição encerra as sessões criadas com essa senha. O login por código continua opcional.
 
 Para enviar códigos a assinantes, configure o SMTP do projeto e inclua `{{ .Token }}` no corpo dos modelos de autenticação **Magic Link** e **Confirm signup** do Supabase. Veja o [guia de login por código do Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-otp).
 

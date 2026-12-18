@@ -12,7 +12,7 @@ function cookie(req, name, token, maxAge, path) {
   return `${name}=${token}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Strict${secure}`;
 }
 
-const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'send-password-code']);
+const subscriberActions = new Set(['register-subscriber', 'list-subscribers', 'delete-subscriber', 'save-subscriber-password']);
 const subscribersTable = '/rest/v1/activity_generator_subscribers';
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const saoPauloDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -41,24 +41,22 @@ async function manageSubscribers(body, res) {
     return res.status(400).json({ error: 'Assinatura inválida.' });
   }
   try {
-    if (body.action === 'send-password-code') {
-      const query = new URLSearchParams({ select: 'email', user_id: 'eq.' + body.userId,
-        active_until: 'gt.' + new Date().toISOString(), limit: '1' });
-      const result = await supabase(subscribersTable + '?' + query, { headers });
-      if (!result.ok) throw new Error('Falha ao consultar');
-      const [row] = await result.json();
-      if (!row?.email) return res.status(404).json({ error: 'Assinatura ativa com e-mail não encontrada.' });
-      const email = row.email.trim().toLowerCase();
-      if (!await allowAttempt(supabase, 'subscriber-code:account:' + email, 4, 600)) {
-        return res.status(429).json({ error: 'Limite de envios atingido. Aguarde dez minutos.' });
+    if (body.action === 'save-subscriber-password') {
+      if (typeof body.password !== 'string' || body.password.trim().length < 12 || body.password.length > 256 ||
+          typeof body.email !== 'string' || !body.email.trim()) {
+        return res.status(400).json({ error: 'Confira o e-mail e use uma senha de 12 a 256 caracteres.' });
       }
-      const sent = await supabase('/auth/v1/otp', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, create_user: false })
+      if (!await allowAttempt(supabase, 'owner-password:' + body.userId, 6, 600)) {
+        return res.status(429).json({ error: 'Aguarde antes de alterar a senha novamente.' });
+      }
+      const salt = randomBytes(16);
+      const hash = await deriveHash(body.password, salt, 32);
+      const saved = await securityRpc(supabase, 'password', {
+        p_action: 'save', p_user: body.userId, p_email: body.email,
+        p_verifier: salt.toString('hex') + ':' + hash.toString('hex')
       });
-      if (sent.status === 429) return res.status(429).json({ error: 'Aguarde antes de enviar outro código.' });
-      if (!sent.ok) return res.status(503).json({ error: 'Não foi possível enviar o código. Confira o serviço de e-mail.' });
-      return res.status(200).json({ codeRequested: true });
+      if (!saved) return res.status(409).json({ error: 'Confira se a assinatura está ativa e atualize a lista.' });
+      return res.status(200).json({ saved: true });
     }
     if (body.action === 'delete-subscriber') {
       const query = new URLSearchParams({ user_id: 'eq.' + body.userId });
@@ -81,7 +79,7 @@ async function manageSubscribers(body, res) {
     }
     return res.status(200).json({ subscribers });
   } catch {
-    return res.status(503).json({ error: 'Não foi possível consultar ou excluir assinantes. Confira a configuração do cadastro no Supabase.' });
+    return res.status(503).json({ error: 'Não foi possível atualizar os dados dos assinantes. Confira a configuração do cadastro no Supabase.' });
   }
 }
 

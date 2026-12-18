@@ -241,6 +241,49 @@ subscriberManagement.addEventListener('submit', (event) => {
   void manageSubscriberCards('register-subscriber', Object.fromEntries(new FormData(subscriberManagement)));
 });
 
+const passwordDialog = $('password-dialog');
+const passwordForm = $('owner-password-form');
+let passwordTarget;
+$('cancel-password').addEventListener('click', () => passwordDialog.close());
+passwordDialog.addEventListener('close', () => {
+  passwordForm.reset();
+  passwordTarget = null;
+});
+passwordDialog.addEventListener('cancel', event => {
+  if ($('save-password').disabled) event.preventDefault();
+});
+passwordForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const save = $('save-password');
+  const error = $('owner-password-error');
+  if (save.disabled || !passwordTarget) return;
+  const password = $('new-subscriber-password').value;
+  if (password.trim().length < 12 || password !== $('confirm-subscriber-password').value) {
+    error.textContent = 'Use pelo menos 12 caracteres e repita a mesma senha.';
+    return;
+  }
+  const { userId, email, feedback } = passwordTarget;
+  save.disabled = $('cancel-password').disabled = true;
+  error.textContent = 'Salvando…';
+  try {
+    const response = await fetch(passwordForm.action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save-subscriber-password', userId, email, password })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.saved) {
+      error.textContent = result.error || 'Não foi possível salvar a senha.';
+      return;
+    }
+    feedback.textContent = 'Senha salva. O assinante já pode entrar com a nova senha.';
+    passwordDialog.close();
+  } catch {
+    error.textContent = 'Não foi possível confirmar a alteração. Verifique a conexão.';
+  } finally {
+    save.disabled = $('cancel-password').disabled = false;
+  }
+});
+
 function renderSubscriberCards(subscribers) {
   const list = $('subscriber-cards-list');
   const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -276,24 +319,13 @@ function renderSubscriberCards(subscribers) {
     password.type = 'button';
     password.className = 'secondary';
     password.textContent = 'Cadastrar ou redefinir senha';
-    password.addEventListener('click', async () => {
-      if (!window.confirm('Enviar um código para ' + subscriber.email + ' para que o assinante escolha uma nova senha?')) return;
-      password.disabled = true;
-      feedback.textContent = 'Enviando código…';
-      try {
-        const response = await fetch(subscriberManagement.action, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'send-password-code', userId: subscriber.user_id })
-        });
-        const result = await response.json();
-        feedback.textContent = response.ok && result.codeRequested
-          ? 'Código enviado. Em “Entrar como assinante”, escolha “Cadastrar ou redefinir senha” e informe o código e a nova senha.'
-          : result.error || 'Não foi possível enviar o código.';
-      } catch {
-        feedback.textContent = 'Não foi possível confirmar o envio. Confira a conexão.';
-      } finally {
-        password.disabled = false;
-      }
+    password.addEventListener('click', () => {
+      passwordTarget = { userId: subscriber.user_id, email: subscriber.email, feedback };
+      $('password-account').textContent = subscriber.username + ' · ' + subscriber.email;
+      $('owner-password-error').textContent = '';
+      feedback.textContent = '';
+      passwordDialog.showModal();
+      $('new-subscriber-password').focus();
     });
     actions.className = 'subscriber-card-actions';
     actions.append(password, remove);
@@ -326,7 +358,7 @@ async function manageSubscriberCards(action, data = {}) {
       if (request.signal.aborted) return;
       if (action === 'register-subscriber') {
         subscriberManagement.reset();
-        message = 'Assinante cadastrado. A pessoa já pode pedir um código de acesso usando o nome de usuário e o e-mail cadastrados.';
+        message = 'Assinante cadastrado. Defina a senha no cartão do assinante abaixo.';
       } else {
         message = 'Assinatura excluída. O acesso ao plano foi encerrado.';
       }
@@ -418,14 +450,7 @@ let codeRequested = false;
 
 function updateSubscriberMethod() {
   const withCode = subscriberMethod.value === 'code';
-  const setting = subscriberMethod.value === 'set-password';
-  const showCode = setting || (withCode && codeRequested);
-  $('subscriber-password').autocomplete = setting ? 'new-password' : 'current-password';
-  $('subscriber-password').minLength = setting ? 12 : 1;
-  $('subscriber-password-label').textContent = setting ? 'Nova senha (mínimo de 12 caracteres)' : 'Senha';
-  $('subscriber-confirm-field').hidden = !setting;
-  $('subscriber-confirm').disabled = !setting;
-  $('subscriber-confirm').required = setting;
+  const showCode = withCode && codeRequested;
   $('subscriber-password-field').hidden = withCode;
   $('subscriber-password').disabled = withCode;
   $('subscriber-password').required = !withCode;
@@ -433,8 +458,7 @@ function updateSubscriberMethod() {
   $('subscriber-code').disabled = !showCode;
   $('subscriber-code').required = showCode;
   subscriberCodeStatus.hidden = !showCode;
-  if (setting) subscriberCodeStatus.textContent = 'Use o código enviado pelo administrador. Para receber outro, selecione “Código por e-mail”, solicite o envio e volte a esta opção.';
-  $('subscriber-submit').textContent = setting ? 'Salvar senha e entrar' : withCode && !showCode ? 'Enviar código' : 'Entrar';
+  $('subscriber-submit').textContent = withCode && !showCode ? 'Enviar código' : 'Entrar';
 }
 
 function resetSubscriberCode() {
@@ -447,7 +471,6 @@ function resetSubscriberCode() {
 
 subscriberMethod.addEventListener('change', () => {
   $('subscriber-password').value = '';
-  $('subscriber-confirm').value = '';
   setPasswordVisibility($('subscriber-password'), $('subscriber-password-toggle'), false);
   resetSubscriberCode();
 });
@@ -457,6 +480,7 @@ $('subscriber-open').addEventListener('click', () => {
   profileAccessVersion += 1;
   subscriberError.hidden = true;
   $('subscriber-email').value = loadProfile()?.email || '';
+  resetSubscriberCode();
   subscriberDialog.showModal();
 });
 subscriberDialog.addEventListener('close', () => {
@@ -487,11 +511,6 @@ subscriberForm.addEventListener('submit', async (event) => {
   subscriberError.hidden = true;
   const action = subscriberMethod.value === 'code' ? (codeRequested ? 'verify-code' : 'request-code') : subscriberMethod.value;
   try {
-    if (action === 'set-password' && $('subscriber-confirm').value !== $('subscriber-password').value) {
-      subscriberError.textContent = 'As senhas não coincidem.';
-      subscriberError.hidden = false;
-      return;
-    }
     const response = await fetch(subscriberForm.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -1,4 +1,6 @@
-const { allowAttempt, clientAddress } = require('../lib/security');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const deriveHash = require('node:util').promisify(scrypt);
+const { allowAttempt, clientAddress, securityRpc, fingerprint } = require('../lib/security');
 const cookieName = 'activity_subscriber';
 
 function databaseSettings() {
@@ -39,10 +41,17 @@ async function findSubscriber(token) {
   return { userId: row.user_id, username: row.username, name: row.display_name, plan: row.plan, expiresAt };
 }
 
+function subscriberToken(req) {
+  return req.headers.cookie?.split(';').map((item) => item.trim())
+    .find((item) => item.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
+}
+
 async function readSubscriber(req) {
   if (!databaseConfigured()) return null;
-  const token = req.headers.cookie?.split(';').map((item) => item.trim())
-    .find((item) => item.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
+  const token = subscriberToken(req);
+  if (/^pw_[A-Za-z0-9_-]{43}$/.test(token || '')) {
+    return securityRpc(supabase, 'password', { p_action: 'session', p_hash: fingerprint(token) });
+  }
   if (!token || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return null;
   return findSubscriber(token);
 }
@@ -53,6 +62,10 @@ module.exports = async function subscribers(req, res) {
     if (req.method === 'GET') return res.status(200).json({ access: await readSubscriber(req) });
     const secure = /^127\.0\.0\.1:\d+$/.test(req.headers.host || '') ? '' : '; Secure';
     if (req.method === 'DELETE') {
+      const token = subscriberToken(req);
+      if (token?.startsWith('pw_')) {
+        await securityRpc(supabase, 'password', { p_action: 'logout', p_hash: fingerprint(token) });
+      }
       res.setHeader('Set-Cookie', `${cookieName}=; Max-Age=0; Path=/api; HttpOnly; SameSite=Strict${secure}`);
       return res.status(200).json({ signedOut: true });
     }
@@ -97,14 +110,32 @@ module.exports = async function subscribers(req, res) {
       }
       return res.status(200).json({ codeRequested: true });
     }
-    const settingPassword = action === 'set-password';
-    if (settingPassword && (typeof password !== 'string' || password.trim().length < 12 || password.length > 256)) {
-      return res.status(400).json({ error: 'Escolha uma senha de 12 a 256 caracteres.' });
-    }
-    const withCode = action === 'verify-code' || settingPassword;
+    if (!['password', 'verify-code'].includes(action)) return res.status(400).json({ error: 'Escolha uma opção de acesso.' });
+    const withCode = action === 'verify-code';
     if (withCode ? (typeof code !== 'string' || !/^\d{6,10}$/.test(code)) :
         (typeof password !== 'string' || !password.length || password.length > 256)) {
       return res.status(400).json({ error: withCode ? 'Informe o código recebido por e-mail.' : 'Informe a senha.' });
+    }
+    const invalid = { error: withCode ? 'Confira o código e os dados da assinatura.' : 'Confira o usuário, o e-mail e a senha. Se precisar, peça uma nova senha ao administrador.' };
+    if (!withCode) {
+      const record = await securityRpc(supabase, 'password', { p_action: 'lookup', p_email: cleanEmail });
+      // Preserve existing Supabase logins only until an app password has been assigned.
+      if (record.verifier) {
+        const [salt, hash] = record.verifier.split(':');
+        const actual = await deriveHash(password, Buffer.from(salt, 'hex'), 32);
+        if (!timingSafeEqual(actual, Buffer.from(hash, 'hex')) || record.username !== login) {
+          return res.status(401).json(invalid);
+        }
+        const token = 'pw_' + randomBytes(32).toString('base64url');
+        const p_hash = fingerprint(token);
+        const created = await securityRpc(supabase, 'password', {
+          p_action: 'login', p_hash, p_user: record.id, p_email: cleanEmail, p_verifier: record.verifier
+        });
+        const access = created && await securityRpc(supabase, 'password', { p_action: 'session', p_hash });
+        if (!access || access.username !== login) return res.status(401).json(invalid);
+        res.setHeader('Set-Cookie', cookieName + '=' + token + '; Max-Age=3600; Path=/api; HttpOnly; SameSite=Strict' + secure);
+        return res.status(200).json({ access });
+      }
     }
     const auth = await supabase(withCode ? '/auth/v1/verify' : '/auth/v1/token?grant_type=password', {
       method: 'POST',
@@ -113,7 +144,6 @@ module.exports = async function subscribers(req, res) {
     });
     if (auth.status === 429) return res.status(429).json({ error: 'Muitas tentativas. Aguarde e tente novamente.' });
     if (auth.status >= 500) throw new Error('Falha na autenticação');
-    const invalid = { error: withCode ? 'Confira o código, os dados e se a assinatura está ativa.' : 'Confira o usuário, o e-mail e a senha. Se ainda não tem senha, use “Código por e-mail” ou solicite o cadastro de senha ao administrador.' };
     if (!auth.ok) return res.status(401).json(invalid);
 
     const session = await auth.json();
@@ -123,14 +153,6 @@ module.exports = async function subscribers(req, res) {
     if (!access || access.username !== login) return res.status(401).json(invalid);
     const maxAge = Math.floor(Math.min(Number(session.expires_in), (access.expiresAt - Date.now()) / 1000));
     if (!(maxAge > 0)) return res.status(401).json(invalid);
-    if (settingPassword) {
-      if (!session.user?.id || session.user.id !== access.userId) return res.status(401).json(invalid);
-      const updated = await supabase('/auth/v1/user', {
-        method: 'PUT', headers: { ...jsonHeaders, Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ password })
-      });
-      if (!updated.ok) return res.status(400).json({ error: 'Não foi possível salvar a senha. Solicite outro código e escolha uma senha diferente.' });
-    }
     res.setHeader('Set-Cookie', `${cookieName}=${token}; Max-Age=${maxAge}; Path=/api; HttpOnly; SameSite=Strict${secure}`);
     return res.status(200).json({ access });
   } catch {

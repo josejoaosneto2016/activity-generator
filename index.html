@@ -419,7 +419,7 @@
         </div>
         <div class="field">
           <label for="subscriber-method">Como você quer entrar?</label>
-          <select id="subscriber-method"><option value="code">Código por e-mail</option><option value="password">Senha da conta</option><option value="set-password">Cadastrar ou redefinir senha</option></select>
+          <select id="subscriber-method"><option value="password">Senha da conta</option><option value="code">Código por e-mail</option></select>
         </div>
         <div class="field" id="subscriber-code-field" hidden>
           <label for="subscriber-code">Código recebido por e-mail</label>
@@ -438,15 +438,11 @@
             </button>
           </div>
         </div>
-        <div class="field" id="subscriber-confirm-field" hidden>
-          <label for="subscriber-confirm">Confirme a nova senha</label>
-          <input id="subscriber-confirm" type="password" autocomplete="new-password" maxlength="256" disabled>
-        </div>
         <p id="subscriber-error" role="alert" hidden></p>
         <p id="subscriber-code-status" class="subscriber-code-status" role="status" hidden></p>
         <div class="subscriber-actions">
           <button class="secondary" type="submit" form="subscriber-cancel">Cancelar</button>
-          <button id="subscriber-submit" class="primary" type="submit">Enviar código</button>
+          <button id="subscriber-submit" class="primary" type="submit">Entrar</button>
         </div>
         <a class="admin-login-link" href="?area=proprietario">Entrar como administrador</a>
       </form>
@@ -464,7 +460,7 @@
       <button class="secondary" id="owner-signout" type="button">Sair da Área Restrita</button>
       <div class="subscriber-registration-intro">
         <h3>Cadastrar assinante</h3>
-        <p>Depois de confirmar o pagamento, preencha os dados abaixo. O assinante entrará com o nome de usuário cadastrado e um código recebido por e-mail.</p>
+        <p>Depois de confirmar o pagamento, preencha os dados abaixo. Depois de salvar, defina a senha no cartão do assinante abaixo.</p>
       </div>
       <fieldset class="subscriber-registration-fields">
       <legend>Dados de acesso</legend>
@@ -483,7 +479,7 @@
       </div>
       <section class="subscriber-cards" aria-labelledby="subscriber-cards-title">
         <h3 id="subscriber-cards-title">Assinantes ativos</h3>
-        <p>Para cadastrar ou redefinir uma senha, envie um código ao e-mail do assinante. Ele escolhe a senha no próprio login.</p>
+        <p>Escolha o assinante para cadastrar ou substituir a senha de acesso ao gerador.</p>
         <div id="subscriber-cards-list"></div>
       </section>
     </form>
@@ -514,6 +510,28 @@
       </div>
     </form>
     <form id="restricted-cancel" method="dialog" hidden></form>
+  </dialog>
+  <dialog id="password-dialog" class="restricted-dialog owner-dialog" aria-labelledby="password-title">
+    <div class="owner-dialog-header">
+      <h2 id="password-title">Cadastrar ou redefinir senha</h2>
+      <p id="password-account"></p>
+    </div>
+    <form id="owner-password-form" method="post" action="/api/restricted-login">
+      <p>A nova senha substitui a anterior e encerra as sessões abertas com ela. Nenhum código será enviado.</p>
+      <div class="field">
+        <label for="new-subscriber-password">Nova senha (mínimo de 12 caracteres)</label>
+        <input type="password" id="new-subscriber-password" autocomplete="new-password" minlength="12" maxlength="256" required>
+      </div>
+      <div class="field">
+        <label for="confirm-subscriber-password">Confirme a nova senha</label>
+        <input type="password" id="confirm-subscriber-password" autocomplete="new-password" minlength="12" maxlength="256" required>
+      </div>
+      <p id="owner-password-error" role="alert"></p>
+      <div class="subscriber-actions owner-dialog-actions">
+        <button class="secondary" id="cancel-password" type="button">Cancelar</button>
+        <button class="primary" id="save-password" type="submit">Salvar senha</button>
+      </div>
+    </form>
   </dialog>
   <dialog id="question-editor" class="restricted-dialog" aria-labelledby="question-editor-title">
     <h2 id="question-editor-title">Editar questão</h2>

@@ -1105,7 +1105,7 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 }
 .owner-dialog-header .subscriber-close:hover { background: #ffffff29; }
 .owner-dialog-header .subscriber-close:focus-visible { outline-color: #ffe199; }
-.owner-dialog :is(#restricted-form, #subscriber-management) { padding: 20px clamp(18px, 5vw, 32px) 24px; }
+.owner-dialog :is(#restricted-form, #subscriber-management, #owner-password-form) { padding: 20px clamp(18px, 5vw, 32px) 24px; }
 .owner-dialog .field label { color: var(--owner-ink); font-size: .875rem; }
 .owner-dialog .field :is(input, select) {
   min-height: 49px;
@@ -1158,6 +1158,9 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 .subscriber-list-card { padding: 12px; border: 1px solid var(--owner-border); border-radius: 12px; background: var(--owner-field); }
 .subscriber-list-card > div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 #subscriber-management .subscriber-list-card p { margin: 0; font-size: .875rem; }
+#password-account { overflow-wrap: anywhere; }
+#owner-password-form p { line-height: 1.5; margin: 0 0 14px; }
+#owner-password-error { color: var(--owner-ink); font-weight: bold; }
 .subscriber-card-actions button { min-height: 44px; margin-top: 9px; padding: 8px 12px; }
 .subscriber-card-actions + [role="status"]:not(:empty) { padding-top: 10px; }
 body:has(.landing-dark) .owner-dialog {
