@@ -285,7 +285,10 @@ async function refreshDashboard() {
     if (dashboardRequest === request) $('usage-refresh').disabled = false;
   }
 }
-$('usage-refresh').addEventListener('click', refreshDashboard);
+$('usage-refresh').addEventListener('click', () => {
+  void refreshDashboard();
+  void manageSubscriberCards('list-subscribers');
+});
 
 function openOwnerArea() {
   $('restricted-title').textContent = 'Área Restrita';
@@ -373,6 +376,33 @@ passwordForm.addEventListener('submit', async event => {
   }
 });
 
+function subscriberUsage(subscriber) {
+  const usage = document.createElement('section');
+  usage.className = 'subscriber-usage';
+  const title = document.createElement('strong');
+  const plan = subscriber.plan === 'plus' ? 'Plus' : 'Padrão';
+  title.textContent = plan + ' · ' + subscriber.quota + ' atividades em ' + subscriber.usage_year;
+  const counts = document.createElement('div');
+  for (const [label, value] of [['Geradas', subscriber.completed], ['Disponíveis', subscriber.remaining]]) {
+    const stat = document.createElement('span');
+    const number = document.createElement('b');
+    number.textContent = value;
+    stat.append(label + ' ', number);
+    counts.append(stat);
+  }
+  const bar = document.createElement('progress');
+  bar.max = subscriber.quota;
+  bar.value = Math.min(subscriber.completed, subscriber.quota);
+  bar.setAttribute('aria-label', 'Atividades geradas por ' + subscriber.username);
+  usage.append(title, counts, bar);
+  if (subscriber.pending > 0) {
+    const pending = document.createElement('small');
+    pending.textContent = 'Em andamento: ' + subscriber.pending + '. Já descontadas do saldo disponível.';
+    usage.append(pending);
+  }
+  return usage;
+}
+
 function renderSubscriberCards(subscribers) {
   const list = $('subscriber-cards-list');
   const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -418,7 +448,7 @@ function renderSubscriberCards(subscribers) {
     });
     actions.className = 'subscriber-card-actions';
     actions.append(password, remove);
-    card.append(details, expiry, actions, feedback);
+    card.append(details, expiry, subscriberUsage(subscriber), actions, feedback);
     list.append(card);
   }
 }

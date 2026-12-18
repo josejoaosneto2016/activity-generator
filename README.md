@@ -50,6 +50,8 @@ Sem a chave, a página abre, mas a geração com IA não funciona. Não publique
 
 ## Configuração da IA
 
+Para mostrar o consumo individual no painel, aplique `supabase/subscriber-usage.sql` depois de `supabase/security.sql`. O botão **Atualizar** recarrega também os cartões dos assinantes. A cota é anual, de janeiro a dezembro no horário de Brasília. Reservas de geração com menos de dois minutos reduzem o saldo enquanto estão em andamento.
+
 Aplique `supabase/owner-dashboard.sql` depois de `supabase/security.sql`. Ao entrar na Área Restrita ou clicar em **Atualizar**, o painel consulta as conclusões de hoje em Brasília, a cota diária de pedidos gratuitos da conta OpenRouter e a cota horária da Vireonix para o IP de saída do servidor. Atividades anteriores à instalação do painel usam a data de início da geração. Falhas de consulta aparecem como traços.
 
 O servidor tenta o OpenRouter e, se houver erro, demora excessiva ou questões inválidas, tenta a [Vireonix](https://vireonix.ai/docs) com o modelo `auto` apenas se `allowVireonix` for verdadeiro. A opção começa desmarcada. O navegador lembra a escolha por assinante entre atividades e acessos. Desmarcar a opção desativa o envio automático para os próximos pedidos. O serviço gratuito tem limites por IP e dispensa cartão e chave. A Vireonix pode reter pedidos, respostas e registros da interação para treinamento. Não envie dados pessoais. Consulte os [termos](https://vireonix.ai/terms) e a [política de privacidade](https://vireonix.ai/privacy).

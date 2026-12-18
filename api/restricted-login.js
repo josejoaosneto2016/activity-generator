@@ -66,15 +66,10 @@ async function manageSubscribers(body, res) {
       console.info('Owner removed subscriber access');
       return res.status(200).json({ deleted: true });
     }
-    const query = new URLSearchParams({ select: 'user_id,username,email,active_until', active_until: 'gt.' + new Date().toISOString(), order: 'username.asc' });
     const subscribers = [];
     const pageSize = 200;
     for (let offset = 0; ; offset += pageSize) {
-      query.set('limit', String(pageSize));
-      query.set('offset', String(offset));
-      const result = await supabase(subscribersTable + '?' + query, { headers });
-      if (!result.ok) throw new Error('Falha ao consultar');
-      const page = await result.json();
+      const page = await securityRpc(supabase, 'subscriber_usage', { p_offset: offset, p_size: pageSize });
       subscribers.push(...page);
       if (page.length < pageSize) break;
     }

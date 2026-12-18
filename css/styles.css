@@ -1174,6 +1174,11 @@ body:has(.landing-dark) #subscriber-error { background: #3b2a45; border-color: #
 #subscriber-cards-list { display: grid; gap: 10px; overflow-wrap: anywhere; }
 .subscriber-list-card { padding: 12px; border: 1px solid var(--owner-border); border-radius: 12px; background: var(--owner-field); }
 .subscriber-list-card > div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.subscriber-usage { margin-top: 12px; border-top: 1px solid var(--owner-border); padding-top: 10px; font-size: .875rem; }
+.subscriber-usage > strong { color: var(--owner-muted); }
+.subscriber-usage > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin: 7px 0; }
+.subscriber-usage b { font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--owner-focus); }
+.subscriber-usage progress { display: block; width: 100%; height: 10px; accent-color: var(--owner-focus); }
 #subscriber-management .subscriber-list-card p { margin: 0; font-size: .875rem; }
 #password-account { overflow-wrap: anywhere; }
 #owner-password-form p { line-height: 1.5; margin: 0 0 14px; }

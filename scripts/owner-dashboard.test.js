@@ -2,16 +2,42 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const restricted = require('../api/restricted-login');
 
-async function consult(cookie = '') {
+async function consult(cookie = '', action = 'dashboard') {
   const res = {
     setHeader(k,v) { this[k] = v; },
     status(n) { this.code = n; return this; },
     json(data) { this.data = data; }
   };
   await restricted({ method: 'POST', headers: { cookie, 'content-type':'application/json' },
-    body: { action:'dashboard' } }, res);
+    body: { action } }, res);
   return res;
 }
+
+test('Consumo por assinante exige sessão de administrador e inclui todas as páginas', async t => {
+  Object.assign(process.env, {
+    SUPABASE_URL:'https://example.test', SUPABASE_PUBLISHABLE_KEY:'test',
+    SUPABASE_SECRET_KEY:'sb_secret_test', RESTRICTED_EMAIL:'owner@example.test',
+    RESTRICTED_PASSWORD_VERIFIER:'a'.repeat(32)+':'+'b'.repeat(64)
+  });
+  const offsets = [];
+  t.mock.method(global,'fetch',async (url, options) => {
+    if (url.pathname.endsWith('_owner_session')) return Response.json(true);
+    assert.equal(url.pathname,'/rest/v1/rpc/activity_generator_subscriber_usage');
+    const {p_offset,p_size} = JSON.parse(options.body);
+    offsets.push(p_offset);
+    return Response.json(p_offset === 0
+      ? Array(p_size).fill({plan:'standard',completed:12,quota:300,remaining:288,pending:0})
+      : [{plan:'plus',completed:599,quota:600,remaining:0,pending:1}]);
+  });
+  assert.equal((await consult('', 'list-subscribers')).code,403);
+  assert.equal(offsets.length,0);
+  const result = await consult('activity_owner=' + 'A'.repeat(43), 'list-subscribers');
+  assert.equal(result.code,200);
+  assert.deepEqual(offsets,[0,200]);
+  assert.equal(result.data.subscribers.length,201);
+  assert.equal(result.data.subscribers[0].remaining,288);
+  assert.equal(result.data.subscribers[200].remaining,0);
+});
 
 test('Painel exige sessão administrativa e só expõe os números necessários', async t => {
   Object.assign(process.env, {
