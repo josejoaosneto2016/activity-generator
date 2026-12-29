@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const pageHeaders = document.querySelectorAll('.landing-header, .app > header');
 const root = document.documentElement;
 function pinHeader() {
-  root.classList.toggle('header-pinned', window.scrollY >= 24);
+  root.classList.toggle('header-pinned', window.scrollY > 0);
 }
 function measureHeader() {
   root.classList.remove('header-pinned');

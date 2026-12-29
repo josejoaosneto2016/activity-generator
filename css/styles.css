@@ -2338,37 +2338,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   }
   .header-pinned :is(.landing-header, .app > header) {
     position: fixed;
-    z-index: 4;
     inset: 0 0 auto;
     margin: 0 auto;
-    padding-block: 6px;
-    gap: 5px 12px;
-    border-radius: 0 0 20px 20px;
-    box-shadow: 0 8px 22px #15123438;
+    z-index: 4;
     max-height: 50dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
   .header-pinned .app > header { width: min(1132px, calc(100% - 32px)); }
-  .header-pinned :is(.landing-brand, .app .brand) img { width: 104px; }
-  .header-pinned .header-nav { padding-top: 3px; }
-  .header-pinned .header-nav a { min-height: 38px; }
-  @media (max-width: 800px) {
-    .header-pinned .app .brand { display: none; }
-    .header-pinned .workspace-account { margin-inline: auto; }
-  }
-  @media (max-width: 720px) {
-    .header-pinned .landing-brand img { width: 82px; }
-    .header-pinned .landing-header { column-gap: 8px; }
-    .header-pinned .header-nav svg { display: none; }
-    .header-pinned .header-nav a { min-height: 40px; }
-  }
-}
-@media screen and (prefers-reduced-motion: no-preference) {
-  .header-pinned :is(.landing-header, .app > header) {
-    transition: box-shadow .3s ease, border-radius .3s ease, padding-block .3s ease, row-gap .3s ease;
-  }
-  .header-pinned :is(.landing-brand, .app .brand) img { transition: width .3s ease; }
 }
 
 @media screen {
@@ -2386,7 +2363,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
     box-shadow: inset 0 -2px 0 #b36b1938, 0 3px 12px #150e4233;
     pointer-events: none;
   }
-  .header-pinned .header-nav::before { height: calc(100% - 3px); }
   .header-nav a[aria-current="location"] { color: #292052; background: transparent; }
   .header-nav a[aria-current="location"] svg { stroke: currentColor; }
   @media (forced-colors: active) {
