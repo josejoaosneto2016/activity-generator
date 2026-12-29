@@ -2271,10 +2271,20 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   .app .brand-copy { border: 0; padding: 0; color: white; font-size: 1rem; font-weight: 700; }
   :is(.landing-tagline,.brand-copy) span { display: inline-block; position: relative; color: var(--nav-highlight); }
   .brand-stroke { position: absolute; width: 105%; top: 91%; left: 0; }
-  .landing-header #subscriber-open { background: #ffdf96; border-color: transparent; color: #292052; }
+  .landing-header #subscriber-open {
+    background: linear-gradient(135deg, #ffedbc, var(--nav-highlight));
+    border-color: #fff1cc;
+    color: #292052;
+    box-shadow: inset 0 -3px 0 #b36b1938;
+  }
   .landing-header #subscriber-open:hover { background: #ffebbc; }
   .landing-header .subscriber-entry-arrow { background: #ffffff78; }
-  .landing-header #restricted-open { background: #ffffff10; border-color: #ffffff55; color: white; }
+  .landing-header #restricted-open {
+    background: linear-gradient(#ffffff20, #ffffff08);
+    border-color: #ffffff55;
+    color: white;
+    box-shadow: inset 0 0 0 1px #ffffff14;
+  }
   .landing-header #restricted-open:hover { background: #ffffff26; }
   .header-nav {
     grid-column: 1/-1;
@@ -2346,6 +2356,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
     overscroll-behavior: contain;
   }
   .header-pinned .app > header { width: min(1132px, calc(100% - 32px)); }
+  @media (max-width: 720px) {
+    .header-pinned .landing-header {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      gap: 6px;
+      padding: 8px;
+    }
+    .header-pinned .landing-brand img { width: clamp(64px, 18vw, 90px); padding: 3px 5px; }
+    .header-pinned .landing-header .theme-label,
+    .header-pinned .landing-header .subscriber-entry-arrow,
+    .header-pinned .landing-header .action-icon { display: none; }
+    .header-pinned .landing-header .subscriber-entry {
+      min-height: 44px;
+      font-size: .78rem;
+      line-height: 1.2;
+    }
+    .header-pinned .landing-header .header-nav a { min-height: 44px; }
+  }
 }
 
 @media screen {
