@@ -12,6 +12,7 @@ const assets = new Map([
   ['/css/styles.css', ['css/styles.css', 'text/css; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
   ['/js/activity-options.js', ['js/activity-options.js', 'text/javascript; charset=utf-8']],
+  ['/activity-generator.mp4', ['activity-generator.mp4', 'video/mp4']],
   ['/logo-activity-generator.png', ['logo-activity-generator.png', 'image/png']],
   ['/logo-activity-generator-transparent.png', ['logo-activity-generator-transparent.png', 'image/png']],
   ['/logo-activity-generator-plus-transparent.png', ['logo-activity-generator-plus-transparent.png', 'image/png']],

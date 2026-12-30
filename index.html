@@ -37,7 +37,6 @@
         <a class="secondary subscriber-entry restricted-entry" id="restricted-open" href="?area=proprietario"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg>Área Restrita</a>
       </div>
       <nav class="header-nav" aria-label="Navegação principal">
-        <a href="#demo-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M10 8l6 4-6 4z"/></svg>Experimentar</a>
         <a href="#landing-how-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1"/></svg>Como funciona</a>
         <a href="#plans-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9l10 10-8 8L3 11z M8 8h.2"/></svg>Planos</a>
         <a href="#faq-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v14H9l-6 4z M9 9a3 3 0 1 1 4 3l-1 1 M12 15h.1"/></svg>Dúvidas</a>
@@ -45,9 +44,9 @@
     </header>
     <section class="landing-hero">
       <div class="landing-hero-copy">
-        <div class="hero-kicker">✦ &nbsp; Atividades escolares com IA</div>
+        <div class="hero-kicker"><span aria-hidden="true">✦</span> Atividades escolares com IA</div>
         <h1 id="landing-title" tabindex="-1">Sua aula, <span>suas questões.</span></h1>
-        <p>Escolha a matéria, o ano escolar e o que a turma precisa praticar. Gere até 20 questões, ajuste o nível de dificuldade e prepare uma folha para imprimir.</p>
+        <p>Escolha o ano escolar, a matéria e o tema da aula. Ajuste a dificuldade e use a IA para criar <strong>até 20 questões</strong> prontas para revisar e imprimir.</p>
         <div class="landing-actions">
           <button class="primary landing-cta" id="landing-plans" type="button">Ver planos <span class="landing-action-arrow" aria-hidden="true">→</span></button>
           <a href="#landing-how-title">Como funciona? <span class="landing-action-arrow" aria-hidden="true">↓</span></a>
@@ -55,56 +54,17 @@
         <ul class="landing-hero-features" role="list" aria-label="Recursos do gerador">
           <li>
             <strong><span class="landing-feature-icon" aria-hidden="true">✎</span> Edição livre</strong>
-            <p>Combine questões abertas e de múltipla escolha. Edite os textos e as alternativas.</p>
+            <p>Misture questões abertas e de múltipla escolha. Edite enunciados e alternativas.</p>
           </li>
           <li>
             <strong><span class="landing-feature-icon" aria-hidden="true">✓</span> Gabarito opcional</strong>
-            <p>Imprima a folha da turma sem respostas e guarde o gabarito para a correção.</p>
+            <p>Imprima a folha dos alunos e, se quiser, uma versão com respostas para corrigir.</p>
           </li>
         </ul>
       </div>
-      <figure class="landing-example">
-        <figcaption id="demo-title"><span class="landing-example-icon" aria-hidden="true">✦</span> Experimente uma questão</figcaption>
-        <div class="demo-tabs" role="group" aria-label="Escolha a matéria do exemplo">
-          <button type="button" aria-pressed="true">Matemática</button>
-          <button type="button" aria-pressed="false">Português</button>
-          <button type="button" aria-pressed="false">Ciências</button>
-        </div>
-        <div class="landing-worksheet">
-          <p class="landing-subject">Matemática <span aria-hidden="true">·</span> 5º ano</p>
-          <h2 aria-live="polite">Frações no dia a dia</h2>
-          <form id="landing-quiz">
-            <fieldset>
-              <legend>Uma pizza foi cortada em 8 fatias iguais. Que fração corresponde a 3 fatias?</legend>
-              <div class="landing-fraction" aria-hidden="true">
-                <span class="landing-fraction-pizza"></span>
-                <div class="landing-fraction-key">
-                  <span>Fatias destacadas</span>
-                  <span>Demais fatias</span>
-                </div>
-              </div>
-              <div class="demo-clue" hidden></div>
-              <p class="landing-answers-instruction" id="landing-answers-instruction">Selecione uma alternativa</p>
-              <div class="landing-answers" role="group" aria-labelledby="landing-answers-instruction">
-                <label>
-                  <input type="radio" name="fraction" value="3/8" aria-label="3 sobre 8" required>
-                  <span class="landing-answer-fraction" aria-hidden="true"><span>3</span><span>8</span></span>
-                </label>
-                <label>
-                  <input type="radio" name="fraction" value="5/8" aria-label="5 sobre 8">
-                  <span class="landing-answer-fraction" aria-hidden="true"><span>5</span><span>8</span></span>
-                </label>
-                <label>
-                  <input type="radio" name="fraction" value="8/3" aria-label="8 sobre 3">
-                  <span class="landing-answer-fraction" aria-hidden="true"><span>8</span><span>3</span></span>
-                </label>
-              </div>
-            </fieldset>
-            <button type="submit">Conferir resposta <span aria-hidden="true">→</span></button>
-            <p id="landing-quiz-feedback" role="status"></p>
-          </form>
-        </div>
-      </figure>
+      <video class="landing-video" src="./activity-generator.mp4" width="960" height="960"
+        aria-label="Apresentação do Activity Generator e de seus recursos"
+        muted playsinline loop controls preload="metadata"></video>
     </section>
     <section class="landing-how" aria-labelledby="landing-how-title">
       <div class="landing-how-heading">
@@ -203,11 +163,9 @@
               <li>5, 10, 15 ou 20 questões por atividade</li>
               <li>Questões abertas, de múltipla escolha ou mistas</li>
             </ul>
-            <a class="primary plan-whatsapp" data-plan="standard" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer" aria-label="Assinar Activity Generator pelo WhatsApp">
-              <span class="plan-whatsapp-chat" aria-hidden="true"></span>
-              <span>Assinar pelo WhatsApp</span>
-              <span class="plan-whatsapp-arrow" aria-hidden="true">↗</span>
-            </a>
+            <button class="primary plan-pix" id="pix-open" type="button" aria-haspopup="dialog" aria-controls="pix-dialog">
+              Assinar com Pix <span aria-hidden="true">→</span>
+            </button>
           </article>
           <article class="plan-card plan-plus" aria-labelledby="plan-plus-title">
             <div class="plan-card-heading">
@@ -223,13 +181,43 @@
               <li>De 1 a 20 questões por atividade</li>
               <li>Questões com ilustrações opcionais</li>
             </ul>
-            <a class="primary plan-whatsapp" data-plan="plus" href="https://wa.me/5598988671035" target="_blank" rel="noopener noreferrer" aria-label="Assinar Activity Generator Plus pelo WhatsApp">
-              <span class="plan-whatsapp-chat" aria-hidden="true"></span>
-              <span>Assinar pelo WhatsApp</span>
-              <span class="plan-whatsapp-arrow" aria-hidden="true">↗</span>
-            </a>
+            <button class="primary plan-pix" id="pix-plus-open" type="button" aria-haspopup="dialog" aria-controls="pix-dialog">
+              Assinar com Pix <span aria-hidden="true">→</span>
+            </button>
           </article>
         </div>
+        <dialog id="pix-dialog" aria-labelledby="pix-title">
+          <div class="pix-heading">
+            <h2 id="pix-title" tabindex="-1" autofocus>Pagamento via Pix</h2>
+            <button type="button" id="pix-close" aria-label="Fechar pagamento">×</button>
+          </div>
+          <form id="pix-form">
+            <div class="pix-price">
+              <div><strong id="pix-plan"></strong><span>Assinatura anual</span></div>
+              <div><span>Total a pagar</span><strong id="pix-amount"></strong></div>
+            </div>
+            <h3 class="pix-step"><span>1</span> Faça o Pix no aplicativo do banco</h3>
+            <div class="pix-key">
+              <span>Chave Pix (e-mail)</span>
+              <div>
+                <strong id="pix-email">josejoaosneto.2016@gmail.com</strong>
+                <button type="button" id="pix-copy"><span aria-hidden="true">▢</span> Copiar chave</button>
+              </div>
+              <p id="pix-status" role="status"></p>
+            </div>
+            <h3 class="pix-step"><span>2</span> Selecione o comprovante</h3>
+            <label class="pix-upload">
+              <input type="file" id="pix-receipt" accept="image/*,application/pdf" required aria-describedby="pix-required">
+              <span class="pix-upload-icon" aria-hidden="true">↑</span>
+              <span><strong id="pix-filename" aria-live="polite">Escolher foto ou PDF</strong>
+                <small id="pix-required">O comprovante é obrigatório</small>
+              </span>
+            </label>
+            <h3 class="pix-step"><span>3</span> Envie pelo WhatsApp</h3>
+            <p class="pix-note"><strong>Anexe o comprovante manualmente na conversa.</strong> O arquivo não é enviado automaticamente. A equipe vai conferir o pagamento antes de liberar seu acesso.</p>
+            <button class="primary" type="submit">Concluir pagamento no WhatsApp <span aria-hidden="true">↗</span></button>
+          </form>
+        </dialog>
         <div class="plans-comparison" id="plans-compare">
           <table>
             <caption>Compare os planos lado a lado</caption>
@@ -253,7 +241,7 @@
               <span class="plans-signup-number" aria-hidden="true">1</span>
               <div>
                 <h4>Escolha seu plano</h4>
-                <p>Compare o preço anual, a cota e os recursos do Padrão e do Plus. No cartão escolhido, clique em <strong>Assinar pelo WhatsApp</strong> e diga à equipe qual plano você quer.</p>
+                <p>Compare o preço anual, a cota e os recursos. No cartão do plano escolhido, clique em <strong>Assinar com Pix</strong>.</p>
                 <a class="site-action signup-guide-action" href="#plans-compare">Comparar os planos <span aria-hidden="true">↑</span></a>
               </div>
             </li>
@@ -261,7 +249,7 @@
               <span class="plans-signup-number" aria-hidden="true">2</span>
               <div>
                 <h4>Confirme o pagamento</h4>
-                <p>Combine a forma de pagamento e confirme o valor anual na conversa. Após pagar, aguarde a confirmação da equipe e a liberação da assinatura.</p>
+                <p>Faça o Pix e anexe o comprovante na conversa do WhatsApp. A equipe confere o pagamento antes de liberar a assinatura.</p>
                 <p class="signup-guide-note">Antes de entrar, confirme seu nome de usuário e qual e-mail ficou cadastrado na assinatura.</p>
               </div>
             </li>
@@ -453,7 +441,6 @@
       </div>
       <nav class="footer-links" aria-label="Atalhos da página inicial">
         <strong>Explore</strong>
-        <a href="#demo-title">Experimentar uma questão</a>
         <a href="#landing-how-title">Como funciona</a>
         <a href="#plans-title">Planos e preços</a>
         <a href="#faq-title">Dúvidas frequentes</a>
