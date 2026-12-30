@@ -321,6 +321,70 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
 document.querySelectorAll('[data-open-landing]').forEach((button) => button.addEventListener('click', openLanding));
 
 let dashboardRequest;
+const releaseInput = $('release-input');
+const releaseSave = $('release-save');
+const releaseStatus = $('release-status');
+let releaseRequest;
+
+function showReleaseEstimate(estimate) {
+  for (const element of document.querySelectorAll('.release-estimate')) {
+    element.hidden = !estimate;
+    element.textContent = estimate ? 'Prazo estimado após o envio do comprovante: ' + estimate : '';
+  }
+}
+
+async function loadReleaseEstimate(editing = false) {
+  releaseRequest?.abort();
+  const request = new AbortController();
+  releaseRequest = request;
+  if (editing) {
+    releaseInput.disabled = releaseSave.disabled = true;
+    releaseStatus.textContent = 'Consultando o prazo…';
+  }
+  try {
+    const response = await fetch('/api/release-estimate', { signal: request.signal });
+    const data = await response.json();
+    if (request.signal.aborted) return;
+    if (!response.ok || typeof data.estimate !== 'string') throw new Error();
+    showReleaseEstimate(data.estimate);
+    if (editing) {
+      releaseInput.value = data.estimate;
+      releaseStatus.textContent = data.estimate ? '' : 'Nenhum prazo configurado.';
+      releaseInput.disabled = releaseSave.disabled = false;
+    }
+  } catch {
+    if (editing && !request.signal.aborted) {
+      releaseStatus.textContent = 'Não foi possível consultar o prazo. Use Atualizar para tentar novamente.';
+    }
+  }
+}
+void loadReleaseEstimate();
+
+releaseSave.addEventListener('click', async () => {
+  releaseInput.disabled = releaseSave.disabled = true;
+  releaseStatus.textContent = 'Salvando…';
+  try {
+    const response = await fetch(restrictedForm.action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save-release-estimate', estimate: releaseInput.value })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    showReleaseEstimate(data.estimate);
+    releaseInput.value = data.estimate;
+    releaseStatus.textContent = data.estimate ? 'Prazo salvo e exibido no site.' : 'Prazo ocultado no site.';
+  } catch (error) {
+    releaseStatus.textContent = error.message || 'Não foi possível salvar o prazo.';
+  } finally {
+    releaseInput.disabled = releaseSave.disabled = false;
+  }
+});
+releaseInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    releaseSave.click();
+  }
+});
 const dashboardTime = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
 });
@@ -373,11 +437,13 @@ async function refreshDashboard() {
   }
 }
 $('usage-refresh').addEventListener('click', () => {
+  void loadReleaseEstimate(true);
   void refreshDashboard();
   void manageSubscriberCards('list-subscribers');
 });
 
 function openOwnerArea() {
+  void loadReleaseEstimate(true);
   $('restricted-title').textContent = 'Área Restrita';
   $('restricted-description').textContent = 'Acompanhe as atividades, consulte as cotas e gerencie assinaturas.';
   restrictedForm.hidden = true;

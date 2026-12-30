@@ -13,7 +13,7 @@
   <script src="./js/activity-options.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
-<body>
+<body id="top">
   <main class="landing" id="landing-screen" aria-labelledby="landing-title">
     <header class="landing-header">
       <div class="landing-brand">
@@ -39,6 +39,7 @@
         <a class="secondary subscriber-entry restricted-entry" id="restricted-open" href="?area=proprietario"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg>Área Restrita</a>
       </div>
       <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#example-title"><span aria-hidden="true">▤</span>Exemplo</a>
         <a href="#landing-how-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1"/></svg>Como funciona</a>
         <a href="#plans-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9l10 10-8 8L3 11z M8 8h.2"/></svg>Planos</a>
         <a href="#faq-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v14H9l-6 4z M9 9a3 3 0 1 1 4 3l-1 1 M12 15h.1"/></svg>Dúvidas</a>
@@ -48,7 +49,7 @@
       <div class="landing-hero-copy">
         <div class="hero-kicker"><span aria-hidden="true">✦</span> Atividades escolares com IA</div>
         <h1 id="landing-title" tabindex="-1">Sua aula, <span>suas questões.</span></h1>
-        <p>Escolha o ano escolar, a matéria e o tema da aula. Ajuste a dificuldade e use a IA para criar <strong>até 20 questões</strong> prontas para revisar e imprimir.</p>
+        <p>Escolha a série, a matéria e o tema. Crie <strong>até 20 questões</strong> com IA, revise e imprima.</p>
         <div class="landing-actions">
           <button class="primary landing-cta" id="landing-plans" type="button">Ver planos <span class="landing-action-arrow" aria-hidden="true">→</span></button>
           <a href="#landing-how-title">Como funciona? <span class="landing-action-arrow" aria-hidden="true">↓</span></a>
@@ -68,10 +69,44 @@
         aria-label="Apresentação do Activity Generator e de seus recursos"
         muted playsinline loop controls preload="metadata"></video>
     </section>
+    <section class="activity-example" aria-labelledby="example-title">
+      <div class="example-intro">
+        <h2 id="example-title">Veja um exemplo de atividade</h2>
+        <p>Esta é uma demonstração. Compare a folha do aluno com o gabarito comentado.</p>
+        <fieldset class="example-switch">
+          <legend>Escolha a versão</legend>
+          <label><input type="radio" name="example-view" value="student" checked> Folha do aluno</label>
+          <label><input type="radio" name="example-view" value="answers"> Gabarito</label>
+        </fieldset>
+      </div>
+      <article class="example-sheet" aria-labelledby="example-topic">
+        <p class="example-meta">Matemática · 5º ano</p>
+        <h3 id="example-topic">Frações no dia a dia</h3>
+        <p class="example-student">Nome __________________________________</p>
+        <ol>
+          <li>Uma pizza foi dividida em 8 fatias iguais. Ana comeu 2 e Léo comeu 3. Quem comeu mais? Explique.
+            <p class="example-answer"><strong>Léo.</strong> Ele comeu 3/8 da pizza, e Ana comeu 2/8. As fatias têm o mesmo tamanho.</p>
+          </li>
+          <li>Que fração da pizza sobrou?
+            <div class="example-options">A) 2/8  B) 3/8  C) 5/8  D) 8/8</div>
+            <p class="example-answer"><strong>B) 3/8.</strong> Das 8 fatias, 5 foram consumidas e sobraram 3.</p>
+          </li>
+          <li>Um livro tem 10 capítulos. Lia leu 4 capítulos. Que fração do total ela leu?
+            <p class="example-answer"><strong>4/10 ou 2/5.</strong> Lia leu 4 dos 10 capítulos.</p>
+          </li>
+          <li>Complete com &lt;, &gt; ou =.  5/6 ___ 2/6
+            <p class="example-answer"><strong>5/6 &gt; 2/6.</strong> Os denominadores são iguais e 5 é maior que 2.</p>
+          </li>
+          <li>Uma jarra estava cheia. A turma bebeu 1/4 do suco pela manhã e 2/4 à tarde. Quanto sobrou?
+            <p class="example-answer"><strong>1/4 da jarra.</strong> A turma bebeu 3/4. De 4/4, sobrou 1/4.</p>
+          </li>
+        </ol>
+      </article>
+    </section>
     <section class="landing-how" aria-labelledby="landing-how-title">
       <div class="landing-how-heading">
         <h2 id="landing-how-title">Do tema à impressão em três passos</h2>
-        <p class="landing-how-intro">Veja como uma aula sobre frações vira uma atividade para o 5º ano, com folha do aluno e gabarito do professor.</p>
+        <p class="landing-how-intro">Personalize a atividade, gere as questões e confira as respostas.</p>
       </div>
       <ol class="landing-steps" role="list">
         <li class="landing-step">
@@ -79,9 +114,8 @@
             <span class="landing-step-number" aria-hidden="true">1</span>
             <h3>Defina o tema</h3>
             <ul class="landing-step-details">
-              <li><strong>Matéria e ano escolar.</strong> Selecione a disciplina e a série da turma.</li>
-              <li><strong>Idioma e dificuldade.</strong> Escolha em que idioma as questões serão escritas e ajuste o nível aos alunos.</li>
-              <li><strong>Assunto.</strong> Diga o que a turma deve praticar. Por exemplo, peça para comparar frações com o mesmo denominador usando fatias de pizza.</li>
+              <li>Escolha a matéria, a série, o idioma e a dificuldade.</li>
+              <li>Descreva o que a turma precisa praticar.</li>
             </ul>
           </div>
           <div class="landing-step-example">
@@ -101,18 +135,17 @@
             <span class="landing-step-number" aria-hidden="true">2</span>
             <h3>Gere as questões</h3>
             <ul class="landing-step-details">
-              <li><strong>Quantidade.</strong> Defina quantas questões quer na atividade.</li>
-              <li><strong>Tipo de questão.</strong> Escolha respostas escritas, múltipla escolha ou uma combinação dos dois formatos.</li>
-              <li><strong>Gabarito.</strong> Inclua as respostas esperadas e as orientações de correção, se quiser. Depois, clique em <strong>Gerar atividade</strong>.</li>
+              <li>Escolha a quantidade e o formato das questões.</li>
+              <li>Inclua o gabarito se quiser e clique em <strong>Gerar atividade</strong>.</li>
             </ul>
           </div>
           <div class="landing-step-example">
             <h4>Exemplo de questão gerada</h4>
             <p class="step-format">Questão aberta · O aluno explica o raciocínio</p>
-            <strong>Ana comeu 2/8 de uma pizza e Leo comeu 3/8. Quem comeu mais?</strong>
+            <strong>Ana comeu 2/8 de uma pizza e Léo comeu 3/8. Quem comeu mais?</strong>
             <div class="landing-step-bars" aria-hidden="true">
               <div><span>Ana</span><span class="landing-step-bar landing-step-bar-two"></span></div>
-              <div><span>Leo</span><span class="landing-step-bar landing-step-bar-three"></span></div>
+              <div><span>Léo</span><span class="landing-step-bar landing-step-bar-three"></span></div>
             </div>
             <p>Explique como você chegou à resposta.</p>
           </div>
@@ -122,9 +155,8 @@
             <span class="landing-step-number" aria-hidden="true">3</span>
             <h3>Revise e imprima</h3>
             <ul class="landing-step-details">
-              <li><strong>Revise.</strong> Confira os enunciados, as alternativas e as respostas. Use <strong>Editar</strong> para fazer ajustes.</li>
-              <li><strong>Copie.</strong> Leve o texto para outro material, se preferir.</li>
-              <li><strong>Imprima.</strong> Use <strong>Imprimir folha do aluno</strong> para a turma ou <strong>Imprimir com gabarito</strong> para preparar a versão do professor, se tiver incluído as respostas.</li>
+              <li>Confira as perguntas e as respostas. Use <strong>Editar</strong> para ajustar.</li>
+              <li>Copie o texto ou imprima a folha do aluno ou a versão com gabarito.</li>
             </ul>
           </div>
           <div class="landing-step-example">
@@ -132,12 +164,12 @@
             <details class="step-print" name="how-print" open>
               <summary>Folha do aluno</summary>
               <div><strong>Frações no dia a dia</strong>
-              <p>Ana comeu 2/8 de uma pizza e Leo comeu 3/8. Quem comeu mais? Explique.</p>
+              <p>Ana comeu 2/8 de uma pizza e Léo comeu 3/8. Quem comeu mais? Explique.</p>
               <span class="step-answer-line" aria-hidden="true"></span></div>
             </details>
             <details class="step-print" name="how-print">
               <summary>Versão do professor</summary>
-              <div><strong>Gabarito · Leo comeu mais.</strong>
+              <div><strong>Gabarito · Léo comeu mais.</strong>
               <p>Como o denominador é igual, compare os numeradores. Três fatias são mais que duas.</p></div>
             </details>
           </div>
@@ -148,7 +180,8 @@
       <div class="plans-content">
         <div class="plans-heading">
           <h2 id="plans-title" tabindex="-1">Escolha seu plano</h2>
-          <p class="plans-intro">Compare o preço anual, a cota de atividades e os recursos de cada plano antes de assinar.</p>
+          <p class="plans-intro">Pague por Pix e envie o comprovante pelo WhatsApp. A equipe confere o pagamento antes de liberar o acesso.</p>
+          <p class="release-estimate" hidden></p>
         </div>
         <div class="plans-grid">
           <article class="plan-card" aria-labelledby="plan-standard-title">
@@ -217,6 +250,7 @@
             </label>
             <h3 class="pix-step"><span>3</span> Envie pelo WhatsApp</h3>
             <p class="pix-note"><strong>Anexe o comprovante manualmente na conversa.</strong> O arquivo não é enviado automaticamente. A equipe vai conferir o pagamento antes de liberar seu acesso.</p>
+            <p class="release-estimate" hidden></p>
             <button class="primary" type="submit">Concluir pagamento no WhatsApp <span aria-hidden="true">↗</span></button>
           </form>
         </dialog>
@@ -235,8 +269,9 @@
         </div>
         <section class="plans-signup-note" aria-labelledby="plans-signup-title">
           <div class="plans-signup-heading">
-            <h3 id="plans-signup-title">Como Assinar?</h3>
-            <p>Escolha o plano, combine o pagamento e use os dados da assinatura para entrar no gerador.</p>
+            <h3 id="plans-signup-title">Como assinar?</h3>
+            <p>Escolha seu plano, pague por Pix e envie o comprovante.</p>
+            <p class="release-estimate" hidden></p>
           </div>
           <ol class="plans-signup-steps" role="list">
             <li class="plans-signup-step">
@@ -259,7 +294,7 @@
               <span class="plans-signup-number" aria-hidden="true">3</span>
               <div>
                 <h4>Faça seu primeiro acesso</h4>
-                <p>Informe o usuário e o e-mail cadastrados. Se já tiver uma senha, use-a. Se preferir, selecione <strong>Código por e-mail</strong>, clique em <strong>Enviar código</strong> e digite o código que receber.</p>
+                <p>Após a liberação, informe seu usuário e e-mail. Entre com a senha ou solicite um código por e-mail.</p>
                 <button class="site-action signup-guide-action" type="button" id="signup-guide-login" aria-haspopup="dialog" aria-controls="subscriber-dialog">Entrar como assinante <span aria-hidden="true">→</span></button>
               </div>
             </li>
@@ -319,7 +354,7 @@
       </div>
       <div class="faq-list">
         <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M14 3v6h5 M10 13h5 M10 17h5"/></svg><span>O que conta como uma atividade?</span><i aria-hidden="true"></i></summary><p>Cada folha gerada usa uma unidade do plano, independentemente do número de questões. Editar, copiar ou imprimir a mesma folha não consome outra unidade.</p></details>
-        <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18 M8 4v4 M16 10v4 M10 16v4"/></svg><span>Posso escolher quantas questões incluir?</span><i aria-hidden="true"></i></summary><p>No plano padrão, escolha 5, 10, 15 ou 20 questões. No Plus, escolha qualquer quantidade de 1 a 20 e, se quiser, inclua ilustrações.</p></details>
+        <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18 M8 4v4 M16 10v4 M10 16v4"/></svg><span>Posso escolher quantas questões incluir?</span><i aria-hidden="true"></i></summary><p>No plano Padrão, escolha 5, 10, 15 ou 20 questões. No Plus, escolha qualquer quantidade de 1 a 20 e, se quiser, inclua ilustrações.</p></details>
         <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6 M6 17H2V9h20v8h-4 M6 14h12v7H6z M18 12h.1"/></svg><span>Como preparo uma avaliação sem mostrar as respostas?</span><i aria-hidden="true"></i></summary><p>Revise as perguntas e o gabarito, pois a IA pode errar. Use a opção de imprimir a folha do aluno para entregar apenas as questões.</p></details>
         <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4Z M19 2v6 M16 5h6"/></svg><span>E se a IA estiver indisponível?</span><i aria-hidden="true"></i></summary><p>O gerador tenta o banco de questões para temas compatíveis, como frações, antônimos e capitais do Brasil. Se nenhuma atividade for entregue, o pedido não desconta a cota.</p></details>
         <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h6v18h-6 M3 12h12 M10 7l5 5-5 5"/></svg><span>Já assinei. Como entro?</span><i aria-hidden="true"></i></summary><p>Toque em “Entrar como assinante” no topo da página e informe o usuário e o e-mail cadastrados. Use a senha da conta ou solicite um código por e-mail.</p></details>
@@ -617,6 +652,15 @@
         </div>
         <small id="usage-status" role="status"></small>
         <small>A Vireonix mede o uso por IP. A cota pode variar entre servidores. Um pedido de IA nem sempre resulta em uma atividade.</small>
+      </section>
+      <section class="release-settings" aria-labelledby="release-title">
+        <h3 id="release-title">Prazo estimado de liberação</h3>
+        <p id="release-help">Informe o prazo após o envio do comprovante. Para ocultá-lo no site, salve o campo vazio.</p>
+        <div>
+          <input id="release-input" type="text" maxlength="100" aria-labelledby="release-title" aria-describedby="release-help">
+          <button type="button" class="secondary" id="release-save">Salvar prazo</button>
+        </div>
+        <small id="release-status" role="status"></small>
       </section>
       <div class="subscriber-registration-intro">
         <h3>Cadastrar assinante</h3>

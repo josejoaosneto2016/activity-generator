@@ -188,6 +188,24 @@ async function handleRestrictedLogin(req, res) {
   }
 
   const body = req.body || {};
+  if (body.action === 'save-release-estimate') {
+    if (!owner) return res.status(403).json({ error: 'Entre na Área Restrita para alterar o prazo.' });
+    const estimate = typeof body.estimate === 'string' ? body.estimate.trim() : null;
+    if (estimate === null || estimate.length > 100 || /[\r\n]/.test(estimate)) {
+      return res.status(400).json({ error: 'Informe um prazo de até 100 caracteres em uma linha.' });
+    }
+    const key = process.env.SUPABASE_SECRET_KEY?.trim();
+    if (!key?.startsWith('sb_secret_')) {
+      return res.status(503).json({ error: 'A chave de administração do Supabase precisa ser configurada.' });
+    }
+    const saved = await supabase('/rest/v1/activity_generator_release?on_conflict=singleton', {
+      method: 'POST',
+      headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ singleton: true, estimate })
+    });
+    if (!saved.ok) return res.status(503).json({ error: 'Não foi possível salvar o prazo.' });
+    return res.status(200).json({ estimate });
+  }
   if (body.action === 'dashboard') {
     if (!owner) return res.status(403).json({ error: 'Entre na Área Restrita para consultar o painel.' });
     return res.status(200).json(await dashboard(supabase));

@@ -22,6 +22,7 @@ const assets = new Map([
   ['/logo-activity-generator-plus.png', ['logo-activity-generator-plus.png', 'image/png']]
 ]);
 const handlers = new Map([
+  ['/api/release-estimate', require('../api/release-estimate')],
   ['/api/generate', require('../api/generate')],
   ['/api/subscribers', require('../api/subscribers')],
   ['/api/restricted-login', require('../api/restricted-login')]

@@ -41,6 +41,8 @@ Os assinantes podem entrar em outros dispositivos com as mesmas credenciais. O h
 
 Sem a chave, a página abre, mas a geração com IA não funciona. Não publique `.env.local` nem tire a regra de `.env.*` do `.gitignore`.
 
+Para configurar o prazo de liberação após o Pix, aplique `supabase/release-estimate.sql` uma vez. Na Área Restrita, salve o texto em **Prazo estimado de liberação**. Salve o campo vazio para ocultar o prazo. A configuração é pública e a gravação usa a chave de administração do servidor.
+
 ## Publicar com GitHub e Vercel
 
 1. Um adulto cria um repositório no GitHub e envia este projeto para ele.
