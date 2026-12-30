@@ -8,6 +8,8 @@
   <title>Activity Generator</title>
   <link rel="icon" href="./logo-activity-generator-transparent.png">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./app-192.png">
   <script src="./js/activity-options.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
@@ -262,6 +264,40 @@
               </div>
             </li>
           </ol>
+        </section>
+        <section class="install-app" aria-labelledby="install-title">
+          <img src="./app-192.png" width="72" height="72" alt="">
+          <div>
+            <h3 id="install-title">Instale o Activity Generator</h3>
+            <p id="install-status" role="status">Crie e revise atividades com um toque no ícone do app.</p>
+          </div>
+          <button id="install-button" class="primary" type="button" hidden>Instalar app <span aria-hidden="true">↓</span></button>
+          <div id="install-help">
+            <article>
+              <h4>Android <span>Chrome</span></h4>
+              <ol>
+                <li>Abra o menu <strong>⋮</strong> no canto superior direito.</li>
+                <li>Toque em <strong>Adicionar à tela inicial</strong>.</li>
+                <li>Escolha <strong>Instalar</strong> e confirme.</li>
+              </ol>
+            </article>
+            <article>
+              <h4>iPhone ou iPad <span>Safari</span></h4>
+              <ol>
+                <li>Toque em <strong>Compartilhar</strong>.</li>
+                <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+                <li>Ative <strong>Abrir como App da Web</strong> se aparecer e toque em <strong>Adicionar</strong>.</li>
+              </ol>
+            </article>
+            <article>
+              <h4>Computador <span>Chrome ou Edge</span></h4>
+              <ol>
+                <li>Clique no ícone de instalação na barra de endereço.</li>
+                <li>Se ele não aparecer, procure <strong>Instalar Activity Generator</strong> no menu do navegador.</li>
+                <li>Confirme em <strong>Instalar</strong>.</li>
+              </ol>
+            </article>
+          </div>
         </section>
       </div>
     </section>

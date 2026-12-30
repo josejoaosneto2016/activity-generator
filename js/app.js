@@ -1,4 +1,36 @@
 const $ = (id) => document.getElementById(id);
+const installButton = $('install-button');
+const installHelp = $('install-help');
+let installPrompt;
+
+function showInstalledApp() {
+  installPrompt = null;
+  installButton.hidden = true;
+  installHelp.hidden = true;
+  $('install-status').textContent = 'O Activity Generator já está instalado neste dispositivo.';
+}
+
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  showInstalledApp();
+} else {
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  window.addEventListener('appinstalled', showInstalledApp);
+  installButton.addEventListener('click', async () => {
+    const prompt = installPrompt;
+    installPrompt = null;
+    installButton.hidden = true;
+    try {
+      const result = await prompt.prompt();
+      if (result.outcome === 'dismissed') installHelp.scrollIntoView({ block: 'nearest' });
+    } catch {
+      installHelp.scrollIntoView({ block: 'nearest' });
+    }
+  });
+}
 // Reserve the original header space so pinning never moves the page content.
 const pageHeaders = document.querySelectorAll('.landing-header, .app > header');
 const root = document.documentElement;

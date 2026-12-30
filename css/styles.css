@@ -311,6 +311,69 @@
 #pix-form .primary:hover { background: #0a5d3c; }
 #pix-dialog :is(button,input):focus-visible { outline: 3px solid #efb449; outline-offset: 2px; }
 .plans-signup-note { --signup-gap: 16px; }
+.install-app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  margin-top: 24px;
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: 24px;
+  background: radial-gradient(circle,#ffffff19 1px,transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(125deg,#4d42b4,#252055);
+  color: white;
+  box-shadow: 0 12px 28px #20174b24;
+}
+.install-app img { border-radius: 18px; box-shadow: 0 4px 16px #20174b40; }
+.install-app h3 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.9rem); letter-spacing: -.04em; }
+.install-app p { margin: 6px 0 0; color: #edeaff; line-height: 1.55; }
+#install-help {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+#install-help article {
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--landing-paper);
+  color: var(--landing-copy);
+}
+#install-help h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--landing-accent);
+}
+#install-help h4 span {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--landing-selection);
+  font-size: .77rem;
+}
+#install-help ol { margin: 16px 0 0; padding-left: 1.25em; font-size: .92rem; line-height: 1.5; }
+#install-help li + li { margin-top: 8px; }
+#install-help li::marker { color: var(--landing-accent); font-weight: 800; }
+#install-button {
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #ffdf96;
+  color: #292361;
+}
+#install-button:hover { background: #ffedbc; }
+#install-button[hidden], #install-help[hidden] { display: none; }
+@media (max-width: 840px) {
+  #install-help { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .install-app { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .install-app img { width: 48px; height: 48px; }
+  #install-button { grid-column: 1 / -1; }
+}
 .plans-signup-heading {
   margin-bottom: var(--signup-gap);
   padding: clamp(20px, 4vw, 36px);
