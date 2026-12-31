@@ -2052,10 +2052,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#20243a;color:white;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:5;max-width:min(90vw,500px)}
 .toast.visible { display: block; }
 .topic-privacy { color: var(--muted); font-size: .875rem; line-height: 1.5; }
-.topic-field label.backup-option { display: flex; align-items: center; gap: 9px; margin-top: 14px; cursor: pointer; }
-#allow-vireonix { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--blue); }
+.topic-backup {
+  padding: 16px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.topic-backup:has(:checked) { border-color: var(--studio); }
+.topic-backup p { margin: 10px 0 0; }
+.topic-field label.backup-option { display: flex; align-items: center; gap: 12px; margin: 0; cursor: pointer; font-size: 1rem; }
+#allow-vireonix { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--studio); }
 #allow-vireonix:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-#backup-notice a { color: inherit; text-decoration: underline; }
+.topic-backup a { color: var(--studio); text-decoration: underline; }
 .bank-topics {
   font-size: .9rem;
   line-height: 1.5;
@@ -2343,7 +2351,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
     background: var(--topic-bg);
   }
   .app .topic-field label { color: var(--topic-ink); }
-  .app .topic-field textarea { display: block; min-height: 112px; }
+  .app .topic-field > label { font-size: 1.1rem; margin-bottom: 10px; }
+  .app .topic-field textarea { display: block; min-height: 124px; line-height: 1.55; }
+  .app .topic-field textarea:focus { border-color: var(--studio); box-shadow: 0 0 0 3px var(--wash); }
   .app .topic-field textarea::placeholder { color: var(--topic-placeholder); }
   .app .topic-details {
     display: flex;
@@ -2357,7 +2367,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
     line-height: 1.45;
   }
   .app .topic-details p { margin: 0; }
-  .app #topic-count { margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .app #topic-count { margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 8px; background: var(--sheet); }
+  #topic-privacy { margin: 18px 0 12px; padding-block-start: 14px; border-top: 1px solid var(--line); }
+  #topic-privacy strong { color: var(--topic-ink); }
   .app #gerar { min-height: 50px; }
   .app .customize-panel > .note { margin-bottom: 0; }
   .workspace-plus .app .customize-panel {
@@ -2485,7 +2497,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   .starter-grid small { color: var(--muted); line-height: 1.45; }
   #topic-ideas:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
   #topic-ideas button { background: var(--sheet); border: 1px solid var(--studio); border-radius: 20px; padding: 8px 13px; color: var(--studio); font-size: .85rem; }
-  #topic-ideas button:hover { background: var(--wash); }
+  #topic-ideas:not(:empty)::before { content: "Sugestões de assunto"; flex-basis: 100%; color: var(--topic-ink); font-size: .875rem; font-weight: 700; }
+  #topic-ideas button:hover { background: var(--studio); color: var(--sheet); }
   .creator-preview { padding: 18px; border-radius: 15px; background: var(--wash); margin-bottom: 12px; }
   .creator-preview strong { color: var(--studio); }
   #creator-summary { margin: 6px 0; line-height: 1.55; }

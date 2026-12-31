@@ -497,15 +497,18 @@
           </div>
           <div class="field topic-field">
             <label for="assunto">Assunto da atividade</label>
-            <textarea id="assunto" name="assunto" maxlength="2000" required aria-describedby="topic-hint topic-privacy topic-count" placeholder="Ex.: Frações, interpretação de texto, localização do Brasil..."></textarea>
+            <textarea id="assunto" name="assunto" maxlength="2000" required aria-describedby="topic-hint topic-privacy topic-count" placeholder="Ex.: Comparar frações com o mesmo denominador usando fatias de pizza."></textarea>
             <div class="topic-details">
-              <p id="topic-hint">Diga o que a turma deve praticar. Ex.: comparar frações com o mesmo denominador.</p>
+              <p id="topic-hint">Informe o tema e o que a turma deve praticar. Se quiser, inclua um exemplo.</p>
               <span id="topic-count">0 / 2.000</span>
             </div>
             <div id="topic-ideas" aria-label="Sugestões de assunto"></div>
-            <p class="topic-privacy" id="topic-privacy">O OpenRouter recebe o tema e as opções da atividade. Não inclua nomes, notas nem outros dados pessoais.</p>
-            <label class="backup-option"><input type="checkbox" id="allow-vireonix" aria-describedby="backup-notice" autocomplete="off"> Usar a Vireonix automaticamente se o OpenRouter atingir o limite ou falhar</label>
-            <p class="topic-privacy" id="backup-notice">A escolha vale para as próximas atividades desta conta neste navegador. Desmarque para desativar. A Vireonix pode armazenar pedidos, respostas e registros da interação e usá-los para treinar modelos. Não envie dados pessoais. Consulte as <a href="https://vireonix.ai/terms" target="_blank" rel="noopener noreferrer">regras de uso</a>.</p>
+            <p class="topic-privacy" id="topic-privacy"><strong>Privacidade</strong> · O OpenRouter recebe o tema e as opções da atividade. Evite nomes, notas e outros dados pessoais.</p>
+            <div class="topic-backup">
+              <label class="backup-option"><input type="checkbox" id="allow-vireonix" aria-describedby="backup-notice" autocomplete="off"> Usar a Vireonix como alternativa</label>
+              <p class="topic-privacy" id="backup-notice">Se o OpenRouter atingir o limite ou falhar, o gerador enviará o pedido à Vireonix quando esta opção estiver marcada. A escolha vale para esta conta neste navegador. Desmarque para desativar.</p>
+              <p class="topic-privacy">A Vireonix pode armazenar pedidos, respostas e registros da interação e usá-los para treinar modelos. Não envie dados pessoais. Consulte as <a href="https://vireonix.ai/terms" target="_blank" rel="noopener noreferrer">regras de uso</a>.</p>
+            </div>
             <details class="bank-topics">
               <summary>Temas disponíveis mesmo sem IA</summary>
               <p>Se a IA estiver indisponível, o gerador tenta montar a atividade com o banco de questões. Selecione <strong>Português</strong> como idioma, escolha a matéria e digite um dos temas abaixo em <strong>Assunto da atividade</strong>.</p>
