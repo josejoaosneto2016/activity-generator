@@ -2938,9 +2938,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   background: var(--step-surface);
 }
 .step-print summary { padding: 12px; cursor: pointer; font-weight: 750; }
-.step-print summary { list-style: none; }
-.step-print summary::-webkit-details-marker { display: none; }
-.step-print summary::before {
+:is(.step-print, .bank-topics) summary { list-style: none; }
+:is(.step-print, .bank-topics) summary::-webkit-details-marker { display: none; }
+:is(.step-print, .bank-topics) summary::before {
   content: "";
   display: inline-block;
   margin-right: 9px;
@@ -2948,7 +2948,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
   border-left: 8px solid currentColor;
   transform-origin: 40% 50%;
 }
-.step-print[open] summary::before { transform: rotate(90deg); }
+:is(.step-print, .bank-topics)[open] summary::before { transform: rotate(90deg); }
 .step-print summary span {
   display: inline-block;
   margin-inline-start: 6px;
@@ -2973,20 +2973,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
     border-color: var(--step-accent);
     box-shadow: 0 5px 14px #20174b12;
   }
-  .step-print summary { transition: color .2s, transform .16s ease-out; }
-  .step-print summary:active { transform: scale(.98); }
-  .step-print summary::before { transition: transform .28s ease-out; }
+  :is(.step-print, .bank-topics) summary { transition: color .2s, transform .16s ease-out; }
+  :is(.step-print, .bank-topics) summary:active { transform: scale(.98); }
+  :is(.step-print, .bank-topics) summary::before { transition: transform .28s ease-out; }
   @supports (interpolate-size: allow-keywords) {
-    .step-print::details-content {
+    :is(.step-print, .bank-topics)::details-content {
       interpolate-size: allow-keywords;
       height: 0;
       opacity: 0;
       overflow: clip;
       transition: height .32s ease, opacity .22s ease, content-visibility .32s allow-discrete;
     }
-    .step-print[open]::details-content { height: auto; opacity: 1; }
+    :is(.step-print, .bank-topics)[open]::details-content { height: auto; opacity: 1; }
   }
   @supports not (interpolate-size: allow-keywords) {
+    .bank-topics[open] > :is(p, ul),
     .step-print[open] > div { animation: step-reveal .28s ease-out; }
   }
   @keyframes step-reveal { from { opacity: .45; transform: translateY(8px); } }
