@@ -1,4 +1,17 @@
 const $ = (id) => document.getElementById(id);
+const exampleMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+for (const radio of document.querySelectorAll('.example-switch input')) {
+  let pulse;
+  radio.addEventListener('click', () => {
+    if (!exampleMotion.matches) return;
+    pulse?.cancel();
+    pulse = radio.closest('label').animate([
+      { transform: 'scale(.97)', boxShadow: '0 0 0 0 var(--landing-accent)' },
+      { transform: 'scale(1.02)', boxShadow: '0 0 0 5px transparent', offset: .55 },
+      { transform: 'scale(1)' }
+    ], { duration: 420, easing: 'ease-out' });
+  });
+}
 const installButton = $('install-button');
 const installHelp = $('install-help');
 let installPrompt;
@@ -325,15 +338,17 @@ const releaseInput = $('release-input');
 const releaseSave = $('release-save');
 const releaseStatus = $('release-status');
 let releaseRequest;
+let releaseSaving = false;
 
 function showReleaseEstimate(estimate) {
   for (const element of document.querySelectorAll('.release-estimate')) {
     element.hidden = !estimate;
-    element.textContent = estimate ? 'Prazo estimado após o envio do comprovante: ' + estimate : '';
+    element.textContent = estimate ? 'Prazo estimado de liberação após o envio do comprovante: ' + estimate : '';
   }
 }
 
 async function loadReleaseEstimate(editing = false) {
+  if (releaseSaving) return;
   releaseRequest?.abort();
   const request = new AbortController();
   releaseRequest = request;
@@ -361,6 +376,8 @@ async function loadReleaseEstimate(editing = false) {
 void loadReleaseEstimate();
 
 releaseSave.addEventListener('click', async () => {
+  releaseRequest?.abort();
+  releaseSaving = true;
   releaseInput.disabled = releaseSave.disabled = true;
   releaseStatus.textContent = 'Salvando…';
   try {
@@ -376,6 +393,7 @@ releaseSave.addEventListener('click', async () => {
   } catch (error) {
     releaseStatus.textContent = error.message || 'Não foi possível salvar o prazo.';
   } finally {
+    releaseSaving = false;
     releaseInput.disabled = releaseSave.disabled = false;
   }
 });
@@ -841,6 +859,9 @@ function showDelayedSpinner(control) {
 
 const pixDialog = $('pix-dialog');
 const pixReceipt = $('pix-receipt');
+for (const button of document.querySelectorAll('[data-pix]')) {
+  button.addEventListener('click', () => $(button.dataset.pix).click());
+}
 for (const button of document.querySelectorAll('.plan-pix')) {
   button.addEventListener('click', () => {
     const card = button.closest('.plan-card');
